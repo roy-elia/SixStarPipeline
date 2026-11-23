@@ -13,14 +13,14 @@
     "@remotion/media": "4.0.486",
     "@remotion/renderer": "4.0.486",
     "@remotion/tailwind-v4": "4.0.486",
-    "react": "19.2.3",
+    "react": "19.3.1",
     "react-dom": "19.2.3",
     "remotion": "4.0.486",
     "tailwindcss": "4.0.0"
   },
   "devDependencies": {
     "@remotion/eslint-config-flat": "4.0.486",
-    "@types/react": "19.2.7",
+    "@types/react": "19.3.0",
     "@types/web": "0.0.166",
     "eslint": "9.39.4",
     "prettier": "3.8.1",

@@ -1,0 +1,33 @@
+.DS_Store
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+.venv-vsr/
+.env
+.env.*
+.env~
+!.env.example
+!.env.*.example
+Youtube OAuth.json
+client_secret*.json
+.runs/
+runs/
+*.aapbackup
+*.backup-key
+watermark/.cache/
+# Operator-supplied source-watermark templates. These are captured from the source
+# creators' own marks, so they stay out of the repository wherever the operator
+# points SOURCE_WATERMARK_TEMPLATE_DIR.
+watermark-templates/
+*.wmtemplate.pgm
+*.wmtemplate.preview.png
+*.wmpersist.pgm
+*.wmpersist.preview.png
+# Private marked-source deployment fixtures when configured outside runs/.
+watermark-canary/
+third_party/VideoSubtitleRemover/
+# Real-ESRGAN rescue weights, fetched by the operator rather than vendored.
+models/*.pth
+.langgraph_checkpoints.sqlite*
+.alcaraz-attack-pipeline-checkpoints/.app-storage

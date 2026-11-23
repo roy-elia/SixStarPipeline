@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Alcaraz Attack performance review before the Monday digest
+
+[Timer]
+# The digest goes out Monday 09:00 and carries the latest review, so this runs
+# first.
+OnCalendar=Mon *-*-* 08:30:00 America/Toronto
+Persistent=true
+
+[Install]
+WantedBy=timers.target

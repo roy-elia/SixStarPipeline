@@ -1,0 +1,18 @@
+[Unit]
+Description=Alcaraz Attack weekly digest
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@PROJECT_ROOT@@
+Environment="HOME=@@SERVICE_HOME@@"
+Environment="PATH=@@PROJECT_ROOT@@/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+ExecStart=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/digest_worker.py --send --lock-path @@PROJECT_ROOT@@/runs/digest_worker.lock
+# The laptop LaunchAgent gave the same job 120 s.
+TimeoutStartSec=300
+UMask=0077
+NoNewPrivileges=true

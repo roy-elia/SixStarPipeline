@@ -1,0 +1,3 @@
+#!/usr/bin/env bash
+# Hard debugging/architecture: high effort. Optional model override: CLAUDE_DEEP_MODEL.
+exec claude --effort high ${CLAUDE_DEEP_MODEL:+--model "$CLAUDE_DEEP_MODEL"} "$@"

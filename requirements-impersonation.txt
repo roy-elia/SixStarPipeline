@@ -1,0 +1,13 @@
+# Optional. Install only on a host that sets TIKTOK_DOWNLOAD_IMPERSONATION_ENABLED=true:
+#   .venv/bin/python -m pip install -r requirements-impersonation.txt
+#
+# Not part of requirements.txt on purpose: yt-dlp's TikTok extractor requests
+# impersonation on its own whenever curl_cffi is importable, so merely
+# installing it changes how TikTok is fetched even with the setting off.
+#
+# These are yt-dlp 2026.8.19's own "pin-curl-cffi" extra. Keep them in step
+# with the yt-dlp pin in requirements.txt.
+curl-cffi==0.16.0
+cffi==2.1.1
+pycparser==3.0
+certifi==2026.7.22

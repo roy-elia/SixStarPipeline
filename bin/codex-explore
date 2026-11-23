@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# Read-only child exploration. Uses Codex if installed, otherwise Claude.
+c="${CODEX_HOME:-$HOME/.codex}/skills/delegate-exploration/scripts/explore.sh"
+if command -v codex >/dev/null 2>&1 && [[ -x $c ]]; then exec "$c" "$@"; fi
+exec "${CLAUDE_HOME:-$HOME/.claude}/skills/delegate-exploration/scripts/explore.sh" "$@"

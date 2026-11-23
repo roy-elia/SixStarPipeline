@@ -1,0 +1,209 @@
+{
+  "youtube_clean": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz rips return winner 🔥",
+      "caption": "Alcaraz steps in and rips the return.\nThe footwork sets it up.",
+      "tags": [
+        "alcaraz",
+        "tennis highlights",
+        "carlos alcaraz",
+        "alcarez",
+        "alcaraz garfia",
+        "charly alcaraz"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer generated metadata for youtube_shorts."
+  },
+  "youtube_questions_and_one_line": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz Sinner rally tennis 🔥",
+      "caption": "Alcaraz vs Sinner.\nAlcaraz Sinner rally.",
+      "tags": [
+        "alcaraz sinner",
+        "alcaraz vs sinner",
+        "alcaraz",
+        "sinner",
+        "usopen",
+        "tennis edit",
+        "tennis highlights",
+        "tennis shorts",
+        "best tennis points",
+        "tennis rally"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#Sinner",
+        "#sincaraz",
+        "#USOpen",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer replaced ungrounded local model metadata with source-derived metadata for youtube_shorts."
+  },
+  "youtube_long_title_three_lines": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Sinner hits an incredible running 🔥",
+      "caption": "Sinner runs it down.\nThe forehand goes down the line.",
+      "tags": [
+        "sinner forehand",
+        "passing shot",
+        "sinner",
+        "jannik sinner",
+        "janick sinner",
+        "yannick sinner"
+      ],
+      "hashtags": [
+        "#Sinner",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer generated metadata for youtube_shorts."
+  },
+  "youtube_ungrounded_falls_back": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz drop shot tennis 🔥",
+      "caption": "Alcaraz in this tennis point.\nAlcaraz drop shot.",
+      "tags": [
+        "alcaraz",
+        "tennis edit",
+        "tennis highlights",
+        "tennis shorts",
+        "best tennis points",
+        "tennis rally",
+        "atp tennis",
+        "tennis",
+        "carlos alcaraz",
+        "alcarez"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer replaced ungrounded local model metadata with source-derived metadata for youtube_shorts."
+  },
+  "youtube_question_line": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz return winner tennis 🔥",
+      "caption": "Alcaraz rips the return.\nThe footwork sets it up.",
+      "tags": [
+        "alcaraz",
+        "carlos alcaraz",
+        "alcarez",
+        "alcaraz garfia",
+        "charly alcaraz"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer generated metadata for youtube_shorts."
+  },
+  "youtube_one_line_caption": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz rips it tennis 🔥",
+      "caption": "Alcaraz steps in.\nHe rips the return winner.",
+      "tags": [
+        "alcaraz",
+        "carlos alcaraz",
+        "alcarez",
+        "alcaraz garfia",
+        "charly alcaraz"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Optimizer generated metadata for youtube_shorts."
+  },
+  "youtube_mock_optimizer": {
+    "metadata": {
+      "platform": "youtube_shorts",
+      "title": "Alcaraz return winner tennis 🔥",
+      "caption": "Alcaraz return winner.\nFull tennis point from start to finish.",
+      "tags": [
+        "tennis",
+        "alcaraz",
+        "carlos alcaraz",
+        "alcarez",
+        "alcaraz garfia",
+        "charly alcaraz"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#shorts"
+      ],
+      "attribution": null,
+      "source_credit": "Source: @example_creator_i on TikTok",
+      "playlist": "next_gen"
+    },
+    "log": "Mock optimizer generated metadata for youtube_shorts."
+  },
+  "tiktok_local": {
+    "metadata": {
+      "platform": "tiktok",
+      "title": "Alcaraz return winner? 🔥",
+      "caption": "Alcaraz rips the return.",
+      "tags": [
+        "alcaraz",
+        "carlos alcaraz",
+        "alcarez",
+        "alcaraz garfia",
+        "charly alcaraz"
+      ],
+      "hashtags": [
+        "#Alcaraz",
+        "#tennis",
+        "#tennisedit",
+        "#tennistok",
+        "#fyp"
+      ],
+      "attribution": null,
+      "source_credit": null,
+      "playlist": null
+    },
+    "log": "Optimizer generated metadata for tiktok."
+  }
+}

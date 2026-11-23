@@ -1,0 +1,12 @@
+[Unit]
+Description=Send the Alcaraz Attack weekly digest on Monday morning
+
+[Timer]
+# Same slot as the laptop's com.alcarazattack.digest.weekly: Monday 09:00 local.
+OnCalendar=Mon *-*-* 09:00:00 America/Toronto
+# A VM that was down at 09:00 sends on boot instead of skipping the week, as
+# launchd did after the laptop slept through the slot.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

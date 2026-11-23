@@ -1,0 +1,24 @@
+[Unit]
+Description=Alcaraz Attack metadata engine: weekly collect then analyze
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@PROJECT_ROOT@@
+Environment="HOME=@@SERVICE_HOME@@"
+Environment="PROJECT_ROOT=@@PROJECT_ROOT@@"
+Environment="PATH=@@PROJECT_ROOT@@/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+# YOUTUBE_API_KEY is read from @@PROJECT_ROOT@@/.env. The Anthropic key is
+# never in .env: systemd decrypts the pipeline's credential into
+# $CREDENTIALS_DIRECTORY. The unit fails to start while no key is stored,
+# which skips that week's collect too; store it first (manage_anthropic_key.py).
+LoadCredentialEncrypted=anthropic_api_key:/etc/credstore.encrypted/anthropic_api_key
+ExecStart=@@PROJECT_ROOT@@/deploy/metadata-engine/weekly.sh
+# The analyst call streams and can take several minutes at medium effort.
+TimeoutStartSec=1800
+UMask=0077
+NoNewPrivileges=true

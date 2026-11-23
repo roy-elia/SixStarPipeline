@@ -1,0 +1,35 @@
+# Ruff is the only Python linter in CI. It was introduced on roughly 39k lines
+# that had never been linted, so the first selection is deliberately small: it
+# must be actionable on day one rather than a wall of noise, and it must be
+# green on the tree as it stands.
+#
+# Selected: Ruff's default E4/E7/E9 (import placement, statement-level mistakes,
+# syntax errors) plus F (pyflakes). Deliberately NOT selected:
+#   E1/E2/E3/W  formatting-only; a formatter's job, not a gate.
+#   E5          3102 lines exceed 79 characters and 499 exceed 88.
+#   I           import sorting was never enforced; enabling it would rewrite
+#               nearly every module and bury the rules that find real defects.
+#
+# The four `ignore` entries below are pre-existing violations in modules this
+# change does not own. Clear them file by file and delete the entry.
+target-version = "py311"
+extend-exclude = [
+    ".venv-vsr",
+    "third_party",
+    # Colab helper notebook; not part of the pipeline and not exercised by CI.
+    "notebooks",
+]
+
+[lint]
+select = ["E4", "E7", "E9", "F"]
+ignore = [
+    # 27 hits. Workers such as approval_worker.py set os.environ deliberately
+    # before importing langgraph, so the imports cannot move to the top.
+    "E402",
+    # 4 hits (scheduler.py and three test modules).
+    "E731",
+    # 2 hits (services/media_integrity.py, tests/test_trend_intelligence.py).
+    "F401",
+    # 16 hits, mostly unused locals bound for readability in tests.
+    "F841",
+]

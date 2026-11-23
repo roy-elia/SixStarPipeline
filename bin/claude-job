@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+# Fresh, bounded print-mode job: bin/claude-job "prompt". Never schedules anything.
+# Env: CLAUDE_JOB_BUDGET_USD (default 1), CLAUDE_JOB_MODEL, CLAUDE_JOB_CACHE_FRIENDLY=1
+[[ $# -eq 0 ]] && { echo 'usage: bin/claude-job "prompt"' >&2; exit 64; }
+exec claude -p --output-format json --max-turns 8 --no-session-persistence \
+  --permission-prompts none --max-budget-usd "${CLAUDE_JOB_BUDGET_USD:-1}" \
+  ${CLAUDE_JOB_MODEL:+--model "$CLAUDE_JOB_MODEL"} \
+  ${CLAUDE_JOB_CACHE_FRIENDLY:+--exclude-dynamic-system-prompt-sections} \
+  "$@" </dev/null

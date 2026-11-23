@@ -1,0 +1,33 @@
+version: 2
+
+updates:
+  # Actions first. The three actions in ci.yml are pinned by mutable tag today;
+  # once they are repinned to commit SHAs this ecosystem is what keeps those
+  # SHAs current, so it must not be the entry that gets disabled.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+
+  # requirements.txt (runtime, token-holding processes) and requirements-dev.txt
+  # (test tooling) both live at the repository root.
+  - package-ecosystem: pip
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps
+
+  # The Remotion project is the only Node package; the repository root has no
+  # package.json.
+  - package-ecosystem: npm
+    directory: /watermark
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: deps

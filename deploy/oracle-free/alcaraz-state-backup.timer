@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up Alcaraz Attack private state once a day
+
+[Timer]
+# 13:30 Toronto: after the 00:00-12:00 posting window closes and well before
+# the hour that precedes the next one, so the copy never competes with a render
+# or holds a read lock on a ledger the pipeline is writing.
+OnCalendar=*-*-* 13:30:00 America/Toronto
+# No catch-up after downtime: a missed run fires at the next 13:30, never
+# inside a posting window.
+Persistent=false
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

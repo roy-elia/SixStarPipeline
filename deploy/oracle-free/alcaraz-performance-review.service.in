@@ -1,0 +1,22 @@
+[Unit]
+Description=Alcaraz Attack weekly performance review
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@PROJECT_ROOT@@
+Environment="HOME=@@SERVICE_HOME@@"
+Environment="PATH=@@PROJECT_ROOT@@/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+# Same encrypted credential the pipeline unit loads; systemd decrypts it into
+# $CREDENTIALS_DIRECTORY for this unit only.
+LoadCredentialEncrypted=anthropic_api_key:/etc/credstore.encrypted/anthropic_api_key
+ExecStartPre=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/performance_review_worker.py --lock-path @@PROJECT_ROOT@@/runs/performance_review_worker.lock prune
+ExecStart=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/performance_review_worker.py --lock-path @@PROJECT_ROOT@@/runs/performance_review_worker.lock run
+# One Claude request; the worker's own deadline is 180 s.
+TimeoutStartSec=300
+UMask=0077
+NoNewPrivileges=true

@@ -1,0 +1,23 @@
+[Unit]
+Description=Alcaraz Attack encrypted private-state backup
+# No condition on the key file: a missing key must show as a failed unit,
+# not as a backup that quietly stopped happening.
+
+[Service]
+Type=oneshot
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@PROJECT_ROOT@@
+Environment="HOME=@@SERVICE_HOME@@"
+Environment="PATH=@@PROJECT_ROOT@@/.venv/bin:/usr/local/bin:/usr/bin:/bin"
+Environment="PYTHONUNBUFFERED=1"
+# create writes the archive and then authenticates it before reporting ok.
+ExecStart=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/backup_private_state.py create --project-root @@PROJECT_ROOT@@ --key-file @@KEY_FILE@@ --output-dir @@PROJECT_ROOT@@/runs/backups
+# Keeps the newest 8 and anything under 90 days; deletes only verified archives.
+ExecStart=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/backup_private_state.py prune --output-dir @@PROJECT_ROOT@@/runs/backups --key-file @@KEY_FILE@@ --apply
+# Lowest priority: a backup must never slow a render.
+Nice=19
+IOSchedulingClass=idle
+TimeoutStartSec=600
+UMask=0077
+NoNewPrivileges=true

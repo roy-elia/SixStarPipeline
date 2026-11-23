@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# usage: bin/token-usage [--claude] daily|weekly|monthly|sessions
+tool=codex; [[ ${1:-} == --claude ]] && { tool=claude; shift; }
+since() { date -v-"$1"d +%Y%m%d 2>/dev/null || date -d "-$1 day" +%Y%m%d; }
+cc() { npx -y ccusage@latest "$@"; }
+case "${1:-}" in
+  daily)    if [[ $tool == codex ]]; then cc codex daily --since "$(since 0)"; else cc claude daily --since "$(since 0)"; fi ;;
+  weekly)   cc "$tool" daily --since "$(since 6)" ;;
+  monthly)  if [[ $tool == codex ]]; then cc codex monthly --since "$(date +%Y%m01)"; else cc claude monthly --since "$(date +%Y%m01)"; fi ;;
+  sessions) if [[ $tool == codex ]]; then cc codex session; else cc claude session; fi ;;
+  *) echo "usage: $0 [--claude] daily|weekly|monthly|sessions" >&2; exit 64 ;;
+esac

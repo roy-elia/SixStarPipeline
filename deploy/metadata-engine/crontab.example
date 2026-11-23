@@ -1,0 +1,3 @@
+# Alternative to the systemd timer. Install by hand with `crontab -e`.
+# Sunday 22:00 server time: collect, then analyze. Replace /path/to/project.
+0 22 * * 0 PROJECT_ROOT=/path/to/project /path/to/project/deploy/metadata-engine/weekly.sh >> /path/to/project/runs/metadata_engine/weekly.log 2>&1

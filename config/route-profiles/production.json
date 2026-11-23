@@ -1,0 +1,10 @@
+{
+  "profile_name": "production",
+  "route": "tiktok_to_youtube",
+  "scheduler_runs_per_day": 1,
+  "youtube_posts_per_day": 1,
+  "original_analysis_per_week": 1,
+  "candidate_queue_target_depth": 2,
+  "require_human_approval": true,
+  "allow_public_posts": true
+}

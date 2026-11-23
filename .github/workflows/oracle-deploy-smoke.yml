@@ -1,0 +1,255 @@
+name: Oracle deploy smoke
+
+# Runs deploy/oracle-free/ on a disposable Ubuntu 24.04 ARM64 VM, the same OS
+# and architecture as the Oracle Ampere instance, in mock mode with no secrets:
+# bootstrap, the publisher-host claim, the installer's refusals and its
+# verification, the systemd unit's lifecycle, and source extraction from a
+# datacenter IP with and without TikTok impersonation.
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - ".github/workflows/oracle-deploy-smoke.yml"
+      - "deploy/oracle-free/**"
+      - "requirements.txt"
+      - "requirements-impersonation.txt"
+      - "manage_publisher_host.py"
+      - "probe_source_extraction.py"
+      - "services/publisher_host.py"
+      - "services/ytdlp_impersonation.py"
+      - "services/anthropic_key.py"
+      - "services/systemd_unit.py"
+      - "manage_anthropic_key.py"
+      - "backup_private_state.py"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oracle-deploy-smoke-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  smoke:
+    name: Ubuntu 24.04 ARM64
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    env:
+      UNIT: alcaraz-attack-pipeline.service
+      ACCOUNTS: example_creator_a example_creator_c example_creator_e
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Bootstrap exactly as on the VM, without model pulls
+        run: sudo ./deploy/oracle-free/bootstrap.sh --skip-models --swap-gb 2
+
+      - name: Check interpreter, runtime and services
+        run: |
+          set -euo pipefail
+          test "$(.venv/bin/python -c 'import sys; print("%d.%d" % sys.version_info[:2])')" = "3.11"
+          node --version
+          tesseract --version | head -1
+          systemctl is-active ollama.service
+          # curl_cffi must stay out of a default install (see requirements-impersonation.txt).
+          if .venv/bin/python -c 'import curl_cffi' 2>/dev/null; then exit 1; fi
+
+      - name: Write a mock-mode .env with the Linux overrides
+        run: |
+          set -euo pipefail
+          umask 077
+          { echo "MOCK_MODE=true"; grep -E '^[A-Z_]+=' deploy/oracle-free/oracle.env.example; } > .env
+          chmod 600 .env
+
+      - name: Installer refuses without a publisher-host record
+        run: |
+          # Expected non-zero exits are checked explicitly below.
+          set +e -uo pipefail
+          sudo ./deploy/oracle-free/install-service.sh > refusal.log 2>&1
+          code=$?
+          cat refusal.log
+          test "$code" -eq 2 || exit 1
+          grep -q "No readable publisher-host record" refusal.log || exit 1
+          test ! -e "/etc/systemd/system/$UNIT" || exit 1
+
+      - name: Restored laptop record blocks the VM until it is claimed
+        run: |
+          set -euo pipefail
+          # Stand-in for the laptop's handoff: an active record owned by another
+          # machine, then that machine's release.
+          .venv/bin/python - <<'EOF'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from services.publisher_host import PublisherHostRecord, write_record
+          write_record(Path("runs/publisher-host.json"), PublisherHostRecord(
+              status="active", host_id="f" * 32, hostname="old-laptop",
+              recorded_at=datetime.now(timezone.utc)))
+          EOF
+          if .venv/bin/python manage_publisher_host.py claim; then exit 1; fi
+          if .venv/bin/python manage_publisher_host.py claim --force --confirm-host wrong-name; then exit 1; fi
+          set +e
+          sudo ./deploy/oracle-free/install-service.sh > foreign.log 2>&1
+          code=$?
+          set -e
+          cat foreign.log
+          test "$code" -eq 2
+          grep -q "not the recorded publisher" foreign.log
+          .venv/bin/python - <<'EOF'
+          from datetime import datetime, timezone
+          from pathlib import Path
+          from services.publisher_host import PublisherHostRecord, write_record
+          write_record(Path("runs/publisher-host.json"), PublisherHostRecord(
+              status="released", hostname="old-laptop",
+              recorded_at=datetime.now(timezone.utc)))
+          EOF
+          .venv/bin/python manage_publisher_host.py status
+          .venv/bin/python manage_publisher_host.py claim | tee claim.json
+          grep -q '"this_machine_publishes": true' claim.json
+          test "$(stat -c '%a' runs/publisher-host.json)" = "600"
+
+      - name: Installer verifies, installs, and neither enables nor starts
+        run: |
+          set -euo pipefail
+          sudo ./deploy/oracle-free/install-service.sh
+          sudo systemd-analyze verify "/etc/systemd/system/$UNIT"
+          test "$(systemctl is-enabled "$UNIT" || true)" = "disabled"
+          test "$(systemctl is-active "$UNIT" || true)" = "inactive"
+
+      - name: verify.sh passes everything except the skipped model pulls
+        run: |
+          # Expected non-zero exits are checked explicitly below.
+          set +e -uo pipefail
+          deploy/oracle-free/verify.sh > verify.log 2>&1
+          cat verify.log
+          test "$(grep -c '^FAIL' verify.log)" = "1" || exit 1
+          grep -q '^FAIL  ollama has both models' verify.log || exit 1
+          grep -q '^PASS  production route preflight' verify.log || exit 1
+
+      - name: Unit starts, runs hardened, restarts and stops cleanly
+        run: |
+          set -euo pipefail
+          sudo systemctl enable --now "$UNIT"
+          sleep 45
+          systemctl is-active "$UNIT"
+          pid="$(systemctl show -p MainPID --value "$UNIT")"
+          test "$pid" != "0"
+          test "$(ps -o user= -p "$pid")" = "$(id -un)"
+          grep -E '^(Umask|NoNewPrivs):' "/proc/$pid/status"
+          grep -q '^Umask:[[:space:]]*0077' "/proc/$pid/status"
+          grep -q '^NoNewPrivs:[[:space:]]*1' "/proc/$pid/status"
+          sudo systemctl restart "$UNIT"
+          sleep 20
+          systemctl is-active "$UNIT"
+          sudo systemctl stop "$UNIT"
+          test "$(systemctl is-active "$UNIT" || true)" = "inactive"
+          sudo systemctl disable "$UNIT"
+
+      - name: The hardening drop-in installs and the unit runs under it
+        run: |
+          set -euo pipefail
+          sudo ./deploy/oracle-free/install-service.sh --with-hardening
+          sudo systemd-analyze verify "/etc/systemd/system/$UNIT"
+          test "$(systemctl show -p ProtectSystem --value "$UNIT")" = "full"
+          test "$(systemctl show -p LockPersonality --value "$UNIT")" = "yes"
+          sudo systemctl start "$UNIT"
+          sleep 45
+          systemctl is-active "$UNIT"
+          sudo systemctl stop "$UNIT"
+          sudo rm -f "/etc/systemd/system/$UNIT.d/hardening.conf"
+          sudo systemctl daemon-reload
+
+      - name: A dummy Anthropic credential reaches only the unit that loads it
+        env:
+          CREDSTORE: /etc/credstore.encrypted/anthropic_api_key
+        run: |
+          set -euo pipefail
+          systemctl --version | head -1
+          systemd-creds has-tpm2 || true
+          # Assembled at run time so no key-shaped literal sits in the repository.
+          prefix="sk-ant"
+          dummy="${prefix}-api03-ci$(openssl rand -hex 32)"
+          last4="${dummy: -4}"
+          # The operator's command, with printf standing in for the prompt.
+          printf '%s' "$dummy" | sudo systemd-creds encrypt --name=anthropic_api_key - "$CREDSTORE"
+          sudo chmod 0600 "$CREDSTORE"
+          unset dummy
+          test "$(sudo stat -c '%U:%G %a' "$CREDSTORE")" = "root:root 600"
+          # The wrapper decrypts in a transient unit and the backend accepts
+          # whatever owner, mode and ACL systemd gives the file.
+          sudo ./deploy/oracle-free/run-with-anthropic-key.sh .venv/bin/python \
+            manage_anthropic_key.py status | tee key-status.json
+          test "$(.venv/bin/python -c 'import json; print(json.load(open("key-status.json"))["last4"])')" = "$last4"
+          # Outside any unit the key is unavailable, not read from anywhere else.
+          if CREDENTIALS_DIRECTORY= .venv/bin/python -c \
+            'from services.anthropic_key import read_api_key; read_api_key()'; then exit 1; fi
+
+          # Switch the mock .env to Claude vision so the unit loads the credential.
+          cp .env env.ollama
+          { echo "SOURCE_ANALYSIS_ENABLED=true"; echo "SOURCE_VISION_ENABLED=true";
+            echo "SOURCE_VISION_PROVIDER=anthropic"; echo "LLM_PROVIDER=anthropic"; } >> .env
+          sudo ./deploy/oracle-free/install-service.sh
+          systemctl cat "$UNIT" | grep -qxF "LoadCredentialEncrypted=anthropic_api_key:$CREDSTORE"
+          if systemctl cat "$UNIT" | grep -q 'Requires=ollama.service'; then exit 1; fi
+          sudo systemctl start "$UNIT"
+          sleep 20
+          systemctl is-active "$UNIT"
+          # Reaching "active" means systemd decrypted and installed the credential;
+          # LoadCredentialEncrypted= fails the start otherwise.
+          cred="/run/credentials/$UNIT/anthropic_api_key"
+          {
+            echo "### Credential as the running unit sees it"
+            echo '```'
+            if sudo test -e "$cred"; then
+              sudo stat -c '%U:%G %a %n' "$cred" "$(dirname "$cred")"
+              sudo getfacl -p "$cred" 2>/dev/null || echo "getfacl unavailable"
+            else
+              echo "$cred is not visible from the host mount namespace"
+            fi
+            echo '```'
+            # The question that decides how strong this is: can the same login
+            # user read it from outside the unit while it runs? Opens, reads 0 bytes.
+            if head -c 0 "$cred" 2>/dev/null; then
+              echo "Login user $(id -un) CAN read the running unit's credential."
+            else
+              echo "Login user $(id -un) cannot read the running unit's credential."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          sudo systemctl stop "$UNIT"
+
+          # Rollback: back to Ollama, credential removed, unit re-rendered.
+          cp env.ollama .env
+          sudo rm "$CREDSTORE"
+          sudo ./deploy/oracle-free/install-service.sh
+          systemctl cat "$UNIT" | grep -qx 'Requires=ollama.service'
+          if systemctl cat "$UNIT" | grep -q LoadCredentialEncrypted; then exit 1; fi
+
+      - name: Supervisor journal
+        if: always()
+        run: sudo journalctl -u "$UNIT" -n 80 --no-pager || true
+
+      - name: Extraction from this datacenter IP
+        continue-on-error: true
+        run: |
+          # Expected non-zero exits are checked explicitly below.
+          set +e -uo pipefail
+          {
+            echo "### Source extraction from a GitHub-hosted runner"
+            echo
+            for mode in plain impersonate; do
+              if [ "$mode" = impersonate ]; then
+                .venv/bin/python -m pip install --quiet -r requirements-impersonation.txt
+                flag=--impersonate
+              else
+                flag=
+              fi
+              echo "TikTok ($mode):"
+              echo '```'
+              .venv/bin/python probe_source_extraction.py --platform tiktok --accounts $ACCOUNTS $flag
+              echo '```'
+            done
+            echo "YouTube:"
+            echo '```'
+            .venv/bin/python probe_source_extraction.py --platform youtube --accounts atptour wimbledon
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"

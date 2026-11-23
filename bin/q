@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# Run a command with bounded output, preserving its exact exit status.
+# Success: last 30 lines. Failure: first 15 + last 45 lines, with an omitted count.
+[[ $# -eq 0 ]] && { echo "usage: bin/q command [args...]" >&2; exit 64; }
+log="$(mktemp "${TMPDIR:-/tmp}/q.XXXXXX")" || exit 70
+trap 'rm -f "$log"' EXIT
+"$@" >"$log" 2>&1
+status=$?
+total=$(awk 'END{print NR}' "$log")
+if (( status == 0 )); then
+  (( total > 30 )) && printf '[q] %d earlier lines omitted; showing last 30 of %d\n' $((total-30)) "$total"
+  tail -n 30 "$log"
+elif (( total <= 60 )); then
+  cat "$log"; printf '[q] command exited %d\n' "$status"
+else
+  head -n 15 "$log"
+  printf '[q] ... %d lines omitted ...\n' $((total-60))
+  tail -n 45 "$log"
+  printf '[q] command exited %d (showing 60 of %d lines)\n' "$status" "$total"
+fi
+exit "$status"

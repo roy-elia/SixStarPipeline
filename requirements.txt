@@ -12,7 +12,7 @@ anthropic==1.15.0
 PyYAML==6.0.3
 httpx==0.28.1
 aiosqlite==0.22.1
-anyio==4.14.1
+anyio==4.16.0
 tenacity==9.1.4
 python-dotenv==1.2.2
 cryptography==49.0.0

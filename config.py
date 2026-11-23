@@ -3061,6 +3061,21 @@ class Settings(BaseSettings):
         default=False,
         description="Explicit operator confirmation that source footage/audio may be republished.",
     )
+    channel_monetized: bool = Field(
+        default=True,
+        description=(
+            "Whether the destination channel earns money from its uploads. Defaults "
+            "to true so that a missing setting keeps the commercial-use requirement."
+        ),
+    )
+    source_noncommercial_grants_allowed: bool = Field(
+        default=False,
+        description=(
+            "Accept rights grants that withhold commercial use. Only valid while "
+            "CHANNEL_MONETIZED=false; the GTA footage this channel reposts is covered "
+            "for non-commercial fan use only."
+        ),
+    )
     destination_territory: str = Field(
         default="cyprus",
         min_length=1,
@@ -3085,6 +3100,14 @@ class Settings(BaseSettings):
             "destination and explicitly enabling public posts."
         ),
     )
+
+    @property
+    def rights_require_commercial_use(self) -> bool:
+        """Whether a rights grant must allow commercial use to be usable."""
+
+        return not (
+            self.source_noncommercial_grants_allowed and not self.channel_monetized
+        )
 
     @property
     def use_mock_scraper(self) -> bool:
@@ -3831,6 +3854,11 @@ class Settings(BaseSettings):
                 "an unvalidated mock render must never reach a live destination"
             )
 
+        if self.source_noncommercial_grants_allowed and self.channel_monetized:
+            raise ValueError(
+                "SOURCE_NONCOMMERCIAL_GRANTS_ALLOWED=true requires CHANNEL_MONETIZED=false; "
+                "a monetized channel needs grants that allow commercial use"
+            )
         if not self.use_mock_publisher and not self.source_rights_confirmed:
             raise ValueError(
                 "SOURCE_RIGHTS_CONFIRMED=true is required before live publishing"

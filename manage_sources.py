@@ -103,7 +103,7 @@ def main(argv: Sequence[str] | None = None) -> int:
             discover_source_prospects(
                 settings=settings,
                 registry=registry,
-                rights=RightsLedger(settings.rights_ledger_path),
+                rights=RightsLedger.from_settings(settings),
                 accounts=args.accounts,
                 source=source,
                 destination=destination,
@@ -145,7 +145,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command in {"add", "enable"}:
         if account not in settings.approved_source_accounts:
             raise ValueError("source is not in APPROVED_SOURCE_ACCOUNTS")
-        grant = RightsLedger(settings.rights_ledger_path).active_grant_for(
+        grant = RightsLedger.from_settings(settings).active_grant_for(
             source_account=account,
             source_platform=source,
             destination_platform=destination,

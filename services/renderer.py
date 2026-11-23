@@ -3343,7 +3343,7 @@ class VideoRenderService:
             or source_account not in self.settings.approved_source_accounts
         ):
             return None
-        grant = RightsLedger(self.settings.rights_ledger_path).active_grant_for(
+        grant = RightsLedger.from_settings(self.settings).active_grant_for(
             source_account=source_account,
             source_platform=brief.source.platform,
             destination_platform=destination_platform,

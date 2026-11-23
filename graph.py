@@ -245,7 +245,7 @@ class _ScoutLedgers:
             rights=(
                 None
                 if settings.use_mock_scraper
-                else RightsLedger(settings.rights_ledger_path)
+                else RightsLedger.from_settings(settings)
             ),
             publish=PublishLedger(settings=settings),
             queue=(
@@ -1287,7 +1287,7 @@ async def render_node(state: PipelineState) -> dict:
     async with VideoRenderService(settings=settings) as renderer:
         # Keep the renderer's rights check bound to the same ledger used by
         # preflight and source qualification without changing its public API.
-        setattr(renderer, "rights_ledger", RightsLedger(settings.rights_ledger_path))
+        setattr(renderer, "rights_ledger", RightsLedger.from_settings(settings))
         while True:
             attempts += 1
             rendered_asset = await renderer.render_video(
@@ -2211,7 +2211,7 @@ def _required_attribution_text(state: PipelineState, settings: Any) -> str | Non
 
     if settings.use_mock_publisher or state.active_brief is None:
         return None
-    grant = RightsLedger(settings.rights_ledger_path).active_grant_for(
+    grant = RightsLedger.from_settings(settings).active_grant_for(
         source_account=state.active_brief.source.origin_account,
         source_platform=state.active_brief.source.platform,
         destination_platform=state.destination_platform,
@@ -3560,7 +3560,7 @@ async def _publish_node(
             )
         # One sqlite open for this node; require_active_grant re-reads the
         # database on every call, so reuse keeps the revalidation just as fresh.
-        rights_ledger = RightsLedger(settings.rights_ledger_path)
+        rights_ledger = RightsLedger.from_settings(settings)
         grant = rights_ledger.require_active_grant(
             source_account=state.active_brief.source.origin_account,
             source_platform=state.active_brief.source.platform,

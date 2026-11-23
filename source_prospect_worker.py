@@ -42,7 +42,7 @@ async def main(argv: Sequence[str] | None = None) -> int:
     result = await discover_source_prospects(
         settings=settings,
         registry=SourceRegistry(settings, runs_dir=runs_dir),
-        rights=RightsLedger(settings.rights_ledger_path),
+        rights=RightsLedger.from_settings(settings),
         accounts=args.accounts,
         source=Platform.TIKTOK,
         destination=Platform.YOUTUBE_SHORTS,

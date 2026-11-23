@@ -181,7 +181,7 @@ def build_bulk_grants(args: argparse.Namespace) -> list[RightsGrant]:
 
 def main() -> None:
     args = parse_args()
-    ledger = RightsLedger(get_settings().rights_ledger_path)
+    ledger = RightsLedger.from_settings(get_settings())
     if args.command == "add":
         grant = ledger.add(build_grant(args, args.source_account))
         print(json.dumps(grant.model_dump(mode="json"), indent=2))

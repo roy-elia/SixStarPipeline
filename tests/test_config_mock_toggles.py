@@ -283,6 +283,14 @@ def test_clean_source_substitution_requires_local_discovery_and_accounts() -> No
         )
 
 
+def test_clean_source_substitution_cannot_be_enabled_with_the_default_allow_list() -> None:
+    # Six Star ships with no official replacement channels: the only official
+    # GTA footage is Rockstar's own, which the channel may not repost.
+    assert Settings(_env_file=None).youtube_clean_replacement_allowed_accounts == frozenset()
+    with pytest.raises(ValueError, match="cannot be empty"):
+        Settings(youtube_clean_source_substitution_enabled=True, _env_file=None)
+
+
 def test_primary_youtube_search_requires_bounded_search() -> None:
     with pytest.raises(ValueError, match="YOUTUBE_SEARCH_FALLBACK_ENABLED"):
         Settings(
@@ -380,6 +388,7 @@ def test_same_moment_matching_rejects_impossible_scan_window() -> None:
     with pytest.raises(ValueError, match="MAX_SCAN_SECONDS is too short"):
         Settings(
             youtube_clean_source_substitution_enabled=True,
+            youtube_clean_replacement_allowed_accounts="tennistv",
             youtube_same_moment_match_enabled=True,
             youtube_same_moment_max_scan_seconds=30,
             youtube_same_moment_min_source_coverage=1.0,

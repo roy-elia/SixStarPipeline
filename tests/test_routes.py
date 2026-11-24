@@ -73,7 +73,7 @@ def test_tiktok_route_defaults_to_curated_search_discovery() -> None:
     )
 
     assert mode == DiscoveryMode.SEARCH
-    assert "tennis point of the match full rally" in targets
+    assert "gta 6 gameplay police chase" in targets
 
 
 def test_tiktok_route_uses_explicit_account_profile_discovery() -> None:

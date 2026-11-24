@@ -357,11 +357,11 @@ _PREFERENCE_RULES: tuple[tuple[frozenset[FeedbackCategory], str], ...] = (
                 FeedbackCategory.WEAK_MOMENT,
             }
         ),
-        "Prefer a complete active tennis point or rally with a visible payoff; reject idle footage, interviews, and generic montages.",
+        "Prefer one complete gameplay moment with a visible payoff; reject idle footage, menus, cutscenes, and generic montages.",
     ),
     (
         frozenset({FeedbackCategory.BAD_CROP, FeedbackCategory.SQUISHED_VIDEO}),
-        "Preserve the source geometry on a 9:16 canvas with contain/letterbox framing; never stretch or crop court action to fill the screen.",
+        "Preserve the source geometry on a 9:16 canvas with contain/letterbox framing; never stretch or crop gameplay to fill the screen.",
     ),
     (
         frozenset(
@@ -371,11 +371,11 @@ _PREFERENCE_RULES: tuple[tuple[frozenset[FeedbackCategory], str], ...] = (
                 FeedbackCategory.TEXT_TOO_LONG,
             }
         ),
-        "Keep burned-in text off the match footage; any unavoidable label must be brief, restrained, and outside the action-safe area.",
+        "Keep burned-in text off the gameplay; any unavoidable label must be brief, restrained, and outside the action-safe area.",
     ),
     (
         frozenset({FeedbackCategory.WEAK_HOOK}),
-        "Use a specific grounded hook naming the visible player action, with no generic hype or invented context.",
+        "Use a specific grounded hook naming the visible gameplay action, with no generic hype or invented context.",
     ),
     (
         frozenset({FeedbackCategory.BAD_METADATA}),
@@ -383,7 +383,7 @@ _PREFERENCE_RULES: tuple[tuple[frozenset[FeedbackCategory], str], ...] = (
     ),
     (
         frozenset({FeedbackCategory.POOR_AUDIO}),
-        "Prefer sources with clear match audio and preserve intelligible, undistorted sound in the final edit.",
+        "Prefer sources with clear game audio and preserve intelligible, undistorted sound in the final edit.",
     ),
     (
         frozenset({FeedbackCategory.SOURCE_WATERMARK}),
@@ -395,15 +395,15 @@ _PREFERENCE_RULES: tuple[tuple[frozenset[FeedbackCategory], str], ...] = (
     ),
     (
         frozenset({FeedbackCategory.TOO_SHORT}),
-        "Preserve enough lead-in and payoff for the tennis moment to feel complete.",
+        "Preserve enough lead-in and payoff for the gameplay moment to feel complete.",
     ),
     (
         frozenset({FeedbackCategory.NEEDS_MEANINGFUL_EDIT}),
-        "Add a restrained editorial structure using only quality-approved footage: preserve the full point, add one short payoff replay, and place brief grounded context only in available letterbox space. This improves the edit but never substitutes for reuse permission.",
+        "Add a restrained editorial structure using only quality-approved footage: preserve the full moment, add one short payoff replay, and place brief grounded context only in available letterbox space. This improves the edit but never substitutes for reuse permission.",
     ),
     (
         frozenset({FeedbackCategory.AEP_STYLE_MISMATCH}),
-        "Use an original high-retention tennis edit grammar informed by successful AEP videos: a brief narrative setup, the complete point, sparse grounded labels, source-audio-synced emphasis, and a clear reaction or payoff. Do not copy another channel's branding or assets.",
+        "Use an original high-retention gameplay edit grammar: a brief setup, the complete moment, sparse grounded labels, source-audio-synced emphasis, and a clear reaction or payoff. Do not copy another channel's branding or assets.",
     ),
 )
 

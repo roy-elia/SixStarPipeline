@@ -145,15 +145,15 @@ def test_analysis_copy_falls_back_when_the_model_invents_a_result() -> None:
         comment_count=100,
         save_count=10,
         audio_id="grounding",
-        raw_transcript="Alcaraz and Sinner exchange shots in a rally",
+        raw_transcript="GTA 6 gameplay: a police chase through Vice City",
     )
 
     text = strategist._grounded_analysis_text(
-        "Djokovic wins this unbelievable match point",
+        "Jason escapes the cops in this unbelievable chase",
         source,
     )
 
-    assert text == "Watch how the rally shapes the point"
+    assert text == "Watch how the police chase unfolds"
 
 
 def test_creative_brief_enforces_analysis_variant_contract() -> None:
@@ -402,16 +402,21 @@ def test_grounded_hook_replaces_hype_and_unsupported_outcome() -> None:
         comment_count=100,
         save_count=20,
         audio_id="grounded",
-        raw_transcript="Alcaraz and Sinner play a competitive point",
+        raw_transcript="Lucia and Jason in a GTA 6 police chase",
     )
 
     assert (
-        strategist._grounded_hook_text("Alcaraz hits epic winner", source)
-        == "Alcaraz vs Sinner point"
+        strategist._grounded_hook_text("Lucia gets away in epic chase", source)
+        == "Lucia and Jason police chase in GTA 6"
+    )
+    # An ungrounded escape claim is refused even without hype words.
+    assert (
+        strategist._grounded_hook_text("Lucia escapes the police chase", source)
+        == "Lucia and Jason police chase in GTA 6"
     )
 
 
-def test_grounded_hook_uses_exact_visible_names_and_rejects_fake_score() -> None:
+def test_grounded_hook_rejects_unsupported_wanted_level_record_and_character() -> None:
     source = SourceVideoAsset(
         platform=Platform.YOUTUBE_SHORTS,
         origin_account="example_creator_d",
@@ -420,53 +425,24 @@ def test_grounded_hook_uses_exact_visible_names_and_rejects_fake_score() -> None
         view_count=3_000_000,
         comment_count=100,
         save_count=0,
-        audio_id="The Funniest Duo in Tennis",
-        raw_transcript="The Funniest Duo in Tennis",
-        media_analysis=SourceMediaAnalysis(
-            duration_seconds=39,
-            width=1080,
-            height=1440,
-            fps=60,
-            has_audio=True,
-            mean_motion_score=10,
-            peak_motion_score=50,
-            recommended_start_time=0,
-            recommended_end_time=36,
-            technical_quality_score=95,
-            visual_assessment=SourceVisualAssessment(
-                content_type="live_match",
-                tennis_court_visible=True,
-                active_point_visible=True,
-                multiple_players_visible=True,
-                shot_exchange_visible=True,
-                point_payoff_visible=True,
-                scoreboard_or_match_context_visible=True,
-                large_obstructive_text=False,
-                ranking_or_list_format=False,
-                persistent_decorative_text=False,
-                foreign_watermark_visible=False,
-                video_quality_score=8,
-                action_score=8,
-                vertical_fit_score=9,
-                viral_moment_score=9,
-                summary="Kyrgios and Djokovic complete a rally.",
-            ),
-            visible_player_names=["Kyrgios", "Djokovic"],
-            visible_event_text="Brisbane",
-        ),
+        audio_id="gta-crash",
+        raw_transcript="GTA 6 motorcycle crash stunt off the Vice City pier",
     )
 
-    assert strategist._grounded_hook_text("Brisbane leads by one!", source) == (
-        "Djokovic vs Kyrgios rally"
+    # A wanted-level or record claim the source never makes is refused.
+    assert strategist._grounded_hook_text("Six star crash stunt run", source) == (
+        "GTA 6 crash"
     )
-    assert strategist._grounded_hook_text("De Minaur and Kyrgios", source) == (
-        "Djokovic vs Kyrgios rally"
+    assert strategist._grounded_hook_text("World record motorcycle stunt jump", source) == (
+        "GTA 6 crash"
     )
-    assert strategist._grounded_hook_text("Djokovic wins the game", source) == (
-        "Djokovic vs Kyrgios rally"
+    # A character the source never names is refused.
+    assert strategist._grounded_hook_text("Jason crash stunt off pier", source) == (
+        "GTA 6 crash"
     )
-    assert strategist._grounded_hook_text("Djokovic battle for net", source) == (
-        "Djokovic vs Kyrgios rally"
+    # A grounded action hook is kept.
+    assert strategist._grounded_hook_text("Motorcycle stunt off the pier", source) == (
+        "Motorcycle stunt off the pier"
     )
 
 
@@ -480,16 +456,16 @@ def test_grounded_hook_rejects_vague_or_overlong_wording() -> None:
         comment_count=50,
         save_count=0,
         audio_id="grounded-action",
-        raw_transcript="Alcaraz and Sinner trade forehands in a long rally",
+        raw_transcript="GTA 6 gameplay: a long getaway from the police",
     )
 
     assert strategist._grounded_hook_text("Look at this", source) == (
-        "Alcaraz vs Sinner rally"
+        "GTA 6 getaway"
     )
     assert strategist._grounded_hook_text(
-        "Alcaraz shows a very long and dramatic rally here",
+        "This shows a very long and dramatic police getaway here",
         source,
-    ) == "Alcaraz vs Sinner rally"
+    ) == "GTA 6 getaway"
 
 
 def _asset(source_id: str, views: int) -> SourceVideoAsset:

@@ -1,7 +1,7 @@
 """Pin how whole-word grounding treats lowercase combined hashtags.
 
 Before the whole-word change, grounding searched compacted text for substrings,
-so "#alcarazsinner" grounded both players. It no longer grounds either. These
+so "#luciajason" grounded both characters. It no longer grounds either. These
 tests record the current behaviour; they do not assert it is desirable.
 """
 
@@ -27,11 +27,11 @@ from models import (
 
 
 def test_lowercase_combined_hashtag_grounds_no_player() -> None:
-    assert pipeline_graph._grounded_entities("What a rally #alcarazsinner") == set()
+    assert pipeline_graph._grounded_entities("What a chase #luciajason") == set()
 
 
 def test_camel_case_combined_hashtag_still_grounds_both() -> None:
-    assert pipeline_graph._grounded_entities("What a rally #AlcarazSinner") == {"alcaraz", "sinner"}
+    assert pipeline_graph._grounded_entities("What a chase #LuciaJason") == {"lucia", "jason"}
 
 
 def _run(monkeypatch: pytest.MonkeyPatch, tmp_path: Path, transcript: str, reply: dict) -> dict:
@@ -92,17 +92,17 @@ def test_source_with_only_a_lowercase_combined_hashtag_names_no_player(
     result = _run(
         monkeypatch,
         tmp_path,
-        "Unreal exchange #alcarazsinner",
+        "Unreal GTA 6 chase #luciajason",
         {
-            "title": "Alcaraz and Sinner rally 🔥",
-            "caption": "Alcaraz and Sinner trade shots.\nA long exchange.",
-            "tags": ["alcaraz sinner"],
-            "hashtags": ["#Alcaraz", "#Sinner"],
+            "title": "Lucia and Jason chase 🔥",
+            "caption": "Lucia and Jason outrun the police.\nA long chase.",
+            "tags": ["lucia jason"],
+            "hashtags": ["#Lucia", "#Jason"],
         },
     )
     assert "replaced ungrounded" in result["log"]
-    assert "#Alcaraz" not in result["metadata"]["hashtags"]
-    assert "#Sinner" not in result["metadata"]["hashtags"]
+    assert "#Lucia" not in result["metadata"]["hashtags"]
+    assert "#Jason" not in result["metadata"]["hashtags"]
 
 
 def test_model_written_lowercase_combined_hashtag_is_published(
@@ -113,13 +113,13 @@ def test_model_written_lowercase_combined_hashtag_is_published(
     result = _run(
         monkeypatch,
         tmp_path,
-        "Alcaraz wins a long rally.",
+        "Lucia wins a long GTA 6 street race.",
         {
-            "title": "Alcaraz long rally win 🔥",
-            "caption": "Alcaraz wins a long rally.\nPatience pays off.",
-            "tags": ["alcaraz"],
-            "hashtags": ["#djokovicnadal"],
+            "title": "Lucia long street race 🔥",
+            "caption": "Lucia wins a long street race.\nPatience pays off.",
+            "tags": ["lucia"],
+            "hashtags": ["#luciajason"],
         },
     )
     assert "replaced ungrounded" not in result["log"]
-    assert "#djokovicnadal" in result["metadata"]["hashtags"]
+    assert "#luciajason" in result["metadata"]["hashtags"]

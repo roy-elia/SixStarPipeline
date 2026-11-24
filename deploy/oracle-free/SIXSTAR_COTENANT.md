@@ -135,8 +135,62 @@ The first candidate arrives in the new Telegram bot for approval, as with
 tennis. Run `deploy/oracle-free/verify.sh` from `~/SixStarPipeline` for a
 read-only health pass.
 
-## Not installed yet
+## Tennis features on Six Star
 
-The weekly digest, performance review and state backup timers still carry
-tennis names and paths. Leave them off for Six Star until they are renamed;
-the tennis ones keep running as before.
+Six Star runs the same features tennis has switched on, except the ones that
+need tennis-only sources or a TikTok destination (see below). A `.env` written
+from the template since this section was added already has the switches; an
+older one gets them with step 10.
+
+10. Add the switches, copy tennis's tuning values file to file (nothing is
+    printed), and restart:
+
+    ```bash
+    cd ~/SixStarPipeline
+    sed -n '/^# Features tennis runs/,/^OPERATIONS_DASHBOARD_PORT=/p' \
+      deploy/oracle-free/sixstar.env.example | grep -v '^#' >> .env
+    grep -E '^(TELEGRAM_APPROVAL_TIMEOUT_SECONDS|CANDIDATE_QUEUE_RETENTION_DAYS|RENDER_MAX_ATTEMPTS|RENDER_MAX_SOURCE_FAILOVERS|REMOTION_RENDER_TIMEOUT_SECONDS|SUPERVISOR_NO_CANDIDATE_MAX_BACKOFF_SECONDS|SOURCE_REGISTRY_[A-Z_]+_SECONDS|SOURCE_REGISTRY_STARVATION_PROBE_LIMIT|SOURCE_SEGMENT_[A-Z_]+|SOURCE_WATERMARK_SCAN_CACHE_TTL_SECONDS|YOUTUBE_OAUTH_HEALTH_[A-Z_]+_TTL_SECONDS|TIKTOK_LOCAL_CACHE_TTL_SECONDS|TIKTOK_LOCAL_PROFILE_ATTEMPTS|PUBLISHER_MAX_VIDEO_BYTES|AUDIT_STALE_RUN_GRACE_SECONDS|YTDLP_FORMAT|UPTIME_PING_BASE_URL)=' \
+      ~/AlcarazAttackPipeline/.env | grep -v '^SOURCE_SEGMENT_MINING_ENABLED=' >> .env
+    sudo deploy/oracle-free/run-with-anthropic-key.sh .venv/bin/python run_pipeline.py \
+      --route tiktok_to_youtube --discovery-mode profiles \
+      --accounts example_creator_v example_creator_w example_creator_x --preflight-only
+    sudo systemctl restart sixstar-pipeline.service
+    ```
+
+11. Install the three timers. Each installer writes only `sixstar-*` units and
+    never enables anything:
+
+    ```bash
+    sudo deploy/oracle-free/install-digest-timer.sh
+    sudo deploy/oracle-free/install-performance-review-timer.sh
+    sudo deploy/oracle-free/install-backup-timer.sh
+    sudo systemctl enable --now sixstar-weekly-digest.timer \
+      sixstar-performance-review.timer sixstar-state-backup.timer
+    systemctl list-timers --all --no-pager | grep -E 'sixstar|alcaraz'
+    ```
+
+    Slots: review Monday 08:45, digest Monday 09:15 (both after tennis's),
+    backup daily 12:30 Toronto. The backup uses the tennis backup key, so the
+    copy the owner keeps off the VM opens both. Pull archives to the Mac with
+    `deploy/oracle-free/pull-backups.sh ubuntu@<server-ip>` from a Six Star
+    clone; they land in `~/SixStarBackups/vm`.
+
+The dashboard listens on 127.0.0.1:8788 (tennis keeps 8787). Reach it with
+`ssh -L 8788:localhost:8788 ubuntu@<server-ip>`.
+
+## Not carried over
+
+- YouTube search, clean-source substitution, same-moment matching and the
+  official-alternative lookup: they find sources on YouTube, and no YouTube
+  account has granted Six Star anything. Sources stay the three creators.
+- TikTok publishing: Six Star has no TikTok account, and its sources are
+  TikTok already.
+- Watermark clean-plate removal (VSR): cleanup is off for every account,
+  tennis included.
+- The `analysis-edit-v1` creative experiment and the tournament calendar:
+  both are tennis formats.
+- Local Ollama vision: tennis's vision prompts judge tennis points, and a
+  second model on the three shared cores would slow tennis renders. Telegram
+  review and the Claude second opinion do the visual check for now.
+- Competitor intelligence: needs a list of GTA channels to follow
+  (`COMPETITOR_INTELLIGENCE_CHANNELS`) before it is switched on.

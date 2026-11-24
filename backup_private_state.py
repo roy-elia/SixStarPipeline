@@ -170,7 +170,7 @@ def create_backup(
     _ensure_private_directory(output)
     _warn_when_key_travels_with_archives(_absolute_path(key_path), output, root)
     timestamp = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
-    filename = timestamp.strftime("alcaraz-state-%Y%m%dT%H%M%S.%fZ.aapbackup")
+    filename = timestamp.strftime("sixstar-state-%Y%m%dT%H%M%S.%fZ.aapbackup")
     destination = output / filename
 
     with tempfile.TemporaryDirectory(prefix="aap-backup-") as temporary:

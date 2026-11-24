@@ -1,5 +1,5 @@
 [Unit]
-Description=Alcaraz Attack weekly performance review
+Description=Six Star weekly performance review
 Wants=network-online.target
 After=network-online.target
 

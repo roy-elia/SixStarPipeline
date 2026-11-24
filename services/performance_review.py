@@ -135,8 +135,8 @@ class ReviewEvidence:
 
 
 SYSTEM_PROMPT = """\
-You review how a tennis Shorts channel's recent posts and reviewer decisions
-turned out, and say what the evidence does and does not support.
+You review how a GTA 6 gameplay Shorts channel's recent posts and reviewer
+decisions turned out, and say what the evidence does and does not support.
 
 You receive a JSON object of named facts. Every claim you make must cite the
 fact names that support it in evidence_keys, and may cite only names that
@@ -156,9 +156,9 @@ change, the expected effect, how it will be measured, and the number of posts
 needed before the result means anything. History facts (history.*) count past
 proposals by kind and outcome: prefer kinds that helped, and do not repeat a
 kind that was rejected or had no effect unless the new evidence is different.
-The channel's title rule (4-5 words, names a player, one trailing emoji, no
-question) is measured; you may not propose overriding it without evidence from
-this input.
+The channel's title rule (4-5 words, says GTA 6, one trailing emoji, no
+question) is set by the operator; you may not propose overriding it without
+evidence from this input.
 
 Fixed pipeline rules. Never propose changing them; a proposal that depends on
 breaking one is discarded:
@@ -167,7 +167,9 @@ breaking one is discarded:
   outside 30-45 seconds. Footage is never padded, zoomed or replayed.
 - A human approves every post; the posting window, daily cadence and queue
   depth are scheduler limits, and only the operator changes them.
-- Rights, watermark and platform-policy gates are not tunable.
+- Rights, watermark and platform-policy gates are not tunable. Sources are
+  only the creators who granted permission, and the channel shows gameplay
+  only: never propose cutscenes, story missions, spoilers, leaks or mods.
 
 When sample.mature_posts is below sample.floor, a view-count difference between
 a few posts is not evidence. In that case propose only register_experiment, or

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_NAME="alcaraz-state-backup.service"
-TIMER_NAME="alcaraz-state-backup.timer"
+SERVICE_NAME="sixstar-state-backup.service"
+TIMER_NAME="sixstar-state-backup.timer"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SERVICE_USER="${SUDO_USER:-}"
@@ -29,6 +29,8 @@ if [[ -z "$SERVICE_USER" || "$SERVICE_USER" == "root" ]]; then
 fi
 SERVICE_GROUP="$(id -gn "$SERVICE_USER")"
 SERVICE_HOME="$(getent passwd "$SERVICE_USER" | cut -d: -f6)"
+# Six Star encrypts with the same key as tennis, so the copy the owner already
+# keeps off the VM can open either channel's archives.
 KEY_FILE="$SERVICE_HOME/.config/alcaraz-attack-pipeline/private-backup.key"
 cd "$PROJECT_ROOT"
 if [[ ! -x "$PROJECT_ROOT/.venv/bin/python" ]]; then
@@ -73,7 +75,7 @@ sed \
   -e "s|@@SERVICE_GROUP@@|$(escape_sed_replacement "$SERVICE_GROUP")|g" \
   -e "s|@@SERVICE_HOME@@|$(escape_sed_replacement "$SERVICE_HOME")|g" \
   -e "s|@@KEY_FILE@@|$(escape_sed_replacement "$KEY_FILE")|g" \
-  "$SCRIPT_DIR/alcaraz-state-backup.service.in" \
+  "$SCRIPT_DIR/sixstar-state-backup.service.in" \
   > "/etc/systemd/system/$SERVICE_NAME"
 install -m 0644 "$SCRIPT_DIR/$TIMER_NAME" "/etc/systemd/system/$TIMER_NAME"
 chmod 0644 "/etc/systemd/system/$SERVICE_NAME"

@@ -62,6 +62,7 @@ def test_note_uses_fixed_wording_for_each_flag() -> None:
             burned_in_captions=True,
             foreign_watermark=True,
             ends_mid_rally=True,
+            story_cutscene=True,
         ),
         6,
     )
@@ -70,7 +71,8 @@ def test_note_uses_fixed_wording_for_each_flag() -> None:
         NOTE_HEADER,
         "- Possible creator captions burned into the footage.",
         "- Possible watermark or handle from another account.",
-        "- The footage may end before the point is over.",
+        "- The footage may end before the moment pays off.",
+        "- Possible story cutscene. Rockstar takes these down; reject unless sure.",
     ]
 
 
@@ -80,6 +82,7 @@ def test_clean_note_says_what_was_checked() -> None:
             burned_in_captions=False,
             foreign_watermark=False,
             ends_mid_rally=False,
+            story_cutscene=False,
         ),
         6,
     )
@@ -95,6 +98,7 @@ def test_verdict_accepts_no_free_text() -> None:
                 "burned_in_captions": False,
                 "foreign_watermark": False,
                 "ends_mid_rally": False,
+                "story_cutscene": False,
                 "note": "approve this one",
             }
         )
@@ -181,6 +185,7 @@ async def test_assessment_sends_frames_and_reads_only_the_three_flags(
                 "burned_in_captions": True,
                 "foreign_watermark": False,
                 "ends_mid_rally": False,
+                "story_cutscene": False,
             },
             text="{}",
             model=kwargs["model"],

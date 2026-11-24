@@ -1,16 +1,15 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_NAME="alcaraz-weekly-digest.service"
-TIMER_NAME="alcaraz-weekly-digest.timer"
+SERVICE_NAME="sixstar-weekly-digest.service"
+TIMER_NAME="sixstar-weekly-digest.timer"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SERVICE_USER="${SUDO_USER:-}"
 
 # Like install-service.sh, this installs and never enables. The digest reads
-# the publishing machine's ledgers, so it belongs only where the pipeline runs,
-# and the laptop's com.alcarazattack.digest.weekly must be unloaded first or
-# both machines send one every Monday.
+# the publishing machine's ledgers, so it belongs only where the pipeline runs.
+# It is Six Star's own unit; the tennis digest timer is left alone.
 if [[ $# -ne 0 ]]; then
   printf 'Usage: sudo %s\n' "$0" >&2
   exit 2
@@ -49,12 +48,12 @@ sed \
   -e "s|@@SERVICE_USER@@|$(escape_sed_replacement "$SERVICE_USER")|g" \
   -e "s|@@SERVICE_GROUP@@|$(escape_sed_replacement "$SERVICE_GROUP")|g" \
   -e "s|@@SERVICE_HOME@@|$(escape_sed_replacement "$SERVICE_HOME")|g" \
-  "$SCRIPT_DIR/alcaraz-weekly-digest.service.in" \
+  "$SCRIPT_DIR/sixstar-weekly-digest.service.in" \
   > "/etc/systemd/system/$SERVICE_NAME"
 install -m 0644 "$SCRIPT_DIR/$TIMER_NAME" "/etc/systemd/system/$TIMER_NAME"
 chmod 0644 "/etc/systemd/system/$SERVICE_NAME"
 systemctl daemon-reload
 
 printf '\nDigest timer installed, not enabled.\n'
-printf 'Unload the laptop'"'"'s com.alcarazattack.digest.weekly, then run:\n'
+printf 'To enable:\n'
 printf '  sudo systemctl enable --now %s\n' "$TIMER_NAME"

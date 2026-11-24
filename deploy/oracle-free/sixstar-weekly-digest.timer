@@ -1,0 +1,12 @@
+[Unit]
+Description=Send the Six Star weekly digest on Monday morning
+
+[Timer]
+# Fifteen minutes after the tennis digest (Monday 09:00), so the two one-shot
+# jobs never run at once on the shared VM.
+OnCalendar=Mon *-*-* 09:15:00 America/Toronto
+# A VM that was down at 09:15 sends on boot instead of skipping the week.
+Persistent=true
+
+[Install]
+WantedBy=timers.target

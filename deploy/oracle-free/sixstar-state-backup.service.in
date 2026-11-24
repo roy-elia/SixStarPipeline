@@ -1,5 +1,5 @@
 [Unit]
-Description=Alcaraz Attack encrypted private-state backup
+Description=Six Star encrypted private-state backup
 # No condition on the key file: a missing key must show as a failed unit,
 # not as a backup that quietly stopped happening.
 

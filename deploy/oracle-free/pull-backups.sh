@@ -17,12 +17,12 @@ fi
 TARGET="$1"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
-DEST="${ALCARAZ_VM_BACKUP_DIR:-$HOME/AlcarazBackups/vm}"
+DEST="${SIXSTAR_VM_BACKUP_DIR:-$HOME/SixStarBackups/vm}"
 mkdir -p "$DEST"
 chmod 0700 "$DEST"
 
 rsync -a --ignore-existing --include='*.aapbackup' --exclude='*' \
-  "$TARGET:AlcarazAttackPipeline/runs/backups/" "$DEST/"
+  "$TARGET:SixStarPipeline/runs/backups/" "$DEST/"
 
 newest="$(ls -1t "$DEST"/*.aapbackup 2>/dev/null | head -n 1 || true)"
 if [[ -z "$newest" ]]; then

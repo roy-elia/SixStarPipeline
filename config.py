@@ -428,8 +428,16 @@ class Settings(BaseSettings):
     source_prospect_refresh_enabled: bool = Field(
         default=True,
         description=(
-            "Refresh the isolated metadata-only TikTok tennis prospect pool "
+            "Refresh the isolated metadata-only TikTok prospect pool "
             "from the unattended supervisor."
+        ),
+    )
+    source_prospect_accounts: Annotated[frozenset[str], NoDecode] = Field(
+        default_factory=frozenset,
+        description=(
+            "Public TikTok handles, comma-separated, to watch as possible GTA 6 "
+            "sources. Watching never grants rights: a relevant one only "
+            "triggers a notice to ask its creator. Empty watches nothing."
         ),
     )
     source_prospect_refresh_interval_seconds: int = Field(
@@ -3347,6 +3355,7 @@ class Settings(BaseSettings):
         "youtube_clean_replacement_allowed_accounts",
         "source_watermark_cleanup_accounts",
         "preferred_source_accounts",
+        "source_prospect_accounts",
         mode="before",
     )
     @classmethod
@@ -3367,6 +3376,7 @@ class Settings(BaseSettings):
         "youtube_clean_replacement_allowed_accounts",
         "source_watermark_cleanup_accounts",
         "preferred_source_accounts",
+        "source_prospect_accounts",
     )
     @classmethod
     def normalize_approved_source_accounts(

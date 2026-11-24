@@ -11,10 +11,7 @@ from typing import Sequence
 from config import get_settings
 from models import Platform
 from services.rights_ledger import RightsLedger
-from services.source_prospect_discovery import (
-    DEFAULT_TIKTOK_TENNIS_PROSPECTS,
-    discover_source_prospects,
-)
+from services.source_prospect_discovery import discover_source_prospects
 from services.source_registry import SourceProspect, SourceRegistry
 
 
@@ -50,7 +47,8 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
     discover.add_argument(
         "--accounts",
         nargs="+",
-        default=list(DEFAULT_TIKTOK_TENNIS_PROSPECTS),
+        default=None,
+        help="Defaults to SOURCE_PROSPECT_ACCOUNTS.",
     )
     discover.add_argument("--source", default=Platform.TIKTOK.value)
     discover.add_argument(
@@ -99,12 +97,15 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 0
     if args.command == "discover":
+        accounts = args.accounts or sorted(settings.source_prospect_accounts)
+        if not accounts:
+            raise SystemExit("No prospects: pass --accounts or set SOURCE_PROSPECT_ACCOUNTS.")
         result = asyncio.run(
             discover_source_prospects(
                 settings=settings,
                 registry=registry,
                 rights=RightsLedger.from_settings(settings),
-                accounts=args.accounts,
+                accounts=accounts,
                 source=source,
                 destination=destination,
             )

@@ -19,6 +19,7 @@ async def test_worker_sends_actionable_promotion_and_rights_alerts(
         mock_mode=True,
         source_prospect_refresh_enabled=True,
         source_prospect_alerts_enabled=True,
+        source_prospect_accounts="licensed,blocked",
         rights_ledger_path=tmp_path / "rights.sqlite",
         source_registry_path=tmp_path / "source.sqlite",
         _env_file=None,
@@ -55,7 +56,7 @@ async def test_worker_sends_actionable_promotion_and_rights_alerts(
     assert result == 0
     assert "Activated rights-cleared" in alerts[0]
     assert "@licensed" in alerts[0]
-    assert "remain blocked" in alerts[1]
+    assert "GTA 6 prospects remain blocked" in alerts[1]
     assert "@blocked" in alerts[1]
 
 
@@ -76,3 +77,33 @@ async def test_disabled_worker_performs_no_discovery(
     )
 
     assert result == 0
+
+
+@pytest.mark.asyncio
+async def test_worker_watches_nothing_without_listed_prospects(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """No tennis or other built-in handles: an empty list probes and alerts nothing."""
+
+    settings = Settings(
+        mock_mode=True,
+        source_prospect_refresh_enabled=True,
+        source_prospect_alerts_enabled=True,
+        _env_file=None,
+    )
+    calls: list[object] = []
+
+    async def discover(**kwargs: object) -> dict[str, object]:
+        calls.append(kwargs)
+        return {}
+
+    async def alert(message: str, **kwargs: object) -> None:
+        calls.append(message)
+
+    monkeypatch.setattr(source_prospect_worker, "get_settings", lambda: settings)
+    monkeypatch.setattr(source_prospect_worker, "discover_source_prospects", discover)
+    monkeypatch.setattr(source_prospect_worker, "send_operational_alert", alert)
+
+    assert await source_prospect_worker.main(("--runs-dir", str(tmp_path / "runs"))) == 0
+    assert calls == []

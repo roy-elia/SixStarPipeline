@@ -56,27 +56,27 @@ work back into it.
 
 This was not always true and the old state is still written into older documents,
 so it is worth knowing what changed. Until 2026-09-05 the trunk was
-claude/review-fixes and `main` was a single empty "Initial commit" holding one
+`claude/review-fixes` and `main` was a single empty "Initial commit" holding one
 README — a worktree cut from `main` contained no project at all, and three
 worktrees were sitting in exactly that state. On 2026-09-05 `main` was
 fast-forwarded to that branch, the workflow moved onto it, and
-claude/review-fixes was retired.
+`claude/review-fixes` was retired.
 
 `docs/NEXT_STEPS.md`, `docs/SESSION_HANDOFF_2026-08-24.md` and the plans under
-`docs/superpowers/` still name claude/review-fixes. They are dated records of
+`docs/superpowers/` still name `claude/review-fixes`. They are dated records of
 what was true when they were written and were deliberately left alone; read
-claude/review-fixes as `main` in them.
+`claude/review-fixes` as `main` in them.
 
-## 3. runs/ and `.env` resolve against the current directory
+## 3. `runs/` and `.env` resolve against the current directory
 
 Settings like `RUN_BUDGET_PATH`, `COMPETITOR_INTELLIGENCE_LEDGER_PATH` and
 `AUDIT_RUNS_DIR` are **relative paths**, and `config.py` reads `env_file=".env"`
 relative to the process's cwd.
 
-- A worktree gets its own runs/. Ledgers, audit logs and captured data written
+- A worktree gets its own `runs/`. Ledgers, audit logs and captured data written
   there do not appear in the main checkout. That is the isolation working — do
   not read one and conclude the other is empty.
-- **Production data lives in the main checkout's runs/.** Read it there.
+- **Production data lives in the main checkout's `runs/`.** Read it there.
 - `new-worktree.sh` symlinks `.env`; without it a worktree silently falls back to
   defaults, and `Settings` is `extra="ignore"`, so nothing tells you.
 
@@ -88,10 +88,10 @@ Two fixtures did exactly this. Check the field name against `config.py`; the rea
 ones are `competitor_intelligence_ledger_path` and
 `youtube_performance_ledger_path`, not the shorter names you would guess.
 
-## 5. Run pytest with .venv/bin/python
+## 5. Run pytest with `.venv/bin/python`
 
 The shell's `python` is pyenv 3.10.14 linked against Apple SQLite 3.51.0. The
-pipeline deploys on .venv/bin/python — Python 3.11.0 with bundled SQLite
+pipeline deploys on `.venv/bin/python` — Python 3.11.0 with bundled SQLite
 3.38.4. Seven tests fail under the former and pass under the latter
 (`asyncio.timeout`, `rmtree(dir_fd=)` and langgraph `interrupt()` need 3.11; two
 ledger tests break on Apple SQLite's WAL behaviour). A conftest guard enforces

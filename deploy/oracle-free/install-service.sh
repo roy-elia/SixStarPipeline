@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_NAME="alcaraz-attack-pipeline.service"
+SERVICE_NAME="sixstar-pipeline.service"
+# Six Star shares the VM with the tennis pipeline and must never replace,
+# stop or reuse anything of its.
+TENNIS_SERVICE_NAME="alcaraz-attack-pipeline.service"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SERVICE_USER="${SUDO_USER:-}"
@@ -51,8 +54,31 @@ if systemctl is-active --quiet "$SERVICE_NAME"; then
   exit 2
 fi
 
+as_service_user() {
+  runuser -u "$SERVICE_USER" -- env HOME="$SERVICE_HOME" "$@"
+}
+
+if systemctl cat "$TENNIS_SERVICE_NAME" >/dev/null 2>&1; then
+  tennis_root="$(systemctl show -p WorkingDirectory --value "$TENNIS_SERVICE_NAME")"
+  if [[ -z "$tennis_root" || "$tennis_root" == "$PROJECT_ROOT" ]]; then
+    printf 'This is the tennis checkout (%s). Install Six Star from its own clone.\n' \
+      "$PROJECT_ROOT" >&2
+    exit 2
+  fi
+  # Renders take turns with tennis through one lock file, so the two never
+  # run Chromium at the same time on the shared cores.
+  expected_lock="$tennis_root/watermark/.cache/render.lock"
+  render_lock="$(as_service_user "$PROJECT_ROOT/.venv/bin/python" -c \
+    'from config import get_settings; print(get_settings().remotion_render_lock_path)')"
+  if [[ "$render_lock" != "$expected_lock" ]]; then
+    printf 'Set REMOTION_RENDER_LOCK_PATH=%s in .env so renders take turns with tennis.\n' \
+      "$expected_lock" >&2
+    exit 2
+  fi
+fi
+
 install -d -o "$SERVICE_USER" -g "$SERVICE_GROUP" -m 0700 \
-  /var/tmp/alcaraz-attack-pipeline
+  /var/tmp/sixstar-pipeline
 
 # The restored publisher-host record names the laptop (released) until the
 # operator claims this VM. Refuse before verification, because live preflight
@@ -71,10 +97,6 @@ if ! printf '%s' "$host_status" | "$PROJECT_ROOT/.venv/bin/python" -c \
   printf '  .venv/bin/python manage_publisher_host.py claim\n' >&2
   exit 2
 fi
-
-as_service_user() {
-  runuser -u "$SERVICE_USER" -- env HOME="$SERVICE_HOME" "$@"
-}
 
 # Which providers .env selects decides the unit's shape (Ollama dependency,
 # local-vision pins, the encrypted credential). Only provider names are read.
@@ -103,9 +125,9 @@ if [[ ${#environment[@]} -eq 0 ]]; then
   exit 2
 fi
 verify_command=("$PROJECT_ROOT/.venv/bin/python" "$PROJECT_ROOT/manage_launch_agent.py" \
-  --label com.alcarazattack.pipeline.tiktok-to-youtube verify \
+  --label com.sixstar.pipeline.tiktok-to-youtube verify \
   --route tiktok_to_youtube --discovery-mode profiles \
-  --accounts example_creator_a example_creator_c --backup-accounts example_creator_e)
+  --accounts example_creator_v example_creator_w example_creator_x)
 if [[ "$uses_anthropic" == "yes" ]]; then
   # Live preflight reads the key, which exists only inside a unit that loads it.
   "$SCRIPT_DIR/run-with-anthropic-key.sh" "${verify_command[@]}"
@@ -116,16 +138,16 @@ fi
 rendered="$(mktemp)"
 trap 'rm -f "$rendered"' EXIT
 as_service_user "$PROJECT_ROOT/.venv/bin/python" "$SCRIPT_DIR/render_unit.py" unit \
-  --template "$SCRIPT_DIR/alcaraz-attack-pipeline.service.in" \
+  --template "$SCRIPT_DIR/sixstar-pipeline.service.in" \
   --user "$SERVICE_USER" --group "$SERVICE_GROUP" --home "$SERVICE_HOME" > "$rendered"
 install -m 0644 "$rendered" "/etc/systemd/system/$SERVICE_NAME"
 if [[ "$WITH_HARDENING" -eq 1 ]]; then
   install -d -m 0755 "/etc/systemd/system/$SERVICE_NAME.d"
-  install -m 0644 "$SCRIPT_DIR/alcaraz-attack-pipeline.hardening.conf" \
+  install -m 0644 "$SCRIPT_DIR/sixstar-pipeline.hardening.conf" \
     "/etc/systemd/system/$SERVICE_NAME.d/hardening.conf"
 fi
 systemctl daemon-reload
 
 printf '\nService installed, not enabled and not started.\n'
-printf 'Confirm the laptop supervisor is stopped, then run:\n'
+printf 'When the Six Star .env, YouTube token and Telegram bot are ready, run:\n'
 printf '  sudo systemctl enable --now %s\n' "$SERVICE_NAME"

@@ -21,7 +21,11 @@ from typing import Any
 
 from services.anthropic_key import CREDENTIAL_NAME, CREDSTORE_PATH
 
-PIPELINE_UNIT = "alcaraz-attack-pipeline.service"
+# Six Star runs beside the tennis pipeline on the same VM, so every host-wide
+# name it owns (unit, temp directory) must differ from the tennis one.
+PIPELINE_UNIT = "sixstar-pipeline.service"
+SERVICE_TMPDIR = "/var/tmp/sixstar-pipeline"
+TENNIS_PIPELINE_UNIT = "alcaraz-attack-pipeline.service"
 CREDENTIAL_DIRECTIVE = f"LoadCredentialEncrypted={CREDENTIAL_NAME}:{CREDSTORE_PATH}"
 
 # Local vision runs on CPU on the VM. One comparison request measured 8 m 55 s
@@ -82,7 +86,7 @@ def service_environment(
     ]
     if needs.ollama_vision:
         pairs.extend(OLLAMA_VISION_ENVIRONMENT)
-    pairs.append(("TMPDIR", "/var/tmp/alcaraz-attack-pipeline"))
+    pairs.append(("TMPDIR", SERVICE_TMPDIR))
     for name, value in pairs:
         if any(character in value for character in ' "\\\n'):
             raise ValueError(f"{name} must not contain spaces, quotes or newlines")

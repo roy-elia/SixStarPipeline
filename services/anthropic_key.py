@@ -213,7 +213,7 @@ class SystemdCredentialBackend:
         if not directory:
             raise KeyStoreUnavailable(
                 "CREDENTIALS_DIRECTORY is not set: the key is only available inside "
-                "alcaraz-attack-pipeline.service or "
+                "sixstar-pipeline.service or "
                 "deploy/oracle-free/run-with-anthropic-key.sh"
             )
         if not os.path.isabs(directory):

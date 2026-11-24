@@ -199,7 +199,7 @@ def test_delete_refuses_and_names_the_root_command() -> None:
 def test_credentials_directory_reaches_children_but_anthropic_values_do_not() -> None:
     source = {
         "PATH": "/usr/bin",
-        "CREDENTIALS_DIRECTORY": "/run/credentials/alcaraz-attack-pipeline.service",
+        "CREDENTIALS_DIRECTORY": "/run/credentials/sixstar-pipeline.service",
         "ANTHROPIC_API_KEY": FAKE_KEY,
         "ANTHROPIC_AUTH_TOKEN": "token",
         "ANTHROPIC_BASE_URL": "https://example.invalid",
@@ -251,7 +251,7 @@ def test_linux_status_inside_the_unit_reports_last_four_only(tmp_path) -> None:
     # A temporary file is not root-owned, so the blob check reports it.
     assert payload["blob"]["root_owned_0600"] is False
     assert payload["service"] == {
-        "unit": "alcaraz-attack-pipeline.service",
+        "unit": "sixstar-pipeline.service",
         "active": "active",
         "loads_credential": True,
         "credential_present_in_running_unit": True,

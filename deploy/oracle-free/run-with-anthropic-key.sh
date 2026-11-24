@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Run one command as the service user with the Anthropic credential loaded the
-# same way alcaraz-attack-pipeline.service loads it: systemd decrypts the blob
+# same way sixstar-pipeline.service loads it: systemd decrypts the blob
 # into a private $CREDENTIALS_DIRECTORY for a transient unit. The key never
 # passes through this shell, argv, the environment or a file you can read.
 #

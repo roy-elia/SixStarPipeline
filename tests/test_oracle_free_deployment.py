@@ -36,7 +36,7 @@ def _rendered_ollama_unit() -> str:
     from services.systemd_unit import render_pipeline_unit, unit_needs
 
     return render_pipeline_unit(
-        (DEPLOY_DIR / "alcaraz-attack-pipeline.service.in").read_text(),
+        (DEPLOY_DIR / "sixstar-pipeline.service.in").read_text(),
         unit_needs(
             Settings(
                 _env_file=None,
@@ -53,7 +53,7 @@ def _rendered_ollama_unit() -> str:
 
 
 def test_service_is_linux_bounded_and_matches_live_route() -> None:
-    template = (DEPLOY_DIR / "alcaraz-attack-pipeline.service.in").read_text()
+    template = (DEPLOY_DIR / "sixstar-pipeline.service.in").read_text()
     assert "User=@@SERVICE_USER@@" in template
     service = _rendered_ollama_unit()
 
@@ -67,13 +67,51 @@ def test_service_is_linux_bounded_and_matches_live_route() -> None:
     assert "SOURCE_VISION_TIMEOUT_SECONDS=900" in service
     assert "SOURCE_VISION_CANDIDATE_LIMIT=2" in service
     assert "--route tiktok_to_youtube" in service
-    assert "--accounts example_creator_a example_creator_c" in service
-    assert "--backup-accounts example_creator_e" in service
+    assert "--accounts example_creator_v example_creator_w example_creator_x" in service
+    assert "--backup-accounts" not in service
+    # Never the tennis unit's locks: the two supervisors share one VM.
+    assert "runs/com.sixstar.pipeline.tiktok-to-youtube.supervisor.lock" in service
+    assert "com.alcarazattack" not in service
     assert "--pipeline-timeout 5400" in service
     # A deliberate stop (SIGTERM -> exit 130) must not leave the unit failed.
     assert "SuccessExitStatus=130" in service
     assert "TOKEN=" not in service
     assert "SECRET=" not in service
+
+
+def test_unit_yields_to_the_tennis_pipeline() -> None:
+    service = _rendered_ollama_unit()
+
+    # Tennis keeps the default weight of 100 on both resources.
+    assert "CPUWeight=20" in service
+    assert "IOWeight=20" in service
+    assert "Nice=10" in service
+    assert "MemoryMax=4G" in service
+    assert "TMPDIR=/var/tmp/sixstar-pipeline" in service
+
+
+def test_installer_refuses_the_tennis_checkout_and_a_private_render_lock() -> None:
+    installer = (DEPLOY_DIR / "install-service.sh").read_text()
+
+    assert 'SERVICE_NAME="sixstar-pipeline.service"' in installer
+    assert 'TENNIS_SERVICE_NAME="alcaraz-attack-pipeline.service"' in installer
+    assert '"$tennis_root" == "$PROJECT_ROOT"' in installer
+    assert 'expected_lock="$tennis_root/watermark/.cache/render.lock"' in installer
+    # The guard runs before anything is installed.
+    assert installer.index("expected_lock=") < installer.index("install -d -o")
+    assert installer.index("expected_lock=") < installer.index('install -m 0644 "$rendered"')
+
+
+def test_bootstrap_refuses_the_shared_vm_and_cotenant_setup_stays_unprivileged() -> None:
+    bootstrap = (DEPLOY_DIR / "bootstrap.sh").read_text()
+    setup = (DEPLOY_DIR / "setup-cotenant.sh").read_text()
+
+    guard = bootstrap.index("systemctl cat alcaraz-attack-pipeline.service")
+    assert guard < bootstrap.index("apt-get update")
+    commands = [line.strip() for line in setup.splitlines() if not line.strip().startswith("#")]
+    for forbidden in ("sudo ", "apt-get", "systemctl enable", "systemctl start", "ollama ", "swapon"):
+        assert not any(line.startswith(forbidden) for line in commands), forbidden
+    assert 'if [[ "$(id -u)" -eq 0 ]]' in setup
 
 
 def test_installer_never_enables_or_starts_the_unit() -> None:
@@ -126,6 +164,60 @@ def test_env_template_is_linux_and_opt_in() -> None:
         "PUBLISHER_HOST_GUARD_OVERRIDE": "false",
     }
     assert "TOKEN" not in template.upper().replace("TIKTOK", "")
+
+
+def test_sixstar_env_template_validates_and_keeps_the_cotenant_rules() -> None:
+    from config import Settings
+
+    values = {
+        line.split("=", 1)[0].lower(): line.split("=", 1)[1]
+        for line in (DEPLOY_DIR / "sixstar.env.example").read_text().splitlines()
+        if line and not line.startswith("#")
+    }
+    # Secrets are typed by hand on the VM; the template carries none.
+    assert not any("token" in key or "secret" in key for key in values)
+    settings = Settings(
+        _env_file=None,
+        **values,
+        telegram_bot_token="1:test",
+        telegram_chat_id="1",
+        telegram_allowed_user_ids="1",
+        youtube_client_id="test.apps.googleusercontent.com",
+        youtube_client_secret="test",
+        youtube_expected_channel_id="UC" + "a" * 22,
+    )
+
+    assert settings.environment == "production"
+    assert settings.channel_monetized is False
+    assert settings.rights_require_commercial_use is False
+    assert settings.source_vision_enabled is False
+    assert settings.publisher_require_private_first_post is True
+    assert settings.remotion_render_concurrency == 1
+    assert str(settings.remotion_render_lock_path) == (
+        "/home/ubuntu/AlcarazAttackPipeline/watermark/.cache/render.lock"
+    )
+    assert settings.approved_source_accounts == {"example_creator_v", "example_creator_w", "example_creator_x"}
+
+
+def test_sixstar_runbook_never_bootstraps_or_touches_the_tennis_unit() -> None:
+    runbook = (DEPLOY_DIR / "SIXSTAR_COTENANT.md").read_text()
+
+    steps = [
+        "setup-cotenant.sh",
+        "sixstar.env.example",
+        "manage_rights.py add",
+        "authorize_youtube.py --no-browser",
+        "manage_publisher_host.py claim --force",
+        "--preflight-only",
+        "sudo deploy/oracle-free/install-service.sh",
+        "sudo systemctl enable --now sixstar-pipeline.service",
+    ]
+    positions = [runbook.index(step) for step in steps]
+    assert positions == sorted(positions)
+    assert "--commercial-use-allowed" not in runbook
+    for line in runbook.splitlines():
+        if "alcaraz-attack-pipeline.service" in line and "systemctl" in line:
+            assert "systemctl status" in line
 
 
 def test_runbook_orders_the_cutover() -> None:

@@ -36,8 +36,8 @@ jobs:
     runs-on: ubuntu-24.04-arm
     timeout-minutes: 60
     env:
-      UNIT: alcaraz-attack-pipeline.service
-      ACCOUNTS: example_creator_a example_creator_c example_creator_e
+      UNIT: sixstar-pipeline.service
+      ACCOUNTS: example_creator_v example_creator_w example_creator_x
     steps:
       - name: Check out repository
         uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2

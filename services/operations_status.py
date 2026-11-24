@@ -42,7 +42,7 @@ from services.youtube_performance import YouTubePerformanceStore
 SCHEMA_VERSION = 19
 DEFAULT_LAUNCH_AGENT_LABEL = "com.alcarazattack.pipeline.tiktok-to-youtube"
 #: The unit deploy/oracle-free/install-service.sh installs on the Linux VM.
-DEFAULT_SYSTEMD_UNIT = "alcaraz-attack-pipeline.service"
+DEFAULT_SYSTEMD_UNIT = "sixstar-pipeline.service"
 SYSTEMCTL_BIN = Path("/usr/bin/systemctl")
 _SYSTEMD_UNIT_PATTERN = re.compile(r"^[A-Za-z0-9][A-Za-z0-9@._-]{0,200}\.service$")
 #: Renders are contended on a single machine, so an occasional loss is normal

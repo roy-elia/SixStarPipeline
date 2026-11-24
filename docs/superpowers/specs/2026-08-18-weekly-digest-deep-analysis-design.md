@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Weekly digest: deep analysis and a readable report
 
 Status: approved 2026-08-18, not yet implemented.

@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Private State Backups
 
 The repository excludes runtime state and credentials from Git. Use

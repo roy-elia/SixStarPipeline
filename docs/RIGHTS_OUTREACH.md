@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Rights outreach tracker
 
 Licensing correspondence is workflow state, not publication permission. The

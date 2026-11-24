@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Alcaraz Attack Pipeline — complete reference
 
 Everything the project is, how it works, what it runs on, what is broken, what is

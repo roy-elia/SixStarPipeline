@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Original creator-analysis format
 
 The next format should reduce dependence on third-party match footage rather

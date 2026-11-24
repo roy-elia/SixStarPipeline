@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Sign-off tag: bar-sweep rebuild
 
 Rebuild the `AlcarazMadeBy` sign-off so it reads like the mark on `@example_creator_d`,

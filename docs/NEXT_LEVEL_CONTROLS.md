@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Next-level pipeline controls
 
 These controls improve planning and recovery without widening publication,

@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # YouTube Analytics and Reporting compliance audit
 
 Submit this only through Google's official YouTube API Services audit process.

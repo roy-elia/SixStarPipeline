@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Source onboarding bundle
 
 Do not activate a new creator account from a handle alone. Keep one private JSON

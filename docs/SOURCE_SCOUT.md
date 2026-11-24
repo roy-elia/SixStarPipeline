@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Source scout measurer
 
 `scout_measure.py` measures public TikTok profiles so source candidates can be ranked with numbers. It is metadata-only and report-only.

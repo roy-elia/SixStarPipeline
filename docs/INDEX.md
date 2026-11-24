@@ -77,7 +77,7 @@ are from the repository root.
 | Project documentation | `docs/<NAME>.md` with front matter | manual | Yes |
 | Design spec or implementation plan | `docs/superpowers/specs/` or `docs/superpowers/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
 | A decision and its reasoning | `docs/decisions/YYYY-MM-DD-<topic>.md` (created on first use) | manual | Yes |
-| Session handoff | `state/sixstar-pipeline/HANDOFF.md` (created on first use; the copied `state/alcaraz-attack-pipeline/` also exists) | `handoff` | Yes |
+| Session handoff | `state/sixstar-pipeline/HANDOFF.md` (copied from the Alcaraz project on 2026-11-23; still describes it) | `handoff` | Yes |
 | Runtime ledgers, audit logs, credentials, backups | `runs/`, `.env` | n/a | No (ignored) |
 | Exploratory draft | `output/` | any | No |
 | Scratch or pulled copy of an external page | `temp/` | any | No |

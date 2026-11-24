@@ -121,8 +121,8 @@ above win.
 ## Resolve context before acting
 1. Identify the decision or scope of the request.
 2. Load the context for it from the routing table in `docs/INDEX.md`.
-3. If a handoff exists, read `state/alcaraz-attack-pipeline/HANDOFF.md` first.
-   The standard path `state/sixstar-pipeline/HANDOFF.md` is created on first use.
+3. If a handoff exists, read `state/sixstar-pipeline/HANDOFF.md` first. It was copied
+   from the Alcaraz project and still describes it (see Owner questions).
 4. Read summaries and indexes first. Open raw files only to settle a specific question.
 5. If something needed is missing, say so and ask. Do not guess.
 
@@ -189,7 +189,7 @@ Status checks and zero-cost verification: `docs/PIPELINE_REFERENCE.md` §17 (rea
   Is Six Star deployed from another path (or not deployed yet)?
 - Section 2 (history in `docs/working-rules-reference.md`) and `CLAUDE.md` assume the old repository's history. Is the
   claude/review-fixes story still relevant here?
-- `state/alcaraz-attack-pipeline/` is copied from the old project. Keep it, or
-  start fresh at state/sixstar-pipeline (first use)?
+- The `handoff` skill derives `state/<project-slug>/` from the Git-root folder name
+  (`SixStarPipeline`); confirm it should resolve to `state/sixstar-pipeline/`.
 - Examples use `--accounts example_creator_a`. What is the Six Star account handle?
 - Is any ticket tracker, wiki or design tool used for this project?

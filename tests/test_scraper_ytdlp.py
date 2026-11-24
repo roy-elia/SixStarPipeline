@@ -721,6 +721,7 @@ async def test_clean_replacement_query_preserves_shot_count_and_drops_social_fil
         settings=_settings(
             tmp_path,
             youtube_clean_source_substitution_enabled=True,
+            youtube_clean_replacement_allowed_accounts={"tennistv"},
         )
     )
     source = _asset("example_creator_d", "branded-count").model_copy(

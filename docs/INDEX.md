@@ -16,6 +16,7 @@ Most of these files were copied from the AlcarazAttackPipeline repository on 202
 | `docs/PIPELINE_REFERENCE.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | roy-elia |
 | `docs/FIELD_NOTES.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | roy-elia |
 | `docs/NEXT_STEPS.md` | Short operational queue of open work (parts stale). | Choosing what to do next | roy-elia |
+| `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | roy-elia |
 | `docs/CODEX_MIGRATION.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | roy-elia |
 | `docs/SESSION_HANDOFF_2026-08-24.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | roy-elia |
 | `docs/GROWTH_OPTIMIZATION_PLAN.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | roy-elia |
@@ -36,6 +37,34 @@ Most of these files were copied from the AlcarazAttackPipeline repository on 202
 | `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md` | TikTok Direct Post app review payload. | TikTok app review | roy-elia |
 | `docs/superpowers/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | roy-elia |
 | `docs/superpowers/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | roy-elia |
+
+## Whole-repository document index
+
+Moved verbatim from `AGENTS.md` on 2026-11-24. Paths in this table and the next
+are from the repository root.
+
+| Need | File | Read when |
+|---|---|---|
+| Where files go, sources of truth, every doc | `docs/INDEX.md` | Placing or finding any file |
+| System overview, what is broken, what is next | `docs/PIPELINE_REFERENCE.md` | New to the project |
+| Measured findings | `docs/FIELD_NOTES.md` | Before investigating anything |
+| Open work | `docs/NEXT_STEPS.md` | Choosing what to do next |
+| Staged mock-to-live ladder | `GO_LIVE.md` | Enabling any live side effect |
+| Host paths, Python versions, Codex setup | `docs/CODEX_MIGRATION.md` | New machine or new tool |
+| Helper commands | `bin/README.md` | Using `bin/q` or the job wrappers |
+
+## Task-to-context routing
+
+| Request type | Read first | Load if needed |
+|---|---|---|
+| Orient on the system | `docs/PIPELINE_REFERENCE.md` | `README.md` |
+| Investigate a bug or measurement | `docs/FIELD_NOTES.md` | `docs/PIPELINE_REFERENCE.md` |
+| Go live or change a live toggle | `GO_LIVE.md` | `docs/WARM_RECOVERY.md` |
+| Source rights and permissions | `docs/RIGHTS_OUTREACH.md` | `docs/SOURCE_PERMISSION_REQUEST.md`, `docs/SOURCE_ONBOARDING_BUNDLE.md` |
+| Watermark or Remotion work | `watermark/README.md` | `docs/FIELD_NOTES.md` |
+| Deploy to the Oracle VM | `deploy/oracle-free/README.md` | `docs/VM_SERVICE_USER_PLAN.md`, `docs/PRIVATE_BACKUPS.md` |
+| Platform compliance | `docs/YOUTUBE_COMPLIANCE_AUDIT.md` | `docs/google-oauth-verification.md` |
+| Change structure or add a folder | `docs/INDEX.md` | the standard (`AGENTS.md`, "Where to look for more") |
 
 ## Where does X go
 | I am producing | Put it in | Owning skill | Tracked |

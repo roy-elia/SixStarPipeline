@@ -75,7 +75,7 @@ async def test_worker_records_healthy_irrelevant_and_unavailable_profiles(
                     "provider detail must not be persisted"
                 )
             transcript = (
-                "Alcaraz wins an impossible rally"
+                "GTA 6 impossible police chase"
                 if account == "healthy"
                 else "Dexter television edit"
             )
@@ -187,7 +187,7 @@ async def test_worker_reprobes_one_cooled_profile_when_queue_is_starved(
             platform: Platform,
         ) -> list[SourceVideoAsset]:
             probed.append(account)
-            return [_asset(account, f"{account}-1", "Alcaraz wins a full rally")]
+            return [_asset(account, f"{account}-1", "GTA 6 full police chase")]
 
     monkeypatch.setattr(source_health_worker, "get_settings", lambda: settings)
     monkeypatch.setattr(source_health_worker, "RightsLedger", FakeRights)
@@ -367,7 +367,7 @@ async def test_worker_retries_a_tiktok_block_within_the_same_probe(
         calls.append(account)
         if len(calls) == 1:
             raise ScraperService._tiktok_profile_discovery_error(_BLOCK_OUTPUT)
-        return [_asset(account, f"{account}-1", "Alcaraz wins a full rally")]
+        return [_asset(account, f"{account}-1", "GTA 6 full police chase")]
 
     alerts = _patch_block_worker(monkeypatch, settings, fetch)
 
@@ -482,7 +482,7 @@ async def test_worker_reports_this_cycles_probe_outcomes(
     async def fetch(self, account: str) -> list[SourceVideoAsset]:
         if account == "blocked":
             raise ScraperService._tiktok_profile_discovery_error(_BLOCK_OUTPUT)
-        return [_asset(account, f"{account}-1", "Alcaraz wins a full rally")]
+        return [_asset(account, f"{account}-1", "GTA 6 full police chase")]
 
     _patch_block_worker(monkeypatch, settings, fetch)
     capsys.readouterr()

@@ -1854,8 +1854,8 @@ class ScraperService:
             save_count=3_000,
             audio_id="mock-audio-track",
             raw_transcript=(
-                "Alcaraz steps inside the baseline, reads the serve early, "
-                "and rips a clean return winner before the opponent can recover."
+                "GTA 6 gameplay: a police chase through Vice City with a "
+                "motorcycle jump and a crash stunt off the pier."
             ),
         )
 

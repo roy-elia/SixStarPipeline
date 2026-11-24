@@ -32,9 +32,9 @@ def _video(index: int, views: int, title: str, days_ago: float) -> SourceVideoAs
 
 def test_measure_videos_counts_floors_and_cadence() -> None:
     videos = [
-        _video(1, 100_000, "Alcaraz amazing rally point", 2),
-        _video(2, 20_000, "Sinner rally", 6),
-        _video(3, 2_000, "Alcaraz rally", 10),
+        _video(1, 100_000, "GTA 6 amazing police chase", 2),
+        _video(2, 20_000, "GTA 6 crash", 6),
+        _video(3, 2_000, "GTA 6 stunt", 10),
         _video(4, 900_000, "my breakfast", 12),
     ]
     result = scout_measure.measure_videos(videos, now=NOW)

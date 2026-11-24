@@ -63,7 +63,7 @@ async def test_discovery_keeps_unapproved_prospects_out_of_active_pool(
             account: str,
             platform: Platform,
         ) -> list[SourceVideoAsset]:
-            return [_asset(account, f"{account}-1", "Alcaraz wins a long rally")]
+            return [_asset(account, f"{account}-1", "GTA 6 long police chase")]
 
     class FakeRights:
         def active_grant_for(self, **kwargs: object) -> object | None:

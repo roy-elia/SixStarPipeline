@@ -58,11 +58,9 @@ from services.reviewer_feedback import sanitize_feedback_text
 DEFAULT_CHECKPOINT_DB = Path(".langgraph_checkpoints.sqlite")
 DEFAULT_RUNS_DIR = Path("runs")
 DEFAULT_TIKTOK_SEARCH_QUERIES = [
-    "tennis point of the match full rally",
-    "tennis match point full point",
-    "tennis hot shot winner crowd",
-    "Alcaraz Sinner rally winner",
-    "tennis diving winner reaction",
+    "gta 6 gameplay police chase",
+    "gta 6 funny moments gameplay",
+    "gta 6 stunt crash gameplay",
 ]
 # The LaunchAgents name source accounts in TikTok terms, because that is the
 # route most of them came from. These are the same creators' YouTube channels,

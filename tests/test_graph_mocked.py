@@ -67,7 +67,7 @@ def source_asset() -> SourceVideoAsset:
         comment_count=2_000,
         save_count=3_000,
         audio_id="sound-1",
-        raw_transcript="Alcaraz steps inside the baseline and rips a return winner.",
+        raw_transcript="GTA 6 gameplay: Lucia leads a police chase and lands a motorcycle jump.",
     )
 
 
@@ -75,7 +75,7 @@ def source_asset() -> SourceVideoAsset:
 def creative_brief(source_asset: SourceVideoAsset) -> CreativeBrief:
     return CreativeBrief(
         source=source_asset,
-        hook_text="Alcaraz return winner",
+        hook_text="Lucia police chase jump",
         clips=[VideoEditClip(start_time=0, end_time=30, overlay_text=None)],
         fact_checks=[],
     )
@@ -98,7 +98,7 @@ def _youtube_candidate(
         save_count=0,
         audio_id=source_id,
         raw_transcript=(
-            "Carlos Alcaraz saves match point with an unreal rally and passing shot winner."
+            "GTA 6 gameplay police chase with an unreal motorcycle jump and crash stunt."
         ),
     )
 
@@ -2722,14 +2722,14 @@ async def test_optimizer_repairs_over_limit_local_model_output(
     raw_output = json.dumps(
         {
             "platform": "tiktok",
-            "title": "Alcaraz controls the clay point with perfect timing " * 3,
-            "caption": "How does Alcaraz read this point so early?",
+            "title": "Lucia controls the police chase with perfect timing " * 3,
+            "caption": "How does Lucia read this chase so early?",
             "hashtags": [
-                "tennis",
-                "#alcaraz",
-                "#Alcaraz",
+                "gta6",
+                "#lucia",
+                "#Lucia",
                 " ",
-                "#clay court",
+                "#vice city",
                 "#" + "x" * 80,
                 "#one",
                 "#two",
@@ -2784,36 +2784,23 @@ async def test_optimizer_repairs_over_limit_local_model_output(
     metadata = OptimizedMetadata.model_validate(update["optimized_metadata"]["tiktok"])
     assert metadata.platform == Platform.TIKTOK
     assert len(metadata.title) == 100
-    # Five hashtags on either platform, most specific first: a named player
+    # Five hashtags on either platform, most specific first: a named character
     # outranks the broad floor, which is what the tag is competing on.
     assert len(metadata.hashtags) == 5
-    assert metadata.hashtags[0] == "#Alcaraz"
-    assert "#tennis" in metadata.hashtags
-    assert metadata.hashtags.count("#Alcaraz") == 1
+    assert metadata.hashtags[0] == "#Lucia"
+    assert "#gta6" in metadata.hashtags
+    assert metadata.hashtags.count("#Lucia") == 1
     assert all(len(hashtag) <= 50 for hashtag in metadata.hashtags)
     assert "normalized local model metadata" in update["logs"][-1]
 
 
 @pytest.mark.parametrize(
-    ("players", "expected"),
-    [
-        # A mixed draw is what Next Gen promises, so Nadal on the far side of the
-        # net does not move it to GOAT Moments.
-        (["alcaraz", "nadal"], YouTubePlaylist.NEXT_GEN),
-        (["djokovic", "sinner"], YouTubePlaylist.NEXT_GEN),
-        (["rune"], YouTubePlaylist.NEXT_GEN),
-        (["federer", "nadal"], YouTubePlaylist.GOAT_MOMENTS),
-        (["djokovic"], YouTubePlaylist.GOAT_MOMENTS),
-        # Neither roster: left unfiled rather than forced somewhere it not belong.
-        (["medvedev", "zverev"], None),
-        ([], None),
-    ],
+    "players",
+    [["lucia", "jason"], ["lucia"], ["alcaraz", "nadal"], []],
 )
-def test_playlist_files_by_the_newest_generation_on_court(
-    players: list[str],
-    expected: YouTubePlaylist | None,
-) -> None:
-    assert pipeline_graph._playlist_for_players(players) is expected
+def test_no_video_is_auto_filed_into_a_roster_playlist(players: list[str]) -> None:
+    # The roster playlists belong to the tennis channel this was forked from.
+    assert pipeline_graph._playlist_for_players(players) is None
 
 
 def test_youtube_caption_is_cut_to_two_lines() -> None:
@@ -2920,9 +2907,9 @@ async def test_optimizer_rejects_unsupported_player_and_event_names(
         async def ainvoke(self, _prompt: object) -> OptimizedMetadata:
             return OptimizedMetadata(
                 platform=Platform.TIKTOK,
-                title="AlCazar versus Nadal",
-                caption="Who wins this ATP Finals point, AlCazar or Nadal?",
-                hashtags=["#tennis", "#Nadal", "#ATPFinals"],
+                title="Jason escapes the GTA 6 ending",
+                caption="Who wins this chase, Lucia or Jason?",
+                hashtags=["#gta6", "#Jason", "#gta6ending"],
             )
 
     monkeypatch.setattr(
@@ -2961,14 +2948,15 @@ async def test_optimizer_rejects_unsupported_player_and_event_names(
     metadata = OptimizedMetadata.model_validate(update["optimized_metadata"]["tiktok"])
     assert metadata.title == creative_brief.hook_text
     # The fallback is what actually ships whenever grounding fails, so it has to
-    # carry real reach metadata - not the single "#tennis" it used to emit while
-    # discarding the players named in the source's own caption.
-    assert "#Alcaraz" in metadata.hashtags
-    assert "#tennis" in metadata.hashtags
+    # carry real reach metadata and keep the character the source itself names.
+    assert "#Lucia" in metadata.hashtags
+    assert "#gta6" in metadata.hashtags
     assert len(metadata.tags) >= 5
-    # Grounding still governs: nothing may name a player the source never did.
+    # Grounding still governs: nothing may name a character the source never
+    # did, and nothing may describe an ending.
     joined = " ".join([metadata.title, metadata.caption, *metadata.tags, *metadata.hashtags]).casefold()
-    assert "medvedev" not in joined
+    assert "jason" not in joined
+    assert "ending" not in joined
     assert "source-derived metadata" in update["logs"][-1]
 
 
@@ -2986,15 +2974,15 @@ async def test_optimizer_retries_one_ungrounded_answer_before_fallback(
             if len(prompts) == 1:
                 return OptimizedMetadata(
                     platform=Platform.TIKTOK,
-                    title="Nadal wins the final",
-                    caption="Nadal wins this point.",
-                    hashtags=["#Nadal"],
+                    title="Jason wins the final mission",
+                    caption="Jason wins this chase.",
+                    hashtags=["#Jason"],
                 )
             return OptimizedMetadata(
                 platform=Platform.TIKTOK,
                 title=creative_brief.hook_text,
-                caption="Alcaraz plays the full point.",
-                hashtags=["#Alcaraz", "#tennis"],
+                caption="Lucia runs the full police chase.",
+                hashtags=["#Lucia", "#gta6"],
             )
 
     monkeypatch.setattr(
@@ -3035,8 +3023,9 @@ async def test_optimizer_retries_one_ungrounded_answer_before_fallback(
 
     assert len(prompts) == 2
     correction = str(prompts[1])
-    assert "unsupported_entity:nadal" in correction
+    assert "unsupported_entity:jason" in correction
     assert "unsupported_outcome:wins" in correction
+    assert "banned_topic:final_mission" in correction
     assert metadata.title == creative_brief.hook_text
     assert "source-derived metadata" not in update["logs"][-1]
 
@@ -3129,7 +3118,7 @@ def test_optimizer_platform_rules_cover_search_metadata_limits(
     assert "hashtag_prefix" in failures
 
 
-def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
+def test_optimizer_grounds_names_in_visible_labels_and_refuses_spoilers(
     creative_brief: CreativeBrief,
 ) -> None:
     visual = SourceVisualAssessment(
@@ -3152,8 +3141,8 @@ def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
     )
     source = creative_brief.source.model_copy(
         update={
-            "raw_transcript": "The Funniest Duo in Tennis",
-            "audio_id": "The Funniest Duo in Tennis",
+            "raw_transcript": "GTA 6 getaway gameplay",
+            "audio_id": "GTA 6 getaway gameplay",
             "media_analysis": SourceMediaAnalysis(
                 duration_seconds=36,
                 width=1080,
@@ -3165,8 +3154,7 @@ def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
                 recommended_start_time=0,
                 recommended_end_time=36,
                 technical_quality_score=95,
-                visible_player_names=["Kyrgios", "Djokovic"],
-                visible_event_text="Brisbane",
+                visible_player_names=["Lucia"],
                 visual_assessment=visual,
             ),
         }
@@ -3174,7 +3162,7 @@ def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
     brief = creative_brief.model_copy(
         update={
             "source": source,
-            "hook_text": "Djokovic vs Kyrgios rally",
+            "hook_text": "Lucia getaway in GTA 6",
         }
     )
     state = PipelineState(
@@ -3192,19 +3180,15 @@ def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
     )
     valid = OptimizedMetadata(
         platform=Platform.TIKTOK,
-        title="Djokovic and Kyrgios in Brisbane",
-        caption="Which partner read the point better? #tennis",
-        hashtags=["#tennis", "#Djokovic", "#Kyrgios", "#Brisbane"],
+        title="Lucia getaway in GTA 6",
+        caption="Lucia takes the long way out. #gta6",
+        hashtags=["#gta6", "#Lucia"],
     )
-    hallucinated = valid.model_copy(
-        update={"title": "De Minaur and Kyrgios in Brisbane"}
-    )
+    hallucinated = valid.model_copy(update={"title": "Lucia and Jason getaway"})
     outcome_hallucinated = valid.model_copy(
-        update={"title": "Djokovic wins in Brisbane"}
+        update={"title": "Lucia escapes in GTA 6"}
     )
-    action_hallucinated = valid.model_copy(
-        update={"title": "Djokovic and Kyrgios battle for net in Brisbane"}
-    )
+    spoiler = valid.model_copy(update={"title": "Lucia getaway after the cutscene"})
 
     assert pipeline_graph._optimizer_metadata_is_grounded(valid, state)
     assert not pipeline_graph._optimizer_metadata_is_grounded(hallucinated, state)
@@ -3212,44 +3196,18 @@ def test_optimizer_grounds_arbitrary_player_names_in_visible_labels(
         outcome_hallucinated,
         state,
     )
-    assert not pipeline_graph._optimizer_metadata_is_grounded(
-        action_hallucinated,
-        state,
-    )
-    # The edition year needs no grounding of its own - it is not an entity the
-    # check governs - so a read tournament is all "Brisbane 2026" ever needed.
-    dated = valid.model_copy(update={"title": "Djokovic and Kyrgios in Brisbane 2026"})
-    assert pipeline_graph._optimizer_metadata_is_grounded(dated, state)
-
-    # A tournament the OCR can report must be one the grounding check knows;
-    # these two lists are derived from one source so they cannot drift apart.
-    toronto_source = source.model_copy(
-        update={
-            "media_analysis": source.media_analysis.model_copy(
-                update={"visible_event_text": "Toronto"}
-            )
-        }
-    )
-    toronto_state = state.model_copy(
-        update={"active_brief": brief.model_copy(update={"source": toronto_source})}
-    )
-    toronto = valid.model_copy(
-        update={"title": "Djokovic and Kyrgios in Toronto", "hashtags": ["#tennis"]}
-    )
-    assert pipeline_graph._optimizer_metadata_is_grounded(toronto, toronto_state)
-    assert not pipeline_graph._optimizer_metadata_is_grounded(toronto, state)
+    assert not pipeline_graph._optimizer_metadata_is_grounded(spoiler, state)
 
     # Vision-read names are grounded by definition, keep their own casing, and
     # must survive alongside the broader reach tags.
     fallback_hashtags = pipeline_graph._fallback_optimized_metadata(state).hashtags
-    assert "#Kyrgios" in fallback_hashtags
-    assert "#Djokovic" in fallback_hashtags
-    assert "#tennis" in fallback_hashtags
+    assert "#Lucia" in fallback_hashtags
+    assert "#gta6" in fallback_hashtags
     punctuated_brief = brief.model_copy(
-        update={"hook_text": "Djokovic vs Kyrgios rally."}
+        update={"hook_text": "Lucia getaway in GTA 6."}
     )
     punctuated_state = state.model_copy(update={"active_brief": punctuated_brief})
-    assert "rally.." not in pipeline_graph._fallback_optimized_metadata(
+    assert "6.." not in pipeline_graph._fallback_optimized_metadata(
         punctuated_state
     ).caption
 
@@ -3299,8 +3257,8 @@ async def test_optimizer_falls_back_when_local_model_json_is_malformed(
 
     metadata = OptimizedMetadata.model_validate(update["optimized_metadata"]["tiktok"])
     assert metadata.title == creative_brief.hook_text
-    assert "#Alcaraz" in metadata.hashtags
-    assert "#tennis" in metadata.hashtags
+    assert "#Lucia" in metadata.hashtags
+    assert "#gta6" in metadata.hashtags
     assert len(metadata.tags) >= 5
     assert "normalized local model metadata" in update["logs"][-1]
 
@@ -3314,7 +3272,7 @@ async def test_optimizer_drops_promotional_tokens_from_local_model_output(
     raw_output = json.dumps(
         {
             "platform": "tiktok",
-            "title": "Alcaraz return winner bit.ly/xyz",
+            "title": "Lucia police chase jump bit.ly/xyz",
             "caption": (
                 "Alcaraz reads the return early. Follow @rivalhandle on "
                 "www.rival.tv and mail promo@example-rival.net for more."
@@ -3363,7 +3321,7 @@ async def test_optimizer_drops_promotional_tokens_from_local_model_output(
     update = await pipeline_graph.optimize_node(state)
 
     metadata = OptimizedMetadata.model_validate(update["optimized_metadata"]["tiktok"])
-    assert metadata.title == "Alcaraz return winner"
+    assert metadata.title == "Lucia police chase jump"
     assert "@rivalhandle" not in metadata.caption
     assert "example-rival.tv" not in metadata.caption
     assert "promo@example-rival.net" not in metadata.caption
@@ -3653,7 +3611,7 @@ async def test_graph_interrupts_and_resumes_with_mocks(
             before_external_side_effect: object = None,
         ) -> dict[Platform, PublicationResult]:
             assert asset.output_path == "runs/render-1/render-1.mp4"
-            assert metadata.title == "Alcaraz return winner"
+            assert metadata.title == "Lucia police chase jump"
             assert platforms == [Platform.TIKTOK]
             assert tiktok_creator_options is not None
             assert tiktok_post_consent is not None
@@ -3714,7 +3672,7 @@ async def test_graph_interrupts_and_resumes_with_mocks(
     assert interrupt_payload["source_platform"] == "youtube_shorts"
     assert interrupt_payload["destination_platform"] == "tiktok"
     assert "quality_context" not in interrupt_payload
-    assert "Title: Alcaraz return winner" in interrupt_payload["brief_summary"]
+    assert "Title: Lucia police chase jump" in interrupt_payload["brief_summary"]
     assert "TikTok account: Mock TikTok Account (@mock)" in interrupt_payload[
         "brief_summary"
     ]
@@ -3738,7 +3696,7 @@ async def test_graph_interrupts_and_resumes_with_mocks(
     )
     assert metadata is not None
     title = metadata.title if isinstance(metadata, OptimizedMetadata) else metadata["title"]
-    assert title == "Alcaraz return winner"
+    assert title == "Lucia police chase jump"
     assert resumed["published_urls"] == {}
     publication_results = resumed["publication_results"]
     publication_result = publication_results.get(Platform.TIKTOK) or publication_results.get(
@@ -3908,7 +3866,7 @@ def test_approval_digest_covers_per_run_tiktok_consent() -> None:
         optimized_metadata={
             Platform.TIKTOK: OptimizedMetadata(
                 platform=Platform.TIKTOK,
-                title="Alcaraz return winner",
+                title="Lucia police chase jump",
                 caption="Timing or movement?",
                 hashtags=["#tennis"],
             )
@@ -4834,10 +4792,9 @@ async def test_optimizer_prompt_states_which_names_are_allowed(
     assert captured, "the optimizer never invoked the model"
     human_turn = "".join(str(part) for part in captured[0])
     assert "HARD NAMING LIMITS" in human_turn
-    assert "Player names you may use" in human_turn
-    assert "Tournaments you may use" in human_turn
-    # The brief's own source text names Alcaraz, so it must be offered.
-    assert "alcaraz" in human_turn.casefold()
+    assert "Character names you may use: lucia" in human_turn
+    assert "Never name story missions" in human_turn
+    assert "short-form GTA 6 gameplay clip" in human_turn
 
 
 def test_the_hook_counts_as_grounding(creative_brief: CreativeBrief) -> None:
@@ -4850,7 +4807,7 @@ def test_the_hook_counts_as_grounding(creative_brief: CreativeBrief) -> None:
     """
 
     brief = creative_brief.model_copy(
-        update={"hook_text": "Federer serves, Nadal returns"}
+        update={"hook_text": "Jason and Lucia getaway"}
     )
     state = PipelineState(
         source_platform=Platform.TIKTOK,
@@ -4861,19 +4818,21 @@ def test_the_hook_counts_as_grounding(creative_brief: CreativeBrief) -> None:
     )
     named_from_hook = OptimizedMetadata(
         platform=Platform.YOUTUBE_SHORTS,
-        title="Federer serves, Nadal returns",
-        caption="Nadal vs Federer rally.",
-        tags=["nadal", "federer", "tennis"],
-        hashtags=["#nadal", "#federer", "#tennis"],
+        title="Jason and Lucia getaway",
+        caption="Jason and Lucia outrun the police.",
+        tags=["jason", "lucia", "gta 6"],
+        hashtags=["#jason", "#lucia", "#gta6"],
     )
 
     assert pipeline_graph._optimizer_metadata_is_grounded(named_from_hook, state)
 
     # A name in neither the hook nor the source is still rejected.
-    invented = named_from_hook.model_copy(
-        update={"title": "Kyrgios serves, Nadal returns"}
+    source_only_lucia = state.model_copy(
+        update={"active_brief": creative_brief}
     )
-    assert not pipeline_graph._optimizer_metadata_is_grounded(invented, state)
+    assert not pipeline_graph._optimizer_metadata_is_grounded(
+        named_from_hook, source_only_lucia
+    )
 
 
 def test_reach_expansion_keeps_tags_few_and_name_shaped(
@@ -4887,7 +4846,7 @@ def test_reach_expansion_keeps_tags_few_and_name_shaped(
     """
 
     brief = creative_brief.model_copy(
-        update={"hook_text": "Alcaraz vs Sinner rally"}
+        update={"hook_text": "Lucia and Jason getaway"}
     )
     state = PipelineState(
         source_platform=Platform.TIKTOK,
@@ -4898,10 +4857,10 @@ def test_reach_expansion_keeps_tags_few_and_name_shaped(
     )
     thin = OptimizedMetadata(
         platform=Platform.YOUTUBE_SHORTS,
-        title="Alcaraz vs Sinner rally",
-        caption="A rally.",
-        tags=["tennis", "shot", "game", "action"],
-        hashtags=["#tennis"],
+        title="Lucia and Jason getaway",
+        caption="A getaway.",
+        tags=["gta 6", "clip", "game", "action"],
+        hashtags=["#gta6"],
     )
 
     expanded = pipeline_graph._expand_metadata_for_reach(thin, state)
@@ -4914,17 +4873,14 @@ def test_reach_expansion_keeps_tags_few_and_name_shaped(
     assert len(expanded.tags) <= pipeline_graph.YOUTUBE_TAG_COUNT
     assert len(joined) <= pipeline_graph.YOUTUBE_TAG_FIELD_LIMIT
     lowered = [tag.casefold() for tag in expanded.tags]
-    # Misspellings are the whole point of this field.
-    assert "alcarez" in lowered
-    assert "janick sinner" in lowered
-    # Full names and the pairing, which carry the search intent.
-    assert "carlos alcaraz" in lowered
-    assert any("alcaraz" in tag and "sinner" in tag for tag in lowered)
+    # Each grounded character and their search phrasing, and the pairing.
+    assert "lucia gta 6" in lowered
+    assert "jason gta 6" in lowered
+    assert any("lucia" in tag and "jason" in tag for tag in lowered)
     # Single generic words are dropped rather than diluting the field.
-    assert "shot" not in lowered
+    assert "clip" not in lowered
     assert "game" not in lowered
-    # The rivalry portmanteau is a real niche tag in this corner of the app.
-    assert "#sincaraz" in expanded.hashtags
+    assert "#gta6" in expanded.hashtags
     assert "#shorts" in expanded.hashtags
 
 
@@ -5002,7 +4958,7 @@ def _brief_for_watermark_test() -> CreativeBrief:
             audio_id="sound-1",
             raw_transcript="Alcaraz rips a return winner.",
         ),
-        hook_text="Alcaraz return winner",
+        hook_text="Lucia police chase jump",
         clips=[VideoEditClip(start_time=0, end_time=30, overlay_text=None)],
         fact_checks=[],
     )

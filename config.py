@@ -902,11 +902,9 @@ class Settings(BaseSettings):
     )
     youtube_search_queries: Annotated[tuple[str, ...], NoDecode] = Field(
         default=(
-            "Carlos Alcaraz highlights rally point shorts",
-            "Jannik Sinner highlights rally point shorts",
-            "Alcaraz Sinner match point hot shot shorts",
-            "tennis point of the match crowd reaction shorts",
-            "ATP WTA rally winner match point shorts",
+            "GTA 6 gameplay police chase shorts",
+            "GTA 6 funny moments gameplay shorts",
+            "GTA 6 stunt crash gameplay shorts",
         ),
         description=(
             "Pipe-separated, operator-controlled YouTube fallback search queries."
@@ -985,17 +983,10 @@ class Settings(BaseSettings):
     youtube_clean_replacement_allowed_accounts: Annotated[
         frozenset[str], NoDecode
     ] = Field(
-        default_factory=lambda: frozenset(
-            {
-                "atptour",
-                "australianopen",
-                "miamiopen",
-                "rolandgarros",
-                "tennistv",
-                "usopen",
-                "wimbledon",
-            }
-        ),
+        # Empty on purpose: the only "official" GTA channel is Rockstar's, and
+        # its footage is exactly what this channel may not repost. Clean-source
+        # substitution therefore cannot be enabled (the validator refuses).
+        default_factory=frozenset,
         description=(
             "Reviewed official YouTube channels eligible for clean-source discovery. "
             "Discovery never grants reuse rights; live publishing still requires an "
@@ -1193,10 +1184,9 @@ class Settings(BaseSettings):
     )
     trend_intelligence_queries: Annotated[tuple[str, ...], NoDecode] = Field(
         default=(
-            "tennis point of the match",
-            "tennis hot shot",
-            "tennis match point",
-            "Alcaraz Sinner rally",
+            "GTA 6 gameplay",
+            "GTA 6 funny moments",
+            "GTA 6 police chase",
         ),
         description=(
             "Bounded public YouTube search queries used only when external trend search is enabled."
@@ -2850,7 +2840,7 @@ class Settings(BaseSettings):
         ),
     )
     youtube_credit_line: str = Field(
-        default="📸: @TennisTV @ATPTour",
+        default="",
         max_length=200,
         description=(
             "Deprecated compatibility setting. YouTube courtesy credit is now "

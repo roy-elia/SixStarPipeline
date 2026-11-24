@@ -694,6 +694,20 @@ def test_command_environment_preserves_bounded_linux_runtime_overrides(
     assert "UNRELATED_SECRET" not in environment
 
 
+def test_command_environment_keeps_the_systemd_credential_directory(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """install-service.sh runs verify inside a credential-loading unit; the
+    preflight child must still find the key there."""
+
+    directory = "/run/credentials/run-u123.service"
+    monkeypatch.setenv("CREDENTIALS_DIRECTORY", directory)
+
+    environment = launch_agent._command_environment()
+
+    assert environment["CREDENTIALS_DIRECTORY"] == directory
+
+
 def test_status_reports_not_loaded_on_a_host_without_launchd(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,

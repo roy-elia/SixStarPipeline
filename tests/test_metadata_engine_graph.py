@@ -24,10 +24,10 @@ from models import (
 )
 
 CLAUDE_DRAFT = WrittenMetadata(
-    title="Alcaraz rips return winner 🔥",
-    description="Alcaraz steps inside the baseline and rips the return.\nThe footwork sets it up.",
-    hashtags=["#tennis", "#Alcaraz", "#shorts"],
-    tags=["alcaraz", "tennis highlights", "return winner"],
+    title="Lucia lands motorcycle jump 🔥",
+    description="Lucia leads a police chase on a motorcycle.\nThe jump comes at the end.",
+    hashtags=["#gta6", "#Lucia", "#shorts"],
+    tags=["lucia", "gta 6 gameplay", "motorcycle jump"],
 )
 
 
@@ -40,11 +40,11 @@ def _state(destination: Platform) -> PipelineState:
         comment_count=2_000,
         save_count=3_000,
         audio_id="sound-1",
-        raw_transcript="Alcaraz steps inside the baseline and rips a return winner.",
+        raw_transcript="GTA 6 gameplay: Lucia leads a police chase and lands a motorcycle jump.",
     )
     brief = CreativeBrief(
         source=source,
-        hook_text="Alcaraz return winner",
+        hook_text="Lucia police chase jump",
         clips=[VideoEditClip(start_time=0, end_time=30, overlay_text=None)],
         fact_checks=[],
     )
@@ -73,10 +73,10 @@ class LocalLlm:
         self.calls += 1
         return OptimizedMetadata(
             platform=Platform.YOUTUBE_SHORTS,
-            title="Alcaraz takes over this point 🔥",
-            caption="Alcaraz controls the rally.\nThe full point shows the change in timing.",
-            tags=["Alcaraz", "tennis rally"],
-            hashtags=["#Alcaraz", "#tennis"],
+            title="Lucia takes over this chase 🔥",
+            caption="Lucia controls the chase.\nThe full chase shows the change in pace.",
+            tags=["Lucia", "gta 6 chase"],
+            hashtags=["#Lucia", "#gta6"],
         )
 
 
@@ -125,10 +125,10 @@ async def test_claude_draft_is_used_and_passes_the_pipeline_rules(
 
     assert local_llm.calls == 0
     assert seen["validator"] == []
-    assert seen["context"].players == ["alcaraz"]
+    assert seen["context"].players == ["lucia"]
     assert seen["context"].date is None
     assert seen["house_rules"] == youtube_rules(None).writer_text()
-    assert metadata.title == "Alcaraz rips return winner 🔥"
+    assert metadata.title == "Lucia lands motorcycle jump 🔥"
     assert "Claude metadata writer" in update["logs"][-1]
 
 
@@ -145,7 +145,7 @@ async def test_validator_reports_pipeline_rule_failures(
                 WrittenMetadata(
                     title="Djokovic wins it?",
                     description="One line only",
-                    hashtags=["#tennis"],
+                    hashtags=["#gta6"],
                     tags=[],
                 )
             )
@@ -184,7 +184,7 @@ async def test_writer_is_not_called_when_off_or_for_tiktok(
         async def tiktok_reply(prompt: object) -> OptimizedMetadata:
             reply = await original(prompt)
             return reply.model_copy(
-                update={"platform": Platform.TIKTOK, "caption": "Alcaraz controls the rally."}
+                update={"platform": Platform.TIKTOK, "caption": "Lucia controls the chase."}
             )
 
         local_llm.ainvoke = tiktok_reply  # type: ignore[method-assign]

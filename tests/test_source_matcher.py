@@ -93,6 +93,9 @@ def _settings(tmp_path: Path, **updates: object) -> Settings:
     values = {
         "mock_mode": True,
         "youtube_clean_source_substitution_enabled": True,
+        # The fork ships with no official replacement channels; the matcher is
+        # still exercised with an explicit test allow-list.
+        "youtube_clean_replacement_allowed_accounts": frozenset({"tennistv"}),
         "youtube_same_moment_match_enabled": True,
         "source_cache_dir": tmp_path / "sources",
         "source_preview_cache_dir": tmp_path / "previews",

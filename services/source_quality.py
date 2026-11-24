@@ -38,87 +38,77 @@ def minimum_source_view_count(platform: Platform, settings: Any) -> int:
     return int(settings.min_source_view_count if override is None else override)
 
 
+# Six Star reposts GTA 6 gameplay. These vocabularies score provider captions
+# and hashtags; they replaced the tennis ones this fork started from. Caption
+# text is weak evidence, so the scores rank candidates and decide whether a
+# profile is still posting GTA gameplay at all; Telegram review is the filter
+# that decides what is published.
+
+# The game itself. Named "player" terms because the scoring shape is inherited.
 PLAYER_TERMS = (
-    "alcaraz",
-    "sinner",
-    "djokovic",
-    "nadal",
-    "federer",
-    "medvedev",
-    "zverev",
-    "tsitsipas",
-    "rune",
-    "fritz",
-    "shelton",
+    "gta",
+    "gta6",
+    "gta 6",
+    "gtavi",
+    "gta vi",
+    "grand theft auto",
+    "grandtheftauto6",
+    "vice city",
+    "leonida",
 )
 
 ACTION_TERMS = (
-    "rally",
-    "rallies",
-    "point",
-    "points",
-    "match point",
-    "set point",
-    "break point",
-    "championship point",
-    "tiebreak",
-    "winner",
-    "winners",
-    "return winner",
-    "forehand",
-    "backhand",
-    "serve",
-    "serves",
-    "return",
-    "returns",
-    "passing shot",
-    "pass",
-    "drop shot",
-    "lob",
-    "volley",
-    "volleys",
-    "tweener",
-    "tweeners",
-    "hot shot",
-    "gets there",
+    "gameplay",
     "chase",
-    "defense",
-    "defence",
-    "around the net",
-    "around-the-net",
-    "dive",
-    "diving",
-    "sliding",
-    "smash",
-    "overhead",
-    "rally of the match",
-    "point of the match",
+    "chases",
+    "police chase",
+    "cops",
+    "police",
+    "wanted level",
+    "crash",
+    "crashes",
+    "explosion",
+    "stunt",
+    "stunts",
+    "jump",
+    "flip",
+    "drift",
+    "race",
+    "getaway",
+    "escape",
+    "shootout",
+    "robbery",
+    "heist",
+    "ragdoll",
+    "physics",
+    "npc",
+    "npcs",
+    "boat",
+    "plane",
+    "helicopter",
+    "motorcycle",
+    "car",
 )
 
 HIGH_STAKES_TERMS = (
-    "match point",
-    "championship point",
-    "set point",
-    "break point",
-    "saved match point",
-    "saved championship point",
-    "comeback",
-    "upset",
-    "final",
-    "tiebreak",
+    "6 stars",
+    "six stars",
+    "5 stars",
+    "five stars",
+    "wanted level",
+    "got away",
+    "close call",
 )
 
 HUMAN_PAYOFF_TERMS = (
-    "celebration",
     "reaction",
-    "crowd",
-    "sportsmanship",
-    "handshake",
-    "emotional",
-    "tears",
-    "disbelief",
-    "ball kid",
-    "fan",
+    "funny",
+    "lol",
+    "wasted",
+    "busted",
+    "fail",
+    "fails",
+    "npc reaction",
 )
 
 VIRAL_MOMENT_TERMS = (
@@ -129,12 +119,11 @@ VIRAL_MOMENT_TERMS = (
     "unreal",
     "clutch",
     "epic",
-    "brutal",
-    "average",
-    "cold",
-    "hot shot",
-    "trick shot",
-    "tweener",
+    "realistic",
+    "details",
+    "glitch",
+    "bug",
+    "easter egg",
 )
 
 WEAK_CONTENT_TERMS = (
@@ -151,12 +140,15 @@ WEAK_CONTENT_TERMS = (
 )
 
 LOW_ACTION_TERMS = (
-    "press conference",
+    "news",
     "interview",
-    "ranking update",
-    "training montage",
-    "warm up",
-    "warm-up",
+    "review",
+    "price",
+    "preorder",
+    "pre-order",
+    "unboxing",
+    "menu",
+    "loading screen",
 )
 
 PREEDITED_FORMAT_TERMS = (
@@ -170,6 +162,44 @@ PREEDITED_FORMAT_TERMS = (
     "top 10",
     "top ten",
     "compilation",
+)
+
+# Rockstar's published video policy has isolated cinematics, story spoilers,
+# endings, leaked or pre-release footage and mod-menu or cheat footage taken
+# down, and AI-made "gameplay" is not the game. A caption that says any of
+# these rejects the candidate before anything is downloaded. It is a floor,
+# not the whole check: a clip that does not say so still goes to human review.
+CONTENT_POLICY_REJECT_TERMS = (
+    "cutscene",
+    "cutscenes",
+    "cinematic",
+    "ending",
+    "endings",
+    "true ending",
+    "spoiler",
+    "spoilers",
+    "final mission",
+    "story mission",
+    "leak",
+    "leaked",
+    "leaks",
+    "gta6leak",
+    "trailer",
+    "trailer 3",
+    "mod menu",
+    "modded",
+    "mods",
+    "cheat",
+    "cheats",
+    "hack",
+    "ai generated",
+    "ai video",
+    "made with ai",
+    "concept",
+    "fan made",
+    "fanmade",
+    "fake",
+    "roblox",
 )
 
 
@@ -227,6 +257,14 @@ def filter_source_quality(
             f"Filtered {count}{platform_label} candidates below {min_views:,} views."
         )
 
+    before_policy_count = len(filtered)
+    filtered = [video for video in filtered if not source_violates_content_policy(video)]
+    if before_policy_count != len(filtered):
+        logs.append(
+            f"Filtered {before_policy_count - len(filtered)} candidates whose caption "
+            "names cutscenes, spoilers, leaks, trailers, mods or AI footage."
+        )
+
     # Sparse social titles are weak evidence. When frame-level vision is required,
     # let that hard gate decide instead of discarding valid points by title alone.
     min_action_score = (
@@ -244,7 +282,7 @@ def filter_source_quality(
         if before_action_count != len(filtered):
             logs.append(
                 f"Filtered {before_action_count - len(filtered)} candidates without "
-                "strong tennis action signals."
+                "strong GTA gameplay signals."
             )
 
     if settings.reject_preedited_source_formats:
@@ -462,15 +500,15 @@ def source_viral_potential_score(
         8.0 * sum(_contains_term(text, term) for term in HIGH_STAKES_TERMS),
     )
     unusual_terms = (
-        "tweener",
-        "around the net",
-        "dive",
-        "diving",
+        "stunt",
+        "flip",
+        "ragdoll",
+        "physics",
         "impossible",
         "unreal",
-        "hot shot",
-        "trick shot",
-        "saved match point",
+        "glitch",
+        "easter egg",
+        "close call",
     )
     unusual_action = min(
         15.0,
@@ -519,7 +557,7 @@ def source_viral_potential_score(
 
 
 def source_content_score(video: SourceVideoAsset) -> int:
-    """Score whether metadata suggests an actual point/rally/match moment."""
+    """Score whether caption metadata suggests a GTA 6 gameplay moment."""
 
     text = _normal_text(
         " ".join(
@@ -545,6 +583,21 @@ def source_content_score(video: SourceVideoAsset) -> int:
     if weak_only:
         return -1
     return score
+
+
+def banned_topic_terms(text: str) -> tuple[str, ...]:
+    """Policy terms (cutscenes, spoilers, leaks, mods, AI fakes) named in ``text``."""
+
+    normal = _normal_text(text)
+    return tuple(
+        term for term in CONTENT_POLICY_REJECT_TERMS if _contains_term(normal, term)
+    )
+
+
+def source_violates_content_policy(video: SourceVideoAsset) -> bool:
+    """Whether the provider caption names footage the channel must not repost."""
+
+    return bool(banned_topic_terms(video.raw_transcript))
 
 
 def source_looks_preedited(video: SourceVideoAsset) -> bool:

@@ -2855,6 +2855,15 @@ class Settings(BaseSettings):
             "description language."
         ),
     )
+    youtube_category_id: str = Field(
+        default="20",
+        pattern=r"^[0-9]{1,3}$",
+        description=(
+            "YouTube video category sent with every upload. 20 is Gaming, which "
+            "is what GTA 6 gameplay Shorts are; the tennis pipeline this was "
+            "forked from used 17 (Sports)."
+        ),
+    )
     youtube_license: Literal["youtube", "creativeCommon"] = Field(
         default="youtube",
         description="License applied to uploads; 'youtube' is the Standard YouTube License.",

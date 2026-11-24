@@ -1008,7 +1008,7 @@ async def test_youtube_upload_declares_the_settable_video_details(tmp_path) -> N
     )
     await publisher.aclose()
 
-    assert bodies[0]["snippet"]["categoryId"] == "17"
+    assert bodies[0]["snippet"]["categoryId"] == "20"
     assert bodies[0]["snippet"]["defaultLanguage"] == "en-US"
     assert bodies[0]["snippet"]["defaultAudioLanguage"] == "en-US"
     assert bodies[0]["status"] == {

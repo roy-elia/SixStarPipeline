@@ -1518,7 +1518,7 @@ class ScraperService:
 
         if self.settings.use_mock_publisher:
             return
-        ledger = RightsLedger(self.settings.rights_ledger_path)
+        ledger = RightsLedger.from_settings(self.settings)
         if any(
             ledger.has_any_active_route_grant(
                 source_platform=platform,

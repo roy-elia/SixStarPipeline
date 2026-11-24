@@ -223,7 +223,7 @@ class PreflightService:
         ):
             return ["source profile rights deferred until discovered assets are known"]
 
-        ledger = RightsLedger(self.settings.rights_ledger_path)
+        ledger = RightsLedger.from_settings(self.settings)
         primary_problems = self._unusable_named_profiles(state, state.target_accounts, ledger)
         if primary_problems.missing_allowlist:
             raise ValueError(
@@ -421,7 +421,7 @@ class PreflightService:
 
         if not self.settings.source_rights_confirmed:
             raise ValueError("live publishing requires SOURCE_RIGHTS_CONFIRMED=true")
-        if not RightsLedger(self.settings.rights_ledger_path).has_any_active_route_grant(
+        if not RightsLedger.from_settings(self.settings).has_any_active_route_grant(
             source_platform=state.source_platform,
             destination_platform=state.destination_platform,
             destination_territory=self.settings.destination_territory,

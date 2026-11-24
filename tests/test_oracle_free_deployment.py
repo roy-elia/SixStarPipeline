@@ -195,6 +195,7 @@ def test_sixstar_env_template_validates_and_keeps_the_cotenant_rules() -> None:
     assert settings.publisher_require_private_first_post is True
     # Discovery from the named creators is local and free, never the paid scraper.
     assert settings.tiktok_discovery_provider == "yt_dlp"
+    assert settings.oauth_refresh_enabled is True
     assert settings.discovery_may_use_paid_provider(Platform.TIKTOK) is False
     assert settings.remotion_render_concurrency == 1
     assert str(settings.remotion_render_lock_path) == (

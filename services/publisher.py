@@ -491,7 +491,7 @@ class YouTubeShortsPublisher:
                     "description": description,
                     "tags": metadata.tags
                     or [tag.lstrip("#") for tag in metadata.hashtags],
-                    "categoryId": "17",
+                    "categoryId": self.settings.youtube_category_id,
                     "defaultLanguage": self.settings.youtube_default_language,
                     "defaultAudioLanguage": self.settings.youtube_default_language,
                 },

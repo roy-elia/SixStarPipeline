@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Field notes
 
 Measurements and findings that are expensive to re-derive, and wrong conclusions

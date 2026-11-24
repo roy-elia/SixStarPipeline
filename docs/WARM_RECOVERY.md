@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Warm recovery kit
 
 Keep the recovery kit off the pipeline Mac and test it quarterly. It consists of:

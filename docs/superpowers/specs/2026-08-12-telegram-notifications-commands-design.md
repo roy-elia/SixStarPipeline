@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Telegram notification formatting, weekly report, and reply commands
 
 Date: 2026-08-12

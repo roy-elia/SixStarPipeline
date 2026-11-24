@@ -31,3 +31,12 @@ third_party/VideoSubtitleRemover/
 models/*.pth
 .langgraph_checkpoints.sqlite*
 .alcaraz-attack-pipeline-checkpoints/.app-storage
+
+# --- ai-standard (section 13.2) ---
+input/
+output/
+temp/
+CLAUDE.local.md
+.claude/settings.local.json
+.vscode/
+.idea/

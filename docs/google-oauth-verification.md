@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Google OAuth scope verification
 
 Current as of 2026-09-12. The OAuth audience is in Production and the existing

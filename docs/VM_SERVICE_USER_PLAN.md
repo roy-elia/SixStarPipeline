@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Plan: run the VM service as a dedicated no-login user
 
 Status: plan only, not implemented (2026-10-16).

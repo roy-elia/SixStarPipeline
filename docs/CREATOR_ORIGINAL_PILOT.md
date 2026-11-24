@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Creator-original pilot
 
 This is a separate five-video product test for footage supplied or recorded by

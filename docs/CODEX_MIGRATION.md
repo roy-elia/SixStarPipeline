@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-23
+source_of_truth: local
+tags: []
+---
 # Moving this project to Codex
 
 What was tied to Claude Code, what carries over untouched, what has to be rebuilt,

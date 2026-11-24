@@ -163,9 +163,15 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and
 `watermark-qualifier` (report-only source qualification, from an isolated worktree).
 
 ## Commands
-
-Moved to [`docs/working-rules-reference.md`](docs/working-rules-reference.md) ("Commands"); read when you need a build, test, lint or restart command.
-Status checks and zero-cost verification: `docs/PIPELINE_REFERENCE.md` §17 (read when diagnosing a failed cycle).
+| Task | Command |
+|---|---|
+| Start a session | `./new-worktree.sh <short-name>` |
+| Python tests | `.venv/bin/python -m pytest -q` (see section 6 before a full run) |
+| Python lint (CI) | `ruff check .` |
+| Watermark lint and tests (CI, from `watermark/`) | `npm ci`, `npm run lint`, `npm test` |
+| Noisy command, bounded output | `bin/q <command>` |
+| Zero-cost verification | `docs/PIPELINE_REFERENCE.md` §17 ("Zero-cost verification") |
+| Health check (standard) | `bash .github/scripts/ai-health-check.sh` |
 
 ## Conventions
 - Python modules at the repo root, tests in `tests/`, Node code in `watermark/`.

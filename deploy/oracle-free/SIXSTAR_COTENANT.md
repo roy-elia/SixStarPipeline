@@ -63,6 +63,16 @@ All commands run as `ubuntu`. Check tennis is not mid-render first:
    nano .env   # add TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID, YOUTUBE_EXPECTED_CHANNEL_ID
    ```
 
+   TikTok fetches from this VM use whatever impersonation setting tennis uses.
+   Copy it, and install `curl_cffi` when it is on:
+
+   ```bash
+   grep -E '^TIKTOK_DOWNLOAD_IMPERSONATION_ENABLED=' ~/AlcarazAttackPipeline/.env >> .env
+   if grep -q '^TIKTOK_DOWNLOAD_IMPERSONATION_ENABLED=true' .env; then
+     .venv/bin/python -m pip install -r requirements-impersonation.txt
+   fi
+   ```
+
 4. Record the three creators' grants (commercial use deliberately not granted)
    and register them as sources:
 

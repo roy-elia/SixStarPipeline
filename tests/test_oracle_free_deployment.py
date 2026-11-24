@@ -168,6 +168,7 @@ def test_env_template_is_linux_and_opt_in() -> None:
 
 def test_sixstar_env_template_validates_and_keeps_the_cotenant_rules() -> None:
     from config import Settings
+    from models import Platform
 
     values = {
         line.split("=", 1)[0].lower(): line.split("=", 1)[1]
@@ -192,6 +193,9 @@ def test_sixstar_env_template_validates_and_keeps_the_cotenant_rules() -> None:
     assert settings.rights_require_commercial_use is False
     assert settings.source_vision_enabled is False
     assert settings.publisher_require_private_first_post is True
+    # Discovery from the named creators is local and free, never the paid scraper.
+    assert settings.tiktok_discovery_provider == "yt_dlp"
+    assert settings.discovery_may_use_paid_provider(Platform.TIKTOK) is False
     assert settings.remotion_render_concurrency == 1
     assert str(settings.remotion_render_lock_path) == (
         "/home/ubuntu/AlcarazAttackPipeline/watermark/.cache/render.lock"

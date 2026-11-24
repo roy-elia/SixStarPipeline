@@ -340,3 +340,79 @@ def test_naive_created_at_rows_are_reported_for_deliberate_re_issue(tmp_path) ->
     assert [row["grant_id"] for row in reported] == [raw.grant_id]
     assert validated.grant_id not in {row["grant_id"] for row in reported}
     assert reported[0]["source_account"] == "rawwriter"
+
+
+def _noncommercial_lookup(ledger: RightsLedger) -> RightsGrant | None:
+    return ledger.active_grant_for(
+        source_account="example_creator_b",
+        source_platform=Platform.YOUTUBE_SHORTS,
+        destination_platform=Platform.TIKTOK,
+        destination_territory="Cyprus",
+    )
+
+
+def test_noncommercial_grant_fails_closed_by_default(tmp_path) -> None:
+    ledger = RightsLedger(tmp_path / "rights.sqlite")
+    ledger.add(_grant(commercial_use_allowed=False))
+
+    assert _noncommercial_lookup(ledger) is None
+
+
+def test_noncommercial_grant_covers_an_unmonetized_channel(tmp_path) -> None:
+    ledger = RightsLedger(tmp_path / "rights.sqlite", require_commercial_use=False)
+    grant = ledger.add(_grant(commercial_use_allowed=False))
+
+    found = _noncommercial_lookup(ledger)
+
+    assert found is not None and found.grant_id == grant.grant_id
+    assert ledger.has_any_active_route_grant(
+        source_platform=Platform.YOUTUBE_SHORTS,
+        destination_platform=Platform.TIKTOK,
+        destination_territory="Cyprus",
+    )
+
+
+@pytest.mark.parametrize(
+    "updates",
+    [
+        {"derivative_edits_allowed": False},
+        {"audio_cleared": False},
+        {"graphics_cleared": False},
+    ],
+)
+def test_noncommercial_mode_keeps_every_other_requirement(tmp_path, updates) -> None:
+    ledger = RightsLedger(tmp_path / "rights.sqlite", require_commercial_use=False)
+    ledger.add(_grant(commercial_use_allowed=False, **updates))
+
+    with pytest.raises(PermissionError, match="no active permission"):
+        ledger.require_active_grant(
+            source_account="example_creator_b",
+            source_platform=Platform.YOUTUBE_SHORTS,
+            destination_platform=Platform.TIKTOK,
+            destination_territory="Cyprus",
+        )
+
+
+def test_settings_only_drop_commercial_requirement_when_unmonetized(tmp_path) -> None:
+    from config import Settings
+
+    path = tmp_path / "rights.sqlite"
+    default = Settings(_env_file=None, rights_ledger_path=path)
+    unmonetized = Settings(
+        _env_file=None,
+        rights_ledger_path=path,
+        channel_monetized=False,
+        source_noncommercial_grants_allowed=True,
+    )
+
+    assert default.rights_require_commercial_use is True
+    assert RightsLedger.from_settings(default).require_commercial_use is True
+    assert unmonetized.rights_require_commercial_use is False
+    assert RightsLedger.from_settings(unmonetized).require_commercial_use is False
+
+
+def test_settings_refuse_noncommercial_grants_on_a_monetized_channel() -> None:
+    from config import Settings
+
+    with pytest.raises(ValueError, match="requires CHANNEL_MONETIZED=false"):
+        Settings(_env_file=None, source_noncommercial_grants_allowed=True)

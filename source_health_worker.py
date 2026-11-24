@@ -118,7 +118,7 @@ async def main(argv: Sequence[str] | None = None) -> int:
 
     runs_dir = args.runs_dir.expanduser().resolve()
     registry = SourceRegistry(settings, runs_dir=runs_dir)
-    rights = RightsLedger(settings.rights_ledger_path)
+    rights = RightsLedger.from_settings(settings)
     authorized: list[str] = []
     rejected: list[str] = []
     for raw_account in args.accounts:

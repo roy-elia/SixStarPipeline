@@ -7,7 +7,7 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
+from typing import TYPE_CHECKING, Iterator
 from uuid import uuid4
 
 from pydantic import Field, field_validator, model_validator
@@ -19,6 +19,9 @@ from services.checkpoint_security import (
     migrate_legacy_sqlite,
     secure_private_file,
 )
+
+if TYPE_CHECKING:
+    from config import Settings
 
 
 def _is_naive_timestamp(value: str) -> bool:
@@ -187,8 +190,13 @@ class RightsGrant(StrictSchema):
         *,
         destination_territory: str,
         at: datetime | None = None,
+        require_commercial_use: bool = True,
     ) -> bool:
-        """Return whether all required rights are active for the destination."""
+        """Return whether all required rights are active for the destination.
+
+        ``require_commercial_use=False`` is only for a channel that is configured
+        as unmonetized; see ``Settings.rights_require_commercial_use``.
+        """
 
         checked_at = at or datetime.now(timezone.utc)
         if checked_at.tzinfo is None:
@@ -203,7 +211,7 @@ class RightsGrant(StrictSchema):
             and destination_platform in self.destination_platforms
             and ("worldwide" in self.territories or territory in self.territories)
             and self.derivative_edits_allowed
-            and self.commercial_use_allowed
+            and (self.commercial_use_allowed or not require_commercial_use)
             and self.audio_cleared
             and self.graphics_cleared
         )
@@ -212,10 +220,20 @@ class RightsGrant(StrictSchema):
 class RightsLedger:
     """Persist and verify explicit reuse permissions with fail-closed semantics."""
 
-    def __init__(self, path: Path) -> None:
+    def __init__(self, path: Path, *, require_commercial_use: bool = True) -> None:
         self.requested_path = path.expanduser()
+        self.require_commercial_use = require_commercial_use
         self.path = dedicated_storage_path(self.requested_path, "ledgers")
         self._prepare_database()
+
+    @classmethod
+    def from_settings(cls, settings: Settings) -> RightsLedger:
+        """Open the configured ledger with the channel's commercial-use rule."""
+
+        return cls(
+            settings.rights_ledger_path,
+            require_commercial_use=settings.rights_require_commercial_use,
+        )
 
     def add(self, grant: RightsGrant) -> RightsGrant:
         """Add an immutable permission grant."""
@@ -406,6 +424,7 @@ class RightsLedger:
                 destination_platform,
                 destination_territory=destination_territory,
                 at=at,
+                require_commercial_use=self.require_commercial_use,
             ) and (
                 not watermark_removal_required or grant.watermark_removal_allowed
             ):
@@ -433,7 +452,8 @@ class RightsLedger:
         if grant is None:
             raise PermissionError(
                 "no active permission covers this source, destination platform, "
-                "destination territory, editing, commercial use, audio, and graphics"
+                "destination territory, editing, audio, graphics"
+                + (", and commercial use" if self.require_commercial_use else "")
             )
         return grant
 
@@ -453,6 +473,7 @@ class RightsLedger:
                 destination_platform,
                 destination_territory=destination_territory,
                 at=at,
+                require_commercial_use=self.require_commercial_use,
             )
             for grant in self.list_grants(include_revoked=False)
         )

@@ -52,6 +52,10 @@ async def test_worker_records_healthy_irrelevant_and_unavailable_profiles(
         def __init__(self, path: Path) -> None:
             pass
 
+        @classmethod
+        def from_settings(cls, settings: object) -> FakeRights:
+            return cls(Path("unused"))
+
         def active_grant_for(self, **kwargs: object) -> object:
             return object()
 
@@ -167,6 +171,10 @@ async def test_worker_reprobes_one_cooled_profile_when_queue_is_starved(
     class FakeRights:
         def __init__(self, path: Path) -> None:
             pass
+
+        @classmethod
+        def from_settings(cls, settings: object) -> FakeRights:
+            return cls(Path("unused"))
 
         def active_grant_for(self, **kwargs: object) -> object:
             return object()
@@ -327,6 +335,10 @@ def _patch_block_worker(
     class FakeRights:
         def __init__(self, path: Path) -> None:
             pass
+
+        @classmethod
+        def from_settings(cls, settings: object) -> FakeRights:
+            return cls(Path("unused"))
 
         def active_grant_for(self, **kwargs: object) -> object:
             return object()

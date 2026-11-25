@@ -1,6 +1,7 @@
 ---
 owner: roy-elia
-status: active
+status: needs-review
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
 last_updated: 2026-11-24
 source_of_truth: local
 tags: []

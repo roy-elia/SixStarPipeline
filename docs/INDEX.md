@@ -9,34 +9,37 @@ tags: [index]
 
 Purpose: shared, durable context for SixStarPipeline. Read this before placing or finding a file.
 
-Most of these files were copied from the AlcarazAttackPipeline repository on 2026-11-23 and still describe that project. Summaries below say what each file covers, not that it is current for Six Star (see the owner questions in `AGENTS.md`).
+All of these files were copied from the AlcarazAttackPipeline repository on 2026-11-23. Summaries below say what each file covers, not that it is current for Six Star.
 
-| File | Summary (one line) | Read when | Owner |
-|---|---|---|---|
-| `docs/pipeline-reference.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | roy-elia |
-| `docs/field-notes.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | roy-elia |
-| `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | roy-elia |
-| `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | roy-elia |
-| `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | roy-elia |
-| `docs/archive/2026-08-24-session-handoff.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | roy-elia |
-| `docs/growth-optimization-plan.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | roy-elia |
-| `docs/next-level-controls.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | roy-elia |
-| `docs/creator-original-pilot.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | roy-elia |
-| `docs/original-analysis-format.md` | Proposed 60-90 second original analysis format as a separate route. | Working on the original-content route | roy-elia |
-| `docs/rights-outreach.md` | Licensing correspondence tracker; never grants publication permission. | Contacting a source creator | roy-elia |
-| `docs/source-permission-request.md` | Permission request text for source creators. | Drafting a rights request | roy-elia |
-| `docs/source-onboarding-bundle.md` | Per-creator private bundle and its validation before activation. | Onboarding a source account | roy-elia |
-| `docs/source-scout.md` | `scout_measure.py`: report-only measurement of public profiles. | Ranking source candidates | roy-elia |
-| `docs/private-backups.md` | Encrypted snapshot of runtime state with `backup_private_state.py`. | Backing up or restoring state | roy-elia |
-| `docs/warm-recovery.md` | Off-machine recovery kit and quarterly test. | Disaster recovery | roy-elia |
-| `docs/vm-service-user-plan.md` | Plan (not implemented) to run the VM service as a dedicated user. | Hardening the VM | roy-elia |
-| `docs/youtube-compliance-audit.md` | YouTube Analytics and Reporting compliance audit. | Touching YouTube data handling | roy-elia |
-| `docs/google-oauth-verification.md` | Google OAuth scope verification steps. | OAuth verification or blockers | roy-elia |
-| `docs/privacy-policy.md` | Public privacy policy text. | Changing data handling | roy-elia |
-| `docs/terms-of-service.md` | Public terms of service text. | Changing public terms | roy-elia |
-| `docs/tiktok-audit/app-review-payload.md` | TikTok Direct Post app review payload. | TikTok app review | roy-elia |
-| `docs/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | roy-elia |
-| `docs/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | roy-elia |
+**needs-review** in the Status column (and `status: needs-review` in the file's front matter) means the file still describes the Alcaraz tennis project. Do not trust its project names, paths, accounts, URLs or claims for Six Star until the owner reviews it. Open questions: the owner questions in `AGENTS.md`.
+
+| File | Summary (one line) | Read when | Status | Owner |
+|---|---|---|---|---|
+| `docs/pipeline-reference.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | **needs-review** | roy-elia |
+| `docs/field-notes.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | **needs-review** | roy-elia |
+| `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | **needs-review** | roy-elia |
+| `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | active | roy-elia |
+| `docs/go-live.md` | Staged mock-to-live canary ladder (moved from the root `GO_LIVE.md`). | Enabling any live side effect | **needs-review** | roy-elia |
+| `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | **needs-review** | roy-elia |
+| `docs/archive/2026-08-24-session-handoff.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | **needs-review** | roy-elia |
+| `docs/growth-optimization-plan.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | **needs-review** | roy-elia |
+| `docs/next-level-controls.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | active | roy-elia |
+| `docs/creator-original-pilot.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | active | roy-elia |
+| `docs/original-analysis-format.md` | Proposed 60-90 second original analysis format as a separate route. | Working on the original-content route | **needs-review** | roy-elia |
+| `docs/rights-outreach.md` | Licensing correspondence tracker; never grants publication permission. | Contacting a source creator | active | roy-elia |
+| `docs/source-permission-request.md` | Permission request text for source creators. | Drafting a rights request | active | roy-elia |
+| `docs/source-onboarding-bundle.md` | Per-creator private bundle and its validation before activation. | Onboarding a source account | active | roy-elia |
+| `docs/source-scout.md` | `scout_measure.py`: report-only measurement of public profiles. | Ranking source candidates | **needs-review** | roy-elia |
+| `docs/private-backups.md` | Encrypted snapshot of runtime state with `backup_private_state.py`. | Backing up or restoring state | **needs-review** | roy-elia |
+| `docs/warm-recovery.md` | Off-machine recovery kit and quarterly test. | Disaster recovery | **needs-review** | roy-elia |
+| `docs/vm-service-user-plan.md` | Plan (not implemented) to run the VM service as a dedicated user. | Hardening the VM | **needs-review** | roy-elia |
+| `docs/youtube-compliance-audit.md` | YouTube Analytics and Reporting compliance audit. | Touching YouTube data handling | **needs-review** | roy-elia |
+| `docs/google-oauth-verification.md` | Google OAuth scope verification steps. | OAuth verification or blockers | **needs-review** | roy-elia |
+| `docs/privacy-policy.md` | Public privacy policy text. | Changing data handling | **needs-review** | roy-elia |
+| `docs/terms-of-service.md` | Public terms of service text. | Changing public terms | **needs-review** | roy-elia |
+| `docs/tiktok-audit/app-review-payload.md` | TikTok Direct Post app review payload. | TikTok app review | **needs-review** | roy-elia |
+| `docs/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | 3 of 6 **needs-review** | roy-elia |
+| `docs/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | 4 of 4 **needs-review** | roy-elia |
 
 ## Whole-repository document index
 

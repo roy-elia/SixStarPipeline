@@ -1,0 +1,15 @@
+[Unit]
+Description=Back up Six Star private state once a day
+
+[Timer]
+# 12:30 Toronto: outside the 14:00-23:00 Six Star window and an hour before the
+# tennis backup (13:30), so the copy never competes with a Six Star render,
+# holds a read lock on a ledger the pipeline is writing, or overlaps tennis's.
+OnCalendar=*-*-* 12:30:00 America/Toronto
+# No catch-up after downtime: a missed run fires at the next 12:30, never
+# inside a posting window.
+Persistent=false
+RandomizedDelaySec=300
+
+[Install]
+WantedBy=timers.target

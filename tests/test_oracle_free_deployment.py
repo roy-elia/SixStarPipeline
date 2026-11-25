@@ -196,6 +196,12 @@ def test_sixstar_env_template_validates_and_keeps_the_cotenant_rules() -> None:
     # Discovery from the named creators is local and free, never the paid scraper.
     assert settings.tiktok_discovery_provider == "yt_dlp"
     assert settings.oauth_refresh_enabled is True
+    # Tennis features, without colliding with the tennis service.
+    assert settings.candidate_queue_enabled is True
+    assert settings.candidate_preparation_window_start.strftime("%H:%M") == "14:00"
+    assert settings.operations_dashboard_port != 8787
+    assert settings.performance_review_enabled is True
+    assert settings.review_second_opinion_enabled is True
     assert settings.discovery_may_use_paid_provider(Platform.TIKTOK) is False
     assert settings.remotion_render_concurrency == 1
     assert str(settings.remotion_render_lock_path) == (
@@ -344,17 +350,17 @@ def test_bootstrap_refuses_on_a_non_linux_host() -> None:
     assert "Oracle VM" in result.stderr
 
 
-def test_digest_timer_matches_the_laptop_slot_and_sends() -> None:
-    service = (DEPLOY_DIR / "alcaraz-weekly-digest.service.in").read_text()
-    timer = (DEPLOY_DIR / "alcaraz-weekly-digest.timer").read_text()
+def test_digest_timer_follows_the_tennis_digest_and_sends() -> None:
+    service = (DEPLOY_DIR / "sixstar-weekly-digest.service.in").read_text()
+    timer = (DEPLOY_DIR / "sixstar-weekly-digest.timer").read_text()
 
     assert "Type=oneshot" in service
     assert "digest_worker.py --send" in service
     assert "User=@@SERVICE_USER@@" in service
     assert "UMask=0077" in service
     assert "TOKEN=" not in service
-    # com.alcarazattack.digest.weekly ran Monday 09:00 on the laptop's Eastern clock.
-    assert "OnCalendar=Mon *-*-* 09:00:00 America/Toronto" in timer
+    # Fifteen minutes after the tennis digest, so the two never run at once.
+    assert "OnCalendar=Mon *-*-* 09:15:00 America/Toronto" in timer
     assert "Persistent=true" in timer
 
 
@@ -373,17 +379,17 @@ def test_digest_installer_never_enables_and_requires_the_publisher() -> None:
 
 
 def test_backup_timer_runs_outside_the_posting_window_and_never_catches_up() -> None:
-    timer = (DEPLOY_DIR / "alcaraz-state-backup.timer").read_text()
+    timer = (DEPLOY_DIR / "sixstar-state-backup.timer").read_text()
 
-    # The window is 00:00-12:00 Toronto and the hour before it is quiet too.
-    assert "OnCalendar=*-*-* 13:30:00 America/Toronto" in timer
+    # Before the 14:00 Six Star window and an hour before the tennis backup.
+    assert "OnCalendar=*-*-* 12:30:00 America/Toronto" in timer
     # A catch-up run after a reboot could land inside the window.
     assert "Persistent=false" in timer
     assert "Persistent=true" not in timer
 
 
 def test_backup_service_creates_then_prunes_with_a_key_outside_the_project() -> None:
-    service = (DEPLOY_DIR / "alcaraz-state-backup.service.in").read_text()
+    service = (DEPLOY_DIR / "sixstar-state-backup.service.in").read_text()
     starts = [line for line in service.splitlines() if line.startswith("ExecStart=")]
 
     assert len(starts) == 2
@@ -415,8 +421,8 @@ def test_backup_pull_runs_only_on_the_laptop_and_verifies() -> None:
 
 
 def test_performance_review_timer_runs_before_the_digest_and_is_never_enabled() -> None:
-    service = (DEPLOY_DIR / "alcaraz-performance-review.service.in").read_text()
-    timer = (DEPLOY_DIR / "alcaraz-performance-review.timer").read_text()
+    service = (DEPLOY_DIR / "sixstar-performance-review.service.in").read_text()
+    timer = (DEPLOY_DIR / "sixstar-performance-review.timer").read_text()
     installer = (DEPLOY_DIR / "install-performance-review-timer.sh").read_text()
     commands = [
         line.strip()
@@ -427,9 +433,20 @@ def test_performance_review_timer_runs_before_the_digest_and_is_never_enabled() 
     assert "performance_review_worker.py" in service
     assert "LoadCredentialEncrypted=anthropic_api_key:" in service
     assert "UMask=0077" in service
-    # The digest sends Monday 09:00 and must find the review already stored.
-    assert "OnCalendar=Mon *-*-* 08:30:00 America/Toronto" in timer
+    # The Six Star digest sends Monday 09:15 and must find the review stored.
+    assert "OnCalendar=Mon *-*-* 08:45:00 America/Toronto" in timer
     assert not any("systemctl enable" in line for line in commands)
     assert not any("systemctl start" in line for line in commands)
     assert "root:root 600" in installer
     assert "this_machine_publishes" in installer
+
+
+def test_sixstar_timer_installers_never_overwrite_the_tennis_units() -> None:
+    for name in ("digest", "performance-review", "backup"):
+        installer = (DEPLOY_DIR / f"install-{name}-timer.sh").read_text()
+        assert 'SERVICE_NAME="sixstar-' in installer
+        assert 'TIMER_NAME="sixstar-' in installer
+        assert "alcaraz-weekly-digest" not in installer
+        assert "alcaraz-performance-review" not in installer
+        assert "alcaraz-state-backup" not in installer
+    assert not list(DEPLOY_DIR.glob("alcaraz-*"))

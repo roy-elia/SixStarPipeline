@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-SERVICE_NAME="alcaraz-performance-review.service"
+SERVICE_NAME="sixstar-performance-review.service"
 CREDSTORE="/etc/credstore.encrypted/anthropic_api_key"
-TIMER_NAME="alcaraz-performance-review.timer"
+TIMER_NAME="sixstar-performance-review.timer"
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 SERVICE_USER="${SUDO_USER:-}"
@@ -56,7 +56,7 @@ sed \
   -e "s|@@SERVICE_USER@@|$(escape_sed_replacement "$SERVICE_USER")|g" \
   -e "s|@@SERVICE_GROUP@@|$(escape_sed_replacement "$SERVICE_GROUP")|g" \
   -e "s|@@SERVICE_HOME@@|$(escape_sed_replacement "$SERVICE_HOME")|g" \
-  "$SCRIPT_DIR/alcaraz-performance-review.service.in" \
+  "$SCRIPT_DIR/sixstar-performance-review.service.in" \
   > "/etc/systemd/system/$SERVICE_NAME"
 install -m 0644 "$SCRIPT_DIR/$TIMER_NAME" "/etc/systemd/system/$TIMER_NAME"
 chmod 0644 "/etc/systemd/system/$SERVICE_NAME"

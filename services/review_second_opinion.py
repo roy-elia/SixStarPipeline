@@ -34,19 +34,22 @@ FRAME_WIDTH = 432
 FFMPEG_TIMEOUT_SECONDS = 60.0
 NOTE_HEADER = "[SECOND OPINION] Advisory only. It never approves or rejects."
 
-PROMPT = """These frames are taken in order from one vertical tennis Short, the
-last frame from its final second. The source footage sits in a band in the
-middle of each frame. Anything in the bars above and below that band, and any
-closing branded card, was added by us: ignore it. A broadcast scoreboard or
-court signage is not a caption.
+PROMPT = """These frames are taken in order from one vertical GTA 6 gameplay
+Short, the last frame from its final second. The source footage sits in a band
+in the middle of each frame. Anything in the bars above and below that band,
+and any closing branded card, was added by us: ignore it. The game's own HUD,
+minimap, wanted stars, menus and in-world signs are not captions.
 
 Answer three questions about the source footage only:
 - burned_in_captions: is creator text (subtitles, story captions, commentary
   text, emoji text) burned into the footage in any frame?
 - foreign_watermark: is another account's handle, logo or watermark visible on
   the footage in any frame?
-- ends_mid_rally: in the last footage frames, is the ball still in play, with
-  no point ending, celebration or reaction?
+- ends_mid_rally: in the last footage frames, is the action still under way
+  (a chase, fight, stunt or crash still unfolding) with no clear payoff,
+  escape, landing or end of the moment?
+- story_cutscene: does any frame show a story cutscene, a mission briefing or
+  ending, or a non-playable cinematic, rather than free gameplay?
 
 Answer false whenever you are not sure."""
 
@@ -59,6 +62,9 @@ class SecondOpinionVerdict(BaseModel):
     burned_in_captions: bool
     foreign_watermark: bool
     ends_mid_rally: bool
+    # Rockstar takes down cutscene and story uploads; the caption filter only
+    # sees words, so this looks at the frames.
+    story_cutscene: bool
 
 
 @dataclass(frozen=True)
@@ -78,11 +84,13 @@ def render_note(verdict: SecondOpinionVerdict, frame_count: int) -> str:
     if verdict.foreign_watermark:
         lines.append("- Possible watermark or handle from another account.")
     if verdict.ends_mid_rally:
-        lines.append("- The footage may end before the point is over.")
+        lines.append("- The footage may end before the moment pays off.")
+    if verdict.story_cutscene:
+        lines.append("- Possible story cutscene. Rockstar takes these down; reject unless sure.")
     if len(lines) == 1:
         lines.append(
             f"- Nothing flagged in {frame_count} frames "
-            "(captions, watermark, mid-rally ending)."
+            "(captions, watermark, mid-action ending, cutscene)."
         )
     return "\n".join(lines)
 

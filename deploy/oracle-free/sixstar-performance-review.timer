@@ -1,0 +1,11 @@
+[Unit]
+Description=Run the Six Star performance review before the Monday digest
+
+[Timer]
+# The Six Star digest goes out Monday 09:15 and carries the latest review, so
+# this runs first, and after the tennis review at 08:30.
+OnCalendar=Mon *-*-* 08:45:00 America/Toronto
+Persistent=true
+
+[Install]
+WantedBy=timers.target

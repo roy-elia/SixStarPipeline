@@ -1,4 +1,4 @@
-"""Rights-isolated, metadata-only discovery of public tennis source prospects."""
+"""Rights-isolated, metadata-only discovery of public GTA 6 source prospects."""
 
 from __future__ import annotations
 
@@ -14,18 +14,7 @@ from services.source_quality import source_content_score
 from services.source_registry import SourceProspect, SourceRegistry
 
 
-DEFAULT_TIKTOK_TENNIS_PROSPECTS = (
-    "carlosalcaraz",
-    "djokernole",
-    "atptour",
-    "wta",
-    "usopen",
-    "ausopen",
-    "rolandgarros",
-    "wimbledon",
-    "mutuamadridopen",
-)
-PROSPECT_DISCOVERY_BASIS = "official_tennis_ecosystem"
+PROSPECT_DISCOVERY_BASIS = "operator_listed_gta_creator"
 IRRELEVANT_PROSPECT_RETIREMENT_THRESHOLD = 3
 
 

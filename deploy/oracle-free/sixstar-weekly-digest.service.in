@@ -1,5 +1,5 @@
 [Unit]
-Description=Alcaraz Attack weekly digest
+Description=Six Star weekly digest
 Wants=network-online.target
 After=network-online.target
 

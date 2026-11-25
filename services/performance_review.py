@@ -51,7 +51,7 @@ logger = logging.getLogger(__name__)
 DERIVED_LABEL = "Independently calculated; not supplied by YouTube"
 MAX_PROPOSALS = 3
 #: Raw statistics may be kept for 30 days; accepted derived observations for 36
-#: months (docs/YOUTUBE_COMPLIANCE_AUDIT.md).
+#: months (docs/youtube-compliance-audit.md).
 RAW_RETENTION_DAYS = 30
 DERIVED_RETENTION_DAYS = 36 * 30
 MAX_TEXT = 60

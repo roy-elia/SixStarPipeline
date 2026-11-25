@@ -107,8 +107,16 @@ export type AlcarazEditProps = {
   /** Grounded mid-edit observation for the analysis experiment variant. */
   analysisText: string;
   muteSource: boolean;
-  /** Whether the channel sign-off and subscribe cue may be composited. */
+  /** Whether the channel sign-off may be composited. */
   showChannelBranding: boolean;
+  /**
+   * Whether the subscribe cue may be composited. Separate from the sign-off
+   * because the cue names no channel, so a channel whose sign-off asset is not
+   * ready yet can still ask for the subscription.
+   */
+  showSubscribeCue: boolean;
+  /** Channel handle printed beside the subscribe pill; empty prints none. */
+  channelHandle: string;
   /**
    * Output frame the sign-off tag appears on, chosen upstream as the calmest
    * stretch of the edit. Clamped so the tag always finishes; 0 means "as early
@@ -140,6 +148,8 @@ export const DEFAULT_ALCARAZ_EDIT_PROPS: AlcarazEditProps = {
   analysisText: "",
   muteSource: false,
   showChannelBranding: true,
+  showSubscribeCue: true,
+  channelHandle: "@S6xStar",
   markStartInFrames: 0,
   markAnchor: "bottom",
   channelMarkCover: null,
@@ -402,6 +412,8 @@ export const AlcarazEdit: React.FC<AlcarazEditProps> = ({
   analysisText,
   muteSource,
   showChannelBranding,
+  showSubscribeCue,
+  channelHandle,
   markStartInFrames,
   markAnchor,
   channelMarkCover,
@@ -449,10 +461,10 @@ export const AlcarazEdit: React.FC<AlcarazEditProps> = ({
         [
           {start: 0, duration: openingText ? contextFrames : 0},
           ...(showChannelBranding
-            ? [
-                {start: markStart, duration: markFrames},
-                {start: cueStart, duration: cueFrames},
-              ]
+            ? [{start: markStart, duration: markFrames}]
+            : []),
+          ...(showSubscribeCue
+            ? [{start: cueStart, duration: cueFrames}]
             : []),
         ],
       )
@@ -642,11 +654,12 @@ export const AlcarazEdit: React.FC<AlcarazEditProps> = ({
           so the two never share seconds; see subscribeCue for the rule. It is
           anchored to the opposite edge from the tag as a second guard, because
           a short edit can still force them together in time. */}
-      {showChannelBranding ? (
+      {showSubscribeCue ? (
         <Sequence from={cueStart} durationInFrames={cueFrames} layout="none">
           <AlcarazSubscribe
             durationInFrames={cueFrames}
             height={SUBSCRIBE_CUE_HEIGHT}
+            handle={channelHandle}
             topOffset={channelMarkTopOffset(
               topLetterboxHeight,
               ALCARAZ_EDIT_HEIGHT,

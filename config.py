@@ -2720,6 +2720,24 @@ class Settings(BaseSettings):
             "experiment winners, and optimization guidance derived from them."
         ),
     )
+    youtube_channel_sign_off_enabled: bool = Field(
+        default=False,
+        description=(
+            "Composite the animated channel sign-off "
+            "(watermark/assets/channel-mark.webm) on YouTube renders. Off by "
+            "default because the asset this fork inherited reads "
+            "'MADE BY @ALCARAZATTACK'; turn it on only after the asset is "
+            "replaced with Six Star's own. The subscribe cue is unaffected."
+        ),
+    )
+    youtube_channel_handle: str = Field(
+        default="@S6xStar",
+        pattern=r"^(@[A-Za-z0-9._-]{3,30})?$",
+        description=(
+            "Handle printed beside the subscribe cue on YouTube renders. Empty "
+            "prints the pill alone. The fork inherited '@alcarazattack' here."
+        ),
+    )
     youtube_subscribe_cue_enabled_at: datetime | None = Field(
         default=datetime(2026, 8, 17, tzinfo=timezone.utc),
         description=(

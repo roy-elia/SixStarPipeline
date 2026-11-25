@@ -2190,7 +2190,8 @@ class VideoRenderService:
                 source_width=source_media.width,
                 source_height=source_media.height,
                 clips=render_clips,
-                show_channel_branding=destination_platform != Platform.TIKTOK,
+                show_channel_branding=self._show_channel_sign_off(destination_platform),
+                show_subscribe_cue=destination_platform != Platform.TIKTOK,
             )
             # Placed on the calmest stretch of the edit rather than frame 0,
             # which is the hook — the one moment nothing should sit on top of.
@@ -2215,7 +2216,10 @@ class VideoRenderService:
                     mark_anchor=mark_anchor,
                     cover=source_mark_cover_region,
                     cover_is_opaque=channel_mark_covers,
-                    show_channel_branding=destination_platform != Platform.TIKTOK,
+                    show_channel_branding=self._show_channel_sign_off(
+                        destination_platform
+                    ),
+                    show_subscribe_cue=destination_platform != Platform.TIKTOK,
                 ),
                 "timeoutMs": int(self.settings.remotion_render_timeout_seconds * 1000),
             }
@@ -4420,6 +4424,19 @@ class VideoRenderService:
             ):
                 raise ValueError("render clip exceeds the approved media-analysis window")
 
+    def _show_channel_sign_off(self, destination_platform: Platform) -> bool:
+        """Whether this render may carry the animated channel sign-off.
+
+        TikTok never does (its guidelines prohibit superimposed brand marks).
+        YouTube does only when the operator has turned it on, because the
+        sign-off asset this fork inherited names the tennis channel.
+        """
+
+        return (
+            destination_platform != Platform.TIKTOK
+            and self.settings.youtube_channel_sign_off_enabled
+        )
+
     def _map_brief_to_props(
         self,
         brief: CreativeBrief,
@@ -4433,8 +4450,12 @@ class VideoRenderService:
         cover: "_SourceMarkCover | None" = None,
         cover_is_opaque: bool = False,
         show_channel_branding: bool = True,
+        show_subscribe_cue: bool | None = None,
     ) -> dict[str, Any]:
         """Translate a CreativeBrief into AlcarazEdit composition input props."""
+
+        if show_subscribe_cue is None:
+            show_subscribe_cue = show_channel_branding
 
         resolved_clips = clips or tuple(brief.clips)
         clean_footage = feedback_prefers_clean_footage(self.settings)
@@ -4466,6 +4487,11 @@ class VideoRenderService:
             # marks on uploaded content. The same composition remains branded
             # for YouTube, while TikTok omits both the sign-off and subscribe cue.
             "showChannelBranding": show_channel_branding,
+            # The subscribe pill carries only the configured handle, so it can
+            # stay while the sign-off is off; see youtube_channel_sign_off_enabled
+            # and youtube_channel_handle. TikTok still gets neither.
+            "showSubscribeCue": show_subscribe_cue,
+            "channelHandle": self.settings.youtube_channel_handle,
             "markStartInFrames": mark_start_in_frames,
             "markAnchor": mark_anchor,
             # Where the source's own mark was, so ours can take its place

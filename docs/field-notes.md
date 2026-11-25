@@ -222,7 +222,7 @@ binding. Consequences:
   inside a `systemd-run` unit with the matching last four characters and
   refused outside one. All test state, including the host key it created, was
   removed afterwards.
-- `docs/VM_SERVICE_USER_PLAN.md` is the fix: a dedicated no-login service user,
+- `docs/vm-service-user-plan.md` is the fix: a dedicated no-login service user,
   which only helps once `ubuntu`'s sudo needs a password.
 
 The backstops are unchanged: a key used only by this pipeline, a Console spend
@@ -365,7 +365,7 @@ across reasons (36/36/36/34/34/34) — that even spread is the giveaway that it 
 parametrised test data rather than a human rejecting videos. Production had zero.
 
 As of 2026-09-05 the same trap is still live at scale: 403 of 425
-`revision_planned` rows are test data. `docs/NEXT_STEPS.md` and the 2026-08-24
+`revision_planned` rows are test data. `docs/next-steps.md` and the 2026-08-24
 handoff both describe a "revision treadmill" derived from unfiltered counts. It
 does not exist.
 
@@ -1480,7 +1480,7 @@ On 2026-08-24 a missing TikTok post was reported. Nothing had failed — ledger 
 `v_inbox_file~v2.7000000000000000014`) recorded a clean `drafted` and the audit
 `publish_completed` confirmed it. The pipeline's own wording sent them to the
 wrong screen: the approval prompt, the review card, the digest nudge, the
-docstrings and `docs/NEXT_STEPS.md` all said "drafts". Fixed in `a159d94`.
+docstrings and `docs/next-steps.md` all said "drafts". Fixed in `a159d94`.
 
 **Never call this route's destination "drafts" in anything a human reads** — say
 Inbox, and say it will not appear under Drafts. The internal state name
@@ -1658,7 +1658,7 @@ endpoint returned HTTP 200 with a real `upload_url` and `publish_id` from this
 `video.upload`, `video.publish`, refresh valid to 2027-08-14. It completed
 end-to-end on 2026-08-16.
 
-Note that `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md` judges the *full* audit blocked
+Note that `docs/tiktok-audit/app-review-payload.md` judges the *full* audit blocked
 on product grounds — cross-platform copying, and being a private operator tool —
 which no paperwork or domain purchase fixes. **The draft route is the realistic
 path to TikTok output.**

@@ -348,7 +348,7 @@ fit, and alerts go out at 50%, 80% and 95% of the month. Check spend with
 `.venv/bin/python manage_api_spend.py status`; `operations.py status`, the
 dashboard and the weekly digest show the same figures. The limits of Keychain
 storage and how the cap is computed are in
-[docs/FIELD_NOTES.md](docs/FIELD_NOTES.md).
+[docs/field-notes.md](docs/field-notes.md).
 
 ## Unattended approval flow
 
@@ -856,9 +856,9 @@ immediately verifies the encrypted archive, leaving a private freshness receipt
 for Operations. Keep a separate copy of the key and
 the encrypted archive in different trusted locations. The manifest records the
 runtime and dependency fingerprints; extraction runs a full SQLite integrity
-check. Follow `docs/WARM_RECOVERY.md` for the quarterly recovery exercise.
+check. Follow `docs/warm-recovery.md` for the quarterly recovery exercise.
 Recovery and verification
-instructions are in [`docs/PRIVATE_BACKUPS.md`](docs/PRIVATE_BACKUPS.md).
+instructions are in [`docs/private-backups.md`](docs/private-backups.md).
 
 To unload the service and remove only its generated plist, preserving all run
 data and logs:

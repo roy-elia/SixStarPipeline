@@ -8,8 +8,8 @@ tags: []
 # Next steps
 
 Current as of 2026-09-11. This file is the short operational queue. Keep measured
-history and expensive investigations in `FIELD_NOTES.md`; keep the architecture
-map in `PIPELINE_REFERENCE.md`.
+history and expensive investigations in `field-notes.md`; keep the architecture
+map in `pipeline-reference.md`.
 
 ## External operator state
 
@@ -43,7 +43,7 @@ Sharing Guidelines exclude. Preflight now refuses Direct Post regardless of
 `TIKTOK_CLIENT_AUDITED`; account audit state cannot change the product use case.
 A public creator-facing, creator-original workflow would be a separate product
 with its own review UI and audit submission. The requirements remain documented
-in `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md`.
+in `docs/tiktok-audit/app-review-payload.md`.
 
 The current deployment has the already-built inbox/draft route enabled. It is
 the viable unaudited path: it requires `video.upload`, leaves final publication
@@ -299,7 +299,7 @@ Run the combined non-mutating deployment check before install:
 ## Sources of truth
 
 - `AGENTS.md`: repository operating rules.
-- `CODEX_MIGRATION.md`: Codex/worktree/deployment workflow.
-- `FIELD_NOTES.md`: measured production evidence and resolved investigations.
-- `PIPELINE_REFERENCE.md`: architecture and the dated 2026-09-05 review snapshot.
-- `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md`: TikTok product/audit constraints.
+- `codex-migration.md`: Codex/worktree/deployment workflow.
+- `field-notes.md`: measured production evidence and resolved investigations.
+- `pipeline-reference.md`: architecture and the dated 2026-09-05 review snapshot.
+- `docs/tiktok-audit/app-review-payload.md`: TikTok product/audit constraints.

@@ -41,6 +41,6 @@ If any answer is missing, keep the source disabled and ask a narrow follow-up.
 Do not infer ownership from a public post, username, download access, or silence.
 
 After evidence is complete, create the private bundle described in
-[`SOURCE_ONBOARDING_BUNDLE.md`](SOURCE_ONBOARDING_BUNDLE.md), validate it, add the
+[`source-onboarding-bundle.md`](source-onboarding-bundle.md), validate it, add the
 grant and source configuration, and run a private end-to-end canary before live
 use.

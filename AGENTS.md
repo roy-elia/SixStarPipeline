@@ -63,7 +63,7 @@ Why: [`docs/working-rules-reference.md`](docs/working-rules-reference.md) §6 (r
 `ruff check .`, and `from __future__ import annotations` hides missing imports
 from everything except the linter.
 
-Check [`docs/FIELD_NOTES.md`](docs/FIELD_NOTES.md) before re-deriving a
+Check [`docs/field-notes.md`](docs/field-notes.md) before re-deriving a
 measurement. Several expensive findings are recorded there, including which
 watermark timeout actually fires and why raising it is the wrong fix.
 
@@ -170,7 +170,7 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and
 | Python lint (CI) | `ruff check .` |
 | Watermark lint and tests (CI, from `watermark/`) | `npm ci`, `npm run lint`, `npm test` |
 | Noisy command, bounded output | `bin/q <command>` |
-| Zero-cost verification | `docs/PIPELINE_REFERENCE.md` §17 ("Zero-cost verification") |
+| Zero-cost verification | `docs/pipeline-reference.md` §17 ("Zero-cost verification") |
 | Health check (standard) | `bash .github/scripts/ai-health-check.sh` |
 
 ## Conventions
@@ -186,8 +186,8 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and
 - Standard this repo follows: roy-elia/ai-standards `standard.md` (read when changing structure).
 
 ## Owner questions
-- Project identity: README, `docs/PIPELINE_REFERENCE.md`, `docs/PRIVACY_POLICY.md`,
-  `docs/TERMS_OF_SERVICE.md`, `GO_LIVE.md`, deploy unit names, `config.py` and the
+- Project identity: README, `docs/pipeline-reference.md`, `docs/privacy-policy.md`,
+  `docs/terms-of-service.md`, `GO_LIVE.md`, deploy unit names, `config.py` and the
   handoff still describe the Alcaraz tennis pipeline. The code was repointed to
   GTA 6 gameplay (commit "Find, hook and title GTA 6 gameplay instead of tennis").
   Which docs should be rewritten for Six Star, and by whom?

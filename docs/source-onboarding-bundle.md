@@ -28,7 +28,7 @@ remaining activation sequence. The operator still adds the grant, allowlists and
 registers the account, installs any rights-gated watermark fixture, and completes
 a private end-to-end canary. Do not store rights evidence or creator media in Git.
 
-Use [`SOURCE_PERMISSION_REQUEST.md`](SOURCE_PERMISSION_REQUEST.md) before
+Use [`source-permission-request.md`](source-permission-request.md) before
 building the bundle. A creator's reply is sufficient only when it identifies
 the exact account and grants every right needed by the intended route. A general
 “you can repost” message does not establish rights to third-party match footage,

@@ -125,7 +125,7 @@ Extraction never overwrites live state. It requires a new output directory:
 Stop the supervisor before manually restoring databases. Verify the extracted
 manifest and replace live files deliberately rather than copying the whole
 directory over a running pipeline. Complete the quarterly exercise in
-[`WARM_RECOVERY.md`](WARM_RECOVERY.md) before relying on a new machine or backup
+[`warm-recovery.md`](warm-recovery.md) before relying on a new machine or backup
 location.
 
 ## Drill and retention cleanup

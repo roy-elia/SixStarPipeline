@@ -59,7 +59,7 @@ risk. Run the probe on the VM itself (metadata only, nothing downloaded):
 The CI smoke workflow runs the same probe from a GitHub-hosted runner, also a
 datacenter IP. On 2026-10-11 plain TikTok requests failed for all three
 profiles there and impersonated requests returned 25 entries each (see
-`docs/FIELD_NOTES.md`), so expect to need impersonation on the VM.
+`docs/field-notes.md`), so expect to need impersonation on the VM.
 
 If TikTok refuses plain requests, install the optional impersonation backend and
 opt in on the VM only:
@@ -324,10 +324,10 @@ Limits, stated plainly:
   root). It does this with an ACL for the unit's uid, so any other `ubuntu`
   process can open
   `/run/credentials/alcaraz-attack-pipeline.service/anthropic_api_key` while
-  the unit runs (measured 2026-10-16, docs/FIELD_NOTES.md). Anyone who can SSH
+  the unit runs (measured 2026-10-16, docs/field-notes.md). Anyone who can SSH
   in as `ubuntu`, including an AI session over SSH, can read the key, with or
   without sudo.
-  `docs/VM_SERVICE_USER_PLAN.md` describes the fix: a dedicated no-login
+  `docs/vm-service-user-plan.md` describes the fix: a dedicated no-login
   service user.
 - The backstops stay the same: a key used only by this pipeline, a Console
   workspace spend limit at or below $100, and rotation whenever the key may

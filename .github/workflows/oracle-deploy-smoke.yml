@@ -40,7 +40,7 @@ jobs:
       ACCOUNTS: example_creator_v example_creator_w example_creator_x
     steps:
       - name: Check out repository
-        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Bootstrap exactly as on the VM, without model pulls
         run: sudo ./deploy/oracle-free/bootstrap.sh --skip-models --swap-gb 2

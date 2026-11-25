@@ -1375,7 +1375,7 @@ def test_supervisor_under_systemd_is_not_reported_offline(
 
     snapshot = OperationsStatusService(settings, runs_dir=tmp_path / "runs").snapshot()
 
-    assert calls[0][1:3] == ["show", "alcaraz-attack-pipeline.service"]
+    assert calls[0][1:3] == ["show", "sixstar-pipeline.service"]
     assert snapshot["agent"]["healthy"] is True
     assert snapshot["agent"]["state"] == "running"
     assert "scheduler_offline" not in snapshot["alerts"]

@@ -54,6 +54,14 @@ if [[ "$(id -u)" -ne 0 ]]; then
   printf 'Run with sudo: sudo %s\n' "$0" >&2
   exit 2
 fi
+# On the shared VM the tennis pipeline already owns the system packages, Node,
+# Ollama and swap. Re-running this there would restart ollama.service and swap
+# Node under a live service, so Six Star uses setup-cotenant.sh instead.
+if systemctl cat alcaraz-attack-pipeline.service >/dev/null 2>&1; then
+  printf 'alcaraz-attack-pipeline.service is installed on this VM.\n' >&2
+  printf 'Do not bootstrap here; run deploy/oracle-free/setup-cotenant.sh (no sudo).\n' >&2
+  exit 2
+fi
 if [[ -z "$SERVICE_USER" || "$SERVICE_USER" == "root" ]]; then
   printf 'Run with sudo from the non-root account that will own the service.\n' >&2
   exit 2
@@ -126,7 +134,7 @@ if [[ "$(stat -c '%U' "$PROJECT_ROOT")" != "$SERVICE_USER" ]]; then
   exit 2
 fi
 install -d -o "$SERVICE_USER" -g "$SERVICE_GROUP" -m 0700 \
-  /var/tmp/alcaraz-attack-pipeline
+  /var/tmp/sixstar-pipeline
 
 VENV_PYTHON="$PROJECT_ROOT/.venv/bin/python"
 if [[ -e "$VENV_PYTHON" ]]; then

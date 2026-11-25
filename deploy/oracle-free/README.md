@@ -1,5 +1,9 @@
 # Oracle Always Free deployment
 
+> Six Star shares the VM that already runs the tennis pipeline. Follow
+> [`SIXSTAR_COTENANT.md`](SIXSTAR_COTENANT.md), not the cutover below, which is
+> the tennis pipeline's history and starts with `bootstrap.sh`.
+
 This deployment keeps the TikTok-to-YouTube route running on an Oracle Ampere
 VM when the laptop is off. The installer never enables or starts the cloud
 service, and a publisher-host record that travels with the state stops a

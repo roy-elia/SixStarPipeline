@@ -13,7 +13,7 @@ PROJECT_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
 PYTHON="$PROJECT_ROOT/.venv/bin/python"
 PROBE_URL="${1:-}"
 FAILURES=0
-UNIT="alcaraz-attack-pipeline.service"
+UNIT="sixstar-pipeline.service"
 CREDSTORE="/etc/credstore.encrypted/anthropic_api_key"
 CREDENTIAL_LINE="LoadCredentialEncrypted=anthropic_api_key:$CREDSTORE"
 
@@ -67,7 +67,7 @@ needs() {
 preflight_passes() {
   local command=("$PYTHON" run_pipeline.py \
     --route tiktok_to_youtube --discovery-mode profiles \
-    --accounts example_creator_a example_creator_c --backup-accounts example_creator_e --preflight-only)
+    --accounts example_creator_v example_creator_w example_creator_x --preflight-only)
   if needs anthropic; then
     # The key exists only inside a unit that loads the credential.
     sudo -n "$SCRIPT_DIR/run-with-anthropic-key.sh" "${command[@]}"

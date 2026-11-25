@@ -17,7 +17,7 @@ from services.systemd_unit import (
 )
 
 REPO = Path(__file__).resolve().parents[1]
-TEMPLATE = (REPO / "deploy" / "oracle-free" / "alcaraz-attack-pipeline.service.in").read_text()
+TEMPLATE = (REPO / "deploy" / "oracle-free" / "sixstar-pipeline.service.in").read_text()
 
 
 def _render(**providers) -> str:
@@ -51,7 +51,7 @@ def test_ollama_configuration_renders_todays_unit() -> None:
         'Environment="PATH=/home/ubuntu/AlcarazAttackPipeline/.venv/bin:/usr/local/bin:/usr/bin:/bin"'
         in directives
     )
-    assert 'Environment="TMPDIR=/var/tmp/alcaraz-attack-pipeline"' in directives
+    assert 'Environment="TMPDIR=/var/tmp/sixstar-pipeline"' in directives
     assert "User=ubuntu" in directives and "WorkingDirectory=/home/ubuntu/AlcarazAttackPipeline" in directives
     assert not any("LoadCredential" in line for line in directives)
     assert "@@" not in unit
@@ -150,7 +150,7 @@ def test_render_cli_prints_needs_and_environment(tmp_path) -> None:
 
 
 def test_hardening_drop_in_keeps_the_project_writable() -> None:
-    conf = (REPO / "deploy" / "oracle-free" / "alcaraz-attack-pipeline.hardening.conf").read_text()
+    conf = (REPO / "deploy" / "oracle-free" / "sixstar-pipeline.hardening.conf").read_text()
     directives = [line for line in conf.splitlines() if line and not line.startswith("#")]
     assert directives[0] == "[Service]"
     assert "ProtectSystem=full" in directives

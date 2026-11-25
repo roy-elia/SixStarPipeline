@@ -1,0 +1,39 @@
+[Unit]
+Description=Six Star GTA 6 Shorts Pipeline (co-tenant of alcaraz-attack-pipeline)
+Wants=network-online.target
+After=network-online.target@@OLLAMA_AFTER@@
+@@OLLAMA_REQUIRES@@
+
+[Service]
+Type=simple
+User=@@SERVICE_USER@@
+Group=@@SERVICE_GROUP@@
+WorkingDirectory=@@PROJECT_ROOT@@
+# Rendered by services/systemd_unit.py. The local-vision pins (900 s timeout,
+# 2 candidates) are added only while vision runs on Ollama.
+@@ENVIRONMENT@@
+# Present only when a Claude provider is configured. The blob is encrypted with
+# this host's key; systemd decrypts it into $CREDENTIALS_DIRECTORY for this unit.
+@@ANTHROPIC_CREDENTIAL@@
+ExecStart=@@PROJECT_ROOT@@/.venv/bin/python -u @@PROJECT_ROOT@@/supervisor.py --interval 900 --jitter 60 --pipeline-timeout 5400 --lock-path runs/com.sixstar.pipeline.tiktok-to-youtube.supervisor.lock --scheduler-lock-path runs/com.sixstar.pipeline.tiktok-to-youtube.scheduler.lock --ping-slug sixstar-tiktok-to-youtube -- --route tiktok_to_youtube --discovery-mode profiles --accounts example_creator_v example_creator_w example_creator_x
+Restart=on-failure
+# supervisor.py turns SIGTERM into KeyboardInterrupt and exits 130 on purpose;
+# without this every `systemctl stop` leaves the unit marked failed.
+SuccessExitStatus=130
+RestartSec=30
+TimeoutStopSec=45
+KillMode=control-group
+UMask=0077
+NoNewPrivileges=true
+# Co-tenant limits. The tennis unit keeps the default weights (100), so under
+# contention it gets about five times the CPU and disk time of this one, and
+# this one can never take more than 4 GB of the VM's memory. Renders are also
+# serialised with tennis through the shared REMOTION_RENDER_LOCK_PATH in .env.
+CPUWeight=20
+IOWeight=20
+Nice=10
+MemoryHigh=3G
+MemoryMax=4G
+
+[Install]
+WantedBy=multi-user.target

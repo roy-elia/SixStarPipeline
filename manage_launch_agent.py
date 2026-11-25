@@ -37,6 +37,9 @@ XATTR_BIN = Path("/usr/bin/xattr")
 _RUNTIME_ENV_PASSTHROUGH = (
     "CLEAN_PLATE_TIMEOUT_SECONDS",
     "CLEAN_PLATE_WORKERS",
+    # Where systemd decrypted the Claude key; install-service.sh verifies inside
+    # a credential-loading unit and the preflight child needs it to read the key.
+    "CREDENTIALS_DIRECTORY",
     "FFMPEG_BIN",
     "FFPROBE_BIN",
     "REMOTION_NODE_BIN",

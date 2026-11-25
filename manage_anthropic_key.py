@@ -6,7 +6,7 @@
 
 macOS keeps the key in the login Keychain. Linux keeps it as a systemd
 credential encrypted with this host's key in /etc/credstore.encrypted/, which
-only alcaraz-attack-pipeline.service (and run-with-anthropic-key.sh) can read.
+only sixstar-pipeline.service (and run-with-anthropic-key.sh) can read.
 
 ``set`` never takes the key. It prints a command for the operator to run in
 their own terminal, which prompts for the key so it never reaches argv, a shell

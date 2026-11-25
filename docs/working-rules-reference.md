@@ -97,6 +97,11 @@ It also trips the scheduler's own `machine_saturated` gate (`load_per_core` over
 4.0), which starves renders and makes gate tests fail on ambient load rather than
 on their subject.
 
+## 7. Before claiming something is fixed: what `docs/field-notes.md` records
+
+Several expensive findings are recorded there, including which
+watermark timeout actually fires and why raising it is the wrong fix.
+
 ## 8. An `.env` change does nothing until you restart the agent
 
 `get_settings()` is `@lru_cache`d and the supervisors are long-lived.
@@ -106,6 +111,15 @@ on their subject.
 ```
 
 Note that `--label` precedes the subcommand.
+
+## 9. Git conventions: the incidents behind the first two rules
+
+- **Never `git add -u`.** One commit swept 11 unrelated
+  in-progress files and two deletions into a commit about the budget.
+- **Guard every command chain with `&&`.** An unguarded block once ran
+  `manage_launch_agent.py restart` after a failed cherry-pick, starting the
+  supervisor against a tree full of `>>>>>>>` markers; it crash-looped with
+  `SyntaxError` until `git cherry-pick --abort`.
 
 ## Commands
 

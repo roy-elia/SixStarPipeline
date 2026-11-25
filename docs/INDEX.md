@@ -11,13 +11,14 @@ Purpose: shared, durable context for SixStarPipeline. Read this before placing o
 
 All of these files were copied from the AlcarazAttackPipeline repository on 2026-11-23. Summaries below say what each file covers, not that it is current for Six Star.
 
-**needs-review** in the Status column (and `status: needs-review` in the file's front matter) means the file still describes the Alcaraz tennis project. Do not trust its project names, paths, accounts, URLs or claims for Six Star until the owner reviews it. Open questions: the owner questions in `AGENTS.md`.
+**needs-review** in the Status column (and `status: needs-review` in the file's front matter) means the file still describes the Alcaraz tennis project. Do not trust its project names, paths, accounts, URLs or claims for Six Star until the owner reviews it. Open questions: `docs/owner-questions.md`.
 
 | File | Summary (one line) | Read when | Status | Owner |
 |---|---|---|---|---|
 | `docs/pipeline-reference.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | **needs-review** | roy-elia |
 | `docs/field-notes.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | **needs-review** | roy-elia |
 | `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | **needs-review** | roy-elia |
+| `docs/owner-questions.md` | Open questions for the owner, moved from `AGENTS.md`. | Before trusting a doc, path, account or name that still says Alcaraz | active | roy-elia |
 | `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | active | roy-elia |
 | `docs/go-live.md` | Staged mock-to-live canary ladder (moved from the root `GO_LIVE.md`). | Enabling any live side effect | **needs-review** | roy-elia |
 | `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | **needs-review** | roy-elia |
@@ -67,7 +68,7 @@ are from the repository root.
 | Watermark or Remotion work | `watermark/README.md` | `docs/field-notes.md` |
 | Deploy to the Oracle VM | `deploy/oracle-free/README.md` | `docs/vm-service-user-plan.md`, `docs/private-backups.md` |
 | Platform compliance | `docs/youtube-compliance-audit.md` | `docs/google-oauth-verification.md` |
-| Change structure or add a folder | `docs/INDEX.md` | the standard (`AGENTS.md`, "Where to look for more") |
+| Change structure or add a folder | `docs/INDEX.md` | the standard (`AGENTS.md`, "Document index") |
 
 ## Where does X go
 | I am producing | Put it in | Owning skill | Tracked |
@@ -92,7 +93,15 @@ are from the repository root.
 | Tickets and bugs | GitHub Issues on roy-elia/SixStarPipeline | Link only | Pull request description |
 | Production runtime data (ledgers, audit store) | `runs/` in the live checkout | Not tracked | `AGENTS.md` section 3 |
 | Credentials and OAuth tokens | `.env` and local key stores | Not tracked | `docs/private-backups.md` |
-| Long-form docs, designs, research | No external system recorded | Owner record | Owner question in `AGENTS.md` |
+| Long-form docs, designs, research | No external system recorded | Owner record | `docs/owner-questions.md` |
+
+## People and owners
+
+Moved verbatim from `AGENTS.md` on 2026-11-24.
+
+| Person | Handle | Owns |
+|---|---|---|
+| roy-elia | @roy-elia | Everything (solo repository; also the CODEOWNERS entry) |
 
 ## Rules for this folder
 - Every Markdown file here starts with front matter (`templates/front-matter.md` in ai-standards).

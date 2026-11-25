@@ -43,7 +43,7 @@ All commands run as `ubuntu`. Check tennis is not mid-render first:
    ```bash
    # On the Mac
    git clone https://github.com/roy-elia/SixStarPipeline.git /tmp/SixStarPipeline
-   rsync -a /tmp/SixStarPipeline/ ubuntu@<server-ip>:SixStarPipeline/
+   rsync -a --exclude .env --exclude runs/ /tmp/SixStarPipeline/ ubuntu@<server-ip>:SixStarPipeline/
    ```
 
 2. Build the checkout, using what tennis already installed (no sudo):

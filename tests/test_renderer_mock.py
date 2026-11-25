@@ -141,6 +141,62 @@ def test_tiktok_render_props_disable_channel_branding(tmp_path) -> None:
     )
 
     assert props["showChannelBranding"] is False
+    assert props["showSubscribeCue"] is False
+
+
+def test_youtube_sign_off_is_off_by_default_but_subscribe_cue_stays(tmp_path) -> None:
+    # The inherited sign-off asset reads "MADE BY @ALCARAZATTACK"; it must not
+    # reach a Six Star upload unless the operator turns it on after replacing it.
+    renderer = VideoRenderService(
+        settings=Settings(mock_mode=True, render_output_dir=tmp_path, _env_file=None)
+    )
+
+    assert renderer._show_channel_sign_off(Platform.YOUTUBE_SHORTS) is False
+    assert renderer._show_channel_sign_off(Platform.TIKTOK) is False
+
+    props = renderer._map_brief_to_props(
+        _brief(),
+        "source.mp4",
+        show_channel_branding=renderer._show_channel_sign_off(Platform.YOUTUBE_SHORTS),
+        show_subscribe_cue=True,
+    )
+
+    assert props["showChannelBranding"] is False
+    assert props["showSubscribeCue"] is True
+    assert props["channelHandle"] == "@S6xStar"
+
+
+def test_subscribe_cue_handle_is_configurable_and_validated(tmp_path) -> None:
+    renderer = VideoRenderService(
+        settings=Settings(
+            mock_mode=True,
+            render_output_dir=tmp_path,
+            youtube_channel_handle="",
+            _env_file=None,
+        )
+    )
+
+    props = renderer._map_brief_to_props(_brief(), "source.mp4")
+
+    assert props["channelHandle"] == ""
+    with pytest.raises(ValueError):
+        Settings(mock_mode=True, youtube_channel_handle="S6xStar", _env_file=None)
+
+
+def test_youtube_sign_off_follows_the_setting_and_never_reaches_tiktok(
+    tmp_path,
+) -> None:
+    renderer = VideoRenderService(
+        settings=Settings(
+            mock_mode=True,
+            render_output_dir=tmp_path,
+            youtube_channel_sign_off_enabled=True,
+            _env_file=None,
+        )
+    )
+
+    assert renderer._show_channel_sign_off(Platform.YOUTUBE_SHORTS) is True
+    assert renderer._show_channel_sign_off(Platform.TIKTOK) is False
 
 
 def test_configured_source_account_gets_bounded_cleanup_interval(

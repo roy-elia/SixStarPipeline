@@ -28,7 +28,7 @@ export type AlcarazSubscribeProps = {
   height: number;
   /** Frames the cue is mounted for, used to time its own entrance and exit. */
   durationInFrames: number;
-  /** Handle shown beside the ask. */
+  /** Channel handle shown beside the ask; empty shows the pill alone. */
   handle?: string;
   fontSize?: number;
 };
@@ -37,7 +37,7 @@ export const AlcarazSubscribe: React.FC<AlcarazSubscribeProps> = ({
   topOffset,
   height,
   durationInFrames,
-  handle = "@alcarazattack",
+  handle = "",
   fontSize = 34,
 }) => {
   const frame = useCurrentFrame();
@@ -113,18 +113,20 @@ export const AlcarazSubscribe: React.FC<AlcarazSubscribeProps> = ({
           SUBSCRIBE
         </span>
       </div>
-      <span
-        style={{
-          fontFamily: inter.fontFamily,
-          fontWeight: 600,
-          fontSize: fontSize * 0.74,
-          lineHeight: 1,
-          color: "#FFFFFF",
-          textShadow: "0 1px 6px rgba(0,0,0,.7), 0 0 2px rgba(0,0,0,.9)",
-        }}
-      >
-        {handle}
-      </span>
+      {handle ? (
+        <span
+          style={{
+            fontFamily: inter.fontFamily,
+            fontWeight: 600,
+            fontSize: fontSize * 0.74,
+            lineHeight: 1,
+            color: "#FFFFFF",
+            textShadow: "0 1px 6px rgba(0,0,0,.7), 0 0 2px rgba(0,0,0,.9)",
+          }}
+        >
+          {handle}
+        </span>
+      ) : null}
     </div>
   );
 };

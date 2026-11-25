@@ -190,7 +190,11 @@ The dashboard listens on 127.0.0.1:8788 (tennis keeps 8787). Reach it with
 - The `analysis-edit-v1` creative experiment and the tournament calendar:
   both are tennis formats.
 - Local Ollama vision: tennis's vision prompts judge tennis points, and a
-  second model on the three shared cores would slow tennis renders. Telegram
-  review and the Claude second opinion do the visual check for now.
+  second model on the three shared cores would slow tennis renders. In its
+  place `GTA_CLIP_CHECK_ENABLED=true` shows Claude frames of each source
+  before it is accepted and rejects GTA 5 or older footage, face-cam
+  commentary, and clips where nothing happens. Clips the owner rejects that
+  it should have caught go into `NEGATIVE_EXAMPLES` in
+  `services/gta_clip_check.py`.
 - Competitor intelligence: needs a list of GTA channels to follow
   (`COMPETITOR_INTELLIGENCE_CHANNELS`) before it is switched on.

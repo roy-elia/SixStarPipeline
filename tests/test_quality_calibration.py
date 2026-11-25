@@ -68,6 +68,7 @@ def _permissive_settings() -> Settings:
         min_source_view_count=0,
         min_source_weighted_engagement_rate=0,
         reject_preedited_source_formats=False,
+        source_require_gta6_mention=False,
         _env_file=None,
     )
 

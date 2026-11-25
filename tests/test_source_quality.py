@@ -12,6 +12,8 @@ from services.source_quality import (
     normalize_account_name,
     source_content_score,
     source_looks_preedited,
+    source_names_gta6,
+    source_names_older_gta,
     source_quality_sort_key,
     source_viral_potential_score,
 )
@@ -634,3 +636,69 @@ def test_content_policy_applies_even_with_the_caption_score_gate_off() -> None:
     filtered, _ = filter_source_quality([spoiler], settings=settings)
 
     assert filtered == []
+
+
+def test_older_gta_captions_are_named_and_gta6_ones_are_not() -> None:
+    older = (
+        "GTA 5 police chase gameplay",
+        "#gta5 #gaming crazy crash",
+        "gtav stunt jump",
+        "GTA V vs GTA 6 graphics",
+        "best gta online heist",
+        "Los Santos car meet",
+        "fivem server chase",
+        "GTA San Andreas nostalgia",
+    )
+    newer = (
+        "GTA 6 police chase gameplay",
+        "#gta6gameplay #gta6",
+        "GTA VI swamp airboat stunt",
+        "Grand Theft Auto 6 is unreal",
+        "Leonida beach chase",
+        "gta vs real life",
+    )
+    for caption in older:
+        assert source_names_older_gta(_source(url_id="1", views=1, transcript=caption))
+    for caption in newer:
+        assert not source_names_older_gta(
+            _source(url_id="1", views=1, transcript=caption)
+        )
+
+
+def test_gta6_mention_needs_the_number_or_a_gta6_place() -> None:
+    assert source_names_gta6(_source(url_id="1", views=1, transcript="#gta6clips"))
+    assert source_names_gta6(_source(url_id="1", views=1, transcript="GTA VI chase"))
+    assert source_names_gta6(_source(url_id="1", views=1, transcript="Leonida keys"))
+    assert not source_names_gta6(
+        _source(url_id="1", views=1, transcript="gta video police chase")
+    )
+    assert not source_names_gta6(
+        _source(url_id="1", views=1, transcript="Vice City chase #gaming")
+    )
+    assert not source_names_gta6(_source(url_id="1", views=1, transcript="GTA 60 fps"))
+
+
+def test_filter_drops_older_gta_and_unlabelled_clips() -> None:
+    gta6 = _source(url_id="7000000000000000001", views=900_000)
+    gta5 = _source(
+        url_id="7000000000000000002",
+        views=900_000,
+        transcript="GTA 5 police chase gameplay crash.",
+    )
+    unlabelled = _source(
+        url_id="7000000000000000003",
+        views=900_000,
+        transcript="police chase gameplay crash.",
+    )
+
+    kept, logs = filter_source_quality([gta6, gta5, unlabelled], settings=_settings())
+
+    assert [video.source_id for video in kept] == [gta6.source_id]
+    assert any("older GTA" in line for line in logs)
+    assert any("does not say GTA 6" in line for line in logs)
+
+    kept, _ = filter_source_quality(
+        [gta6, gta5, unlabelled],
+        settings=_settings(source_require_gta6_mention=False),
+    )
+    assert {video.source_id for video in kept} == {gta6.source_id, unlabelled.source_id}

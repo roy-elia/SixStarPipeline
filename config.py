@@ -1240,6 +1240,15 @@ class Settings(BaseSettings):
             "rather than promoting a worse clip."
         ),
     )
+    source_require_gta6_mention: bool = Field(
+        default=True,
+        description=(
+            "Reject a source whose caption and hashtags do not name GTA 6 "
+            "(gta6, gta 6, gta vi, grand theft auto 6, or Leonida). Captions "
+            "naming GTA 5, GTA Online, GTA RP or a GTA 5 place are rejected "
+            "regardless of this switch."
+        ),
+    )
     min_source_action_score: int = Field(
         default=3,
         ge=0,
@@ -1658,6 +1667,26 @@ class Settings(BaseSettings):
     source_vision_enabled: bool = Field(
         default=False,
         description="Use a local Ollama vision model to verify visible tennis action.",
+    )
+    gta_clip_check_enabled: bool = Field(
+        default=False,
+        description=(
+            "Before a source is accepted, show Claude frames from the chosen "
+            "window and reject it when the footage is GTA 5 or another older "
+            "GTA, not gameplay, or a clip where nothing happens. Needs the "
+            "Anthropic key; an API failure skips the source for the cycle "
+            "instead of passing it."
+        ),
+    )
+    gta_clip_check_model: str = Field(
+        default="claude-sonnet-5-5",
+        description="Claude model for the GTA clip check.",
+    )
+    gta_clip_check_frame_count: int = Field(
+        default=6,
+        ge=4,
+        le=12,
+        description="Frames from the chosen window shown to the GTA clip check.",
     )
     source_vision_provider: Literal["ollama", "anthropic"] = Field(
         default="ollama",
@@ -2730,6 +2759,14 @@ class Settings(BaseSettings):
             "replaced with Six Star's own. The subscribe cue is unaffected."
         ),
     )
+    youtube_subscribe_cue_enabled: bool = Field(
+        default=False,
+        description=(
+            "Composite the animated SUBSCRIBE pill on YouTube renders. Off by "
+            "default: the owner does not want the subscribe pop-up on Six Star. "
+            "TikTok renders never carry it."
+        ),
+    )
     youtube_channel_handle: str = Field(
         default="@S6xStar",
         pattern=r"^(@[A-Za-z0-9._-]{3,30})?$",
@@ -3170,7 +3207,9 @@ class Settings(BaseSettings):
         text = self.llm_provider == "anthropic" and (
             not self.use_mock_strategist or not self.use_mock_optimizer
         )
-        vision = self.source_vision_provider == "anthropic" and self.source_vision_enabled
+        vision = (
+            self.source_vision_provider == "anthropic" and self.source_vision_enabled
+        ) or self.gta_clip_check_enabled
         # The metadata engine's writer runs inside the live optimizer.
         writer = bool(self.metadata_writer_claude_routes) and not self.use_mock_optimizer
         return text or vision or writer
@@ -3519,7 +3558,9 @@ class Settings(BaseSettings):
             return None
         return value
 
-    @field_validator("anthropic_text_model", "anthropic_vision_model")
+    @field_validator(
+        "anthropic_text_model", "anthropic_vision_model", "gta_clip_check_model"
+    )
     @classmethod
     def validate_anthropic_model(cls, value: str) -> str:
         """Refuse a model the spend guard has no pinned price for."""

@@ -147,8 +147,25 @@ def _analysis_settings_fingerprint(settings: Settings) -> str:
         ),
         "min_mean_motion": settings.source_min_mean_motion,
         "max_black_ratio": settings.source_max_black_frame_ratio,
+        "gta_clip_check": (
+            [
+                settings.gta_clip_check_model,
+                settings.gta_clip_check_frame_count,
+                _gta_clip_check_version(),
+            ]
+            if settings.gta_clip_check_enabled
+            else None
+        ),
     }
     return _fingerprint(settings_payload)
+
+
+def _gta_clip_check_version() -> list[object]:
+    """The prompt version and examples, so new examples re-judge cached sources."""
+
+    from services.gta_clip_check import NEGATIVE_EXAMPLES, PROMPT, PROMPT_VERSION
+
+    return [PROMPT_VERSION, PROMPT, list(NEGATIVE_EXAMPLES)]
 
 
 def _fingerprint(payload: dict[str, object]) -> str:

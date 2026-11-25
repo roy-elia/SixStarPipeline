@@ -158,6 +158,8 @@ def test_source_filter_keeps_an_admitted_edit_only_when_on() -> None:
                 _env_file=None,
                 source_vision_enabled=True,
                 source_vision_required=True,
+                # Inherited tennis caption; this test is about the edit gate.
+                source_require_gta6_mention=False,
                 **settings,
             ),
             allow_mineable_long_sources=True,

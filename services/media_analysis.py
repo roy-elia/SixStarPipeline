@@ -1081,6 +1081,17 @@ class SourceMediaAnalysisService:
                 if self.settings.source_vision_required:
                     raise
 
+        if self.settings.gta_clip_check_enabled and not preview_mode:
+            # Judged on the full-quality file only: the preview pass would pay
+            # for the same answer twice.
+            clip_reason = await self._gta_clip_check(
+                path,
+                start_time=selected_window.start_time,
+                end_time=selected_window.end_time,
+            )
+            if clip_reason is not None:
+                raise HardMediaRequirementError(clip_reason)
+
         start_time = selected_window.start_time
         end_time = selected_window.end_time
         selected_audio_db = selected_window.mean_audio_db
@@ -1651,6 +1662,85 @@ class SourceMediaAnalysisService:
             return selected_window, assessment
         finally:
             shutil.rmtree(frame_dir, ignore_errors=True)
+
+    async def _gta_clip_check(
+        self,
+        path: Path,
+        *,
+        start_time: float,
+        end_time: float,
+    ) -> str | None:
+        """Claude's GTA 6 / something-happens verdict on the chosen window.
+
+        Returns a fixed rejection reason, or ``None`` when the window passes.
+        Anything that stops the check from running raises
+        ``VisionAssessmentUnavailable``, which the candidate loop treats as
+        "not judged this cycle", never as a pass.
+        """
+
+        # Imported here so a deployment without the Anthropic SDK never loads it.
+        from services.anthropic_errors import AnthropicCallFailed
+        from services.anthropic_llm import call_claude_structured
+        from services.api_spend import ApiSpendBlocked
+        from services.gta_clip_check import (
+            GtaClipVerdict,
+            build_prompt,
+            rejection_reason,
+        )
+
+        cache_root = self.settings.source_cache_dir.expanduser()
+        if cache_root.is_symlink():
+            raise ValueError("source cache directory must not be a symlink")
+        frame_dir = cache_root.resolve() / f".gta-clip-check-{uuid4().hex}"
+        frame_dir.mkdir(parents=True, exist_ok=False)
+        frame_dir.chmod(0o700)
+        try:
+            frames = await self._extract_vision_frames(
+                path,
+                frame_dir,
+                start_time,
+                end_time,
+                frame_count=self.settings.gta_clip_check_frame_count,
+            )
+            content: list[dict[str, Any]] = [
+                {
+                    "type": "image",
+                    "source": {
+                        "type": "base64",
+                        "media_type": "image/jpeg",
+                        "data": base64.b64encode(frame.read_bytes()).decode("ascii"),
+                    },
+                }
+                for frame in frames
+            ]
+        finally:
+            shutil.rmtree(frame_dir, ignore_errors=True)
+        content.append({"type": "text", "text": build_prompt(len(frames))})
+        try:
+            result = await call_claude_structured(
+                settings=self.settings,
+                model=self.settings.gta_clip_check_model,
+                effort="low",
+                max_tokens=self.settings.anthropic_vision_max_tokens,
+                system=None,
+                user_content=content,
+                schema=GtaClipVerdict,
+                purpose="vision:gta_clip_check",
+            )
+            verdict = GtaClipVerdict.model_validate(result.parsed)
+        except ApiSpendBlocked as exc:
+            raise VisionAssessmentUnavailable(
+                exc.reason, str(exc), stops_cycle=True
+            ) from None
+        except AnthropicCallFailed as exc:
+            raise VisionAssessmentUnavailable(
+                f"gta_clip_check_{exc.reason}", stops_cycle=False
+            ) from None
+        except ValidationError:
+            raise VisionAssessmentUnavailable(
+                "gta_clip_check_invalid_output", stops_cycle=False
+            ) from None
+        return rejection_reason(verdict)
 
     async def _request_ollama_chat(self, payload: dict[str, Any]) -> httpx.Response:
         """Bound every local vision request independently of HTTPX read behavior."""

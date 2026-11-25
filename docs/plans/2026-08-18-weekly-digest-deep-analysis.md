@@ -15,7 +15,7 @@ tags: []
 
 **Tech Stack:** Python 3.11, pytest, SQLite via existing store classes, httpx multipart for Telegram, stdlib `html.escape` for rendering. No new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-08-18-weekly-digest-deep-analysis-design.md`
+**Spec:** `docs/specs/2026-08-18-weekly-digest-deep-analysis-design.md`
 
 ---
 

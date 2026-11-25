@@ -175,7 +175,7 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and
 
 ## Conventions
 - Python modules at the repo root, tests in `tests/`, Node code in `watermark/`.
-- Dated records start with `YYYY-MM-DD`; plans and specs live under `docs/superpowers/`.
+- Dated records start with `YYYY-MM-DD`; plans live under `docs/plans/`, specs under `docs/specs/`.
 - Every tracked Markdown file under `docs/` has front matter (`owner`, `status`, `last_updated`, `source_of_truth`).
 - Update files in place. Do not delete a file others route to: mark it `status: superseded` and point to the replacement.
 - Session discipline: one task per session; write the handoff before ending a long one.

@@ -35,8 +35,8 @@ Most of these files were copied from the AlcarazAttackPipeline repository on 202
 | `docs/privacy-policy.md` | Public privacy policy text. | Changing data handling | roy-elia |
 | `docs/terms-of-service.md` | Public terms of service text. | Changing public terms | roy-elia |
 | `docs/tiktok-audit/app-review-payload.md` | TikTok Direct Post app review payload. | TikTok app review | roy-elia |
-| `docs/superpowers/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | roy-elia |
-| `docs/superpowers/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | roy-elia |
+| `docs/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | roy-elia |
+| `docs/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | roy-elia |
 
 ## Whole-repository document index
 
@@ -75,7 +75,7 @@ are from the repository root.
 | Deployment unit or script | `deploy/<target>/` | manual | Yes |
 | Helper script for agents | `bin/` | manual | Yes |
 | Project documentation | `docs/<topic>.md` (lowercase-hyphen name) with front matter | manual | Yes |
-| Design spec or implementation plan | `docs/superpowers/specs/` or `docs/superpowers/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
+| Design spec or implementation plan | `docs/specs/` or `docs/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
 | A decision and its reasoning | `docs/decisions/YYYY-MM-DD-<topic>.md` (created on first use) | manual | Yes |
 | Session handoff | `state/sixstar-pipeline/HANDOFF.md` (copied from the Alcaraz project on 2026-11-23; still describes it) | `handoff` | Yes |
 | Runtime ledgers, audit logs, credentials, backups | `runs/`, `.env` | n/a | No (ignored) |

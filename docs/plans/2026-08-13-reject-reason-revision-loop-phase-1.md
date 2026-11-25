@@ -15,7 +15,7 @@ tags: []
 
 **Tech Stack:** Python 3.11, pydantic v2 (`StrictSchema`), LangGraph with a SQLite checkpointer, pytest, ruff (`E4`, `E7`, `E9`, `F`).
 
-**Spec:** `docs/superpowers/specs/2026-08-13-reject-reason-revision-loop-design.md`
+**Spec:** `docs/specs/2026-08-13-reject-reason-revision-loop-design.md`
 
 **Out of scope (phase 2):** weak hook, weak moment, and the wrong-clip fallback to the next scouted candidate. Those need strategist changes and carry the model-dependent accuracy risk. Nothing here depends on them.
 

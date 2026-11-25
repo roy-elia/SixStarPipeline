@@ -720,7 +720,7 @@ Two opt-in integration suites that render real frames:
 `next-steps.md` (short current operational queue) · `growth-optimization-plan.md` ·
 `SESSION_HANDOFF_2026-08-24.md` · `private-backups.md` · `privacy-policy.md` ·
 `terms-of-service.md` · `docs/tiktok-audit/app-review-payload.md` ·
-`superpowers/{plans,specs}/` — TDD plans and designs written before the work.
+`{plans,specs}/` — TDD plans and designs written before the work.
 
 ---
 
@@ -1329,7 +1329,7 @@ suite writes to the same store and dominates the counts.
 None of these discover, render, message Telegram, or publish.
 
 ### Making a change safely
-The repo's own working style, visible in `docs/superpowers/`: write the design
+The repo's own working style, visible in `docs/specs/` and `docs/plans/`: write the design
 first, break it into TDD tasks, then build. Commit messages describe the
 behaviour change in plain language ("Stop the trim producing renders the pipeline
 then throws away"), not the mechanism. Name every file in a commit — `git add -u`

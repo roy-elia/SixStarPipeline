@@ -1,6 +1,7 @@
 ---
 owner: roy-elia
-status: active
+status: needs-review
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
 last_updated: 2026-11-24
 source_of_truth: local
 tags: []
@@ -717,10 +718,10 @@ Two opt-in integration suites that render real frames:
 (5-second synthetic fixture, no network).
 
 ### `docs/`
-`NEXT_STEPS.md` (short current operational queue) · `GROWTH_OPTIMIZATION_PLAN.md` ·
-`SESSION_HANDOFF_2026-08-24.md` · `PRIVATE_BACKUPS.md` · `PRIVACY_POLICY.md` ·
-`TERMS_OF_SERVICE.md` · `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md` ·
-`superpowers/{plans,specs}/` — TDD plans and designs written before the work.
+`next-steps.md` (short current operational queue) · `growth-optimization-plan.md` ·
+`archive/2026-08-24-session-handoff.md` · `private-backups.md` · `privacy-policy.md` ·
+`terms-of-service.md` · `docs/tiktok-audit/app-review-payload.md` ·
+`{plans,specs}/` — TDD plans and designs written before the work.
 
 ---
 
@@ -1007,12 +1008,12 @@ for the current one-owner product. Do not claim external use merely to enter
 review. `docs/google-oauth-verification.md` records the decision and the evidence
 to retain if the product genuinely expands.
 
-**3. ~~`example_creator_l` is a dead handle~~ — resolved.** `docs/NEXT_STEPS.md` item 4
+**3. ~~`example_creator_l` is a dead handle~~ — resolved.** `docs/next-steps.md` item 4
 still lists it. It has since been removed from both `APPROVED_SOURCE_ACCOUNTS`
 and `SOURCE_WATERMARK_CLEANUP_ACCOUNTS`, and the registry has it disabled
 (`profile_restricted`, 81 consecutive failures, zero candidates ever). Its rights
 grant is still in the ledger but nothing can reach it. Nothing to do; the
-`NEXT_STEPS` entry is stale.
+`next-steps` entry is stale.
 
 ### Broken at the production snapshot
 
@@ -1087,7 +1088,7 @@ reason whose repair edits nothing (§18). `plan_revision` returns
 re-render, ~17 minutes of GPU time returns a byte-identical file. Five runs ended
 in `revision_produced_no_change`.
 
-Note for anyone reading the older documents: `docs/NEXT_STEPS.md` and the
+Note for anyone reading the older documents: `docs/next-steps.md` and the
 2026-08-24 handoff describe a "revision treadmill" of ~9 revisions per render,
 from 425 and 335 event counts. Those counts include the test suite, which writes
 403 of the 425 `revision_planned` rows under `thread_id = "local"`. There is no
@@ -1110,9 +1111,9 @@ before deleting — 1,950 frames means a complete render killed during stitch,
 128 means death in the first seconds. Different failure shapes.
 
 **12. ~~Three failed TikTok candidates are stuck~~ — resolved.**
-`docs/NEXT_STEPS.md` item 7 still lists them. The publish ledger now holds **no**
+`docs/next-steps.md` item 7 still lists them. The publish ledger now holds **no**
 row outside `success`/`drafted`, and the candidate queue holds only one `expired`
-and one `published` YouTube row. They were reconciled. The `NEXT_STEPS` entry is
+and one `published` YouTube row. They were reconciled. The `next-steps` entry is
 stale.
 
 **13. ~~YouTube credit was fixed to unrelated accounts~~ — resolved 2026-09-05.**
@@ -1164,7 +1165,7 @@ This is calibration evidence, not a reason to weaken the current tested policy.
 ## 15. What is coming
 
 ### Designed, not built
-- **Borderline-content salvage** (`GROWTH_OPTIMIZATION_PLAN.md`): crop away
+- **Borderline-content salvage** (`growth-optimization-plan.md`): crop away
   peripheral editorial text when local analysis proves it does not overlap court,
   players, ball, score or payoff. Bounded at 8 % from one outer edge, re-verified
   on a cropped preview, bound to the approval digest. A creator watermark is
@@ -1204,7 +1205,7 @@ This is calibration evidence, not a reason to weaken the current tested policy.
 | Date | Milestone |
 |---|---|
 | 2026-05-03 | Initial commit |
-| 2026-07-08 | Implementation snapshot; self-hosted Remotion render engine; local-file approval and publishing (no CDN); `GO_LIVE.md` canary ladder |
+| 2026-07-08 | Implementation snapshot; self-hosted Remotion render engine; local-file approval and publishing (no CDN); `docs/go-live.md` canary ladder |
 | 2026-07-12 | Budget-aware scheduling, Telegram alerts, OAuth refresh, private-first publication controls, quality calibration |
 | 2026-07-16 | Hardened discovery/review/rendering; watermark cleanup adapts to source geometry |
 | 2026-07-18 | GPU inpainting checkpoint |
@@ -1214,7 +1215,7 @@ This is calibration evidence, not a reason to weaken the current tested policy.
 | 2026-07-29 | Large review pass: rights gate enforced everywhere it was documented, primary/backup tiers, source age schedule, unattended failure made visible, credentials stopped being plain `str` |
 | 2026-07-30 | Watermark detection by matching the creator's own captured template |
 | 2026-08-05 | Metadata budget, grounding fixes, non-H.264 re-encode, segment-length guards |
-| 2026-08-06 | Discovery funnel instrument; `docs/NEXT_STEPS.md` written |
+| 2026-08-06 | Discovery funnel instrument; `docs/next-steps.md` written |
 | 2026-08-11 | The big correction day: exhaustion guards rewritten, tournament lists merged, watermark scan bounded by cost, YouTube route pointed at the YouTube channel (12 fetched / 0 usable → 24 fetched / 11 usable), owned-post metrics read from history |
 | 2026-08-12 | Funnel taxonomy fixed and guarded end to end; Telegram command surface; weekly report |
 | 2026-08-13 | Colour-space and JPEG-quality fixes (BT.601→BT.709); playlist filing; render-sweep collection |
@@ -1248,7 +1249,7 @@ This was enforced mechanically under Claude Code by a `PreToolUse` hook at
 `.claude/hooks/block-main-checkout-edits.sh`, which denied Edit/Write against the
 main checkout and passed anything under `.claude/worktrees/`. **Under Codex there
 is no equivalent, so the rule is a convention again** — see
-[`docs/CODEX_MIGRATION.md`](CODEX_MIGRATION.md) §3.1 for what to put in its place.
+[`docs/codex-migration.md`](codex-migration.md) §3.1 for what to put in its place.
 The simplest substitute is to start the session inside the worktree, so the
 sandbox's writable root excludes the main checkout.
 
@@ -1283,7 +1284,7 @@ posts. Use targeted test files during pipeline hours; save full runs for when
 
 ### Before claiming anything is fixed
 `ruff check .` and the full suite both green. Then check
-[`docs/FIELD_NOTES.md`](FIELD_NOTES.md) before re-deriving a measurement —
+[`docs/field-notes.md`](field-notes.md) before re-deriving a measurement —
 several expensive findings live there, including which watermark timeout actually
 fires and why raising it is wrong.
 
@@ -1329,7 +1330,7 @@ suite writes to the same store and dominates the counts.
 None of these discover, render, message Telegram, or publish.
 
 ### Making a change safely
-The repo's own working style, visible in `docs/superpowers/`: write the design
+The repo's own working style, visible in `docs/specs/` and `docs/plans/`: write the design
 first, break it into TDD tasks, then build. Commit messages describe the
 behaviour change in plain language ("Stop the trim producing renders the pipeline
 then throws away"), not the mechanism. Name every file in a commit — `git add -u`
@@ -1419,18 +1420,18 @@ Each of these has produced at least one wrong conclusion.
 
 - [`AGENTS.md`](../AGENTS.md) — working rules for this repository, canonical
   (`CLAUDE.md` points at it)
-- [`docs/FIELD_NOTES.md`](FIELD_NOTES.md) — measured findings that are expensive
+- [`docs/field-notes.md`](field-notes.md) — measured findings that are expensive
   to re-derive; check before investigating anything
-- [`docs/CODEX_MIGRATION.md`](CODEX_MIGRATION.md) — what the assistant harness
+- [`docs/codex-migration.md`](codex-migration.md) — what the assistant harness
   provided and what replaces it
 - [`README.md`](../README.md) — feature-level user documentation
-- [`GO_LIVE.md`](../GO_LIVE.md) — the staged mock-to-live canary ladder
-- [`docs/NEXT_STEPS.md`](NEXT_STEPS.md) — open work with full measurement notes
-- [`docs/GROWTH_OPTIMIZATION_PLAN.md`](GROWTH_OPTIMIZATION_PLAN.md) — supply,
+- [`docs/go-live.md`](go-live.md) — the staged mock-to-live canary ladder
+- [`docs/next-steps.md`](next-steps.md) — open work with full measurement notes
+- [`docs/growth-optimization-plan.md`](growth-optimization-plan.md) — supply,
   retention and monetization strategy
-- [`docs/SESSION_HANDOFF_2026-08-24.md`](SESSION_HANDOFF_2026-08-24.md) — the
+- [`docs/archive/2026-08-24-session-handoff.md`](archive/2026-08-24-session-handoff.md) — the
   remote-session handoff that set the current LaunchAgent configuration
-- [`docs/PRIVATE_BACKUPS.md`](PRIVATE_BACKUPS.md) — encrypted backup recovery
+- [`docs/private-backups.md`](private-backups.md) — encrypted backup recovery
 The measurement records this document draws on were moved into
-[`docs/FIELD_NOTES.md`](FIELD_NOTES.md) on 2026-09-05; they previously lived in an
+[`docs/field-notes.md`](field-notes.md) on 2026-09-05; they previously lived in an
 assistant-specific store outside the repository.

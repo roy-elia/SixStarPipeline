@@ -56,7 +56,7 @@ What reaches the LaunchAgent plist is only the per-route slug, passed as
 label, exactly as it already derives the two lock paths, rather than taking a
 new install flag: a reinstall then keeps two routes on two checks without the
 operator having to remember anything.
-`GO_LIVE.md` states that the plist holds only fixed executable paths and route
+`docs/go-live.md` states that the plist holds only fixed executable paths and route
 arguments while credentials stay in `.env`; writing a tokenised URL into the
 plist would silently break that. Joining base and slug at runtime also matches
 healthchecks.io's ping-key-plus-slug scheme, so two route checks come from one

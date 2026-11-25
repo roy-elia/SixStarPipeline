@@ -9,11 +9,11 @@ same rules and they cannot drift apart. This file exists only to point there.
 
 Orientation, in the order you are likely to need it:
 
-- [`docs/PIPELINE_REFERENCE.md`](docs/PIPELINE_REFERENCE.md) — what the system is,
+- [`docs/pipeline-reference.md`](docs/pipeline-reference.md) — what the system is,
   how it works, what is broken, what is next.
-- [`docs/FIELD_NOTES.md`](docs/FIELD_NOTES.md) — measured findings that are
+- [`docs/field-notes.md`](docs/field-notes.md) — measured findings that are
   expensive to re-derive. Check before investigating anything.
-- [`docs/CODEX_MIGRATION.md`](docs/CODEX_MIGRATION.md) — what the assistant
+- [`docs/codex-migration.md`](docs/codex-migration.md) — what the assistant
   harness provided, and what replaces it.
 
 ## Token and context efficiency

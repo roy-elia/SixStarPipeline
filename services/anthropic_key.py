@@ -7,7 +7,7 @@ argv, and never written anywhere. It is read at call time and held in a
 macOS reads the login Keychain. Linux reads a systemd credential that the
 service manager decrypts from /etc/credstore.encrypted/ into the unit's
 $CREDENTIALS_DIRECTORY. Neither is proof against a process running as the same
-user; see docs/FIELD_NOTES.md for the real backstops (a dedicated key, a
+user; see docs/field-notes.md for the real backstops (a dedicated key, a
 Console spend limit, rotation).
 """
 

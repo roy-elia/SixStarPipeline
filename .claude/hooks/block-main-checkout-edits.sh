@@ -21,7 +21,7 @@ payload="$(cat)"
 
 # Keychain guard, for Bash. The pipeline's Anthropic key lives in the login
 # Keychain; this stops Claude Code itself from reading it back. It does not stop
-# other processes running as this user - see docs/FIELD_NOTES.md. Checked before
+# other processes running as this user - see docs/field-notes.md. Checked before
 # the ALCARAZ_ALLOW_MAIN_EDIT escape hatch, which must not unlock it.
 tool="$(printf '%s' "$payload" | jq -r '.tool_name // empty' 2>/dev/null)"
 if [ "$tool" = "Bash" ]; then

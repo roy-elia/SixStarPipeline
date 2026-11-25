@@ -1,7 +1,8 @@
 ---
 owner: roy-elia
-status: active
-last_updated: 2026-11-23
+status: needs-review
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
+last_updated: 2026-11-24
 source_of_truth: local
 tags: []
 ---
@@ -15,7 +16,7 @@ tags: []
 
 **Tech Stack:** Python 3.11, pytest, SQLite via existing store classes, httpx multipart for Telegram, stdlib `html.escape` for rendering. No new dependencies.
 
-**Spec:** `docs/superpowers/specs/2026-08-18-weekly-digest-deep-analysis-design.md`
+**Spec:** `docs/specs/2026-08-18-weekly-digest-deep-analysis-design.md`
 
 ---
 

@@ -9,34 +9,38 @@ tags: [index]
 
 Purpose: shared, durable context for SixStarPipeline. Read this before placing or finding a file.
 
-Most of these files were copied from the AlcarazAttackPipeline repository on 2026-11-23 and still describe that project. Summaries below say what each file covers, not that it is current for Six Star (see the owner questions in `AGENTS.md`).
+All of these files were copied from the AlcarazAttackPipeline repository on 2026-11-23. Summaries below say what each file covers, not that it is current for Six Star.
 
-| File | Summary (one line) | Read when | Owner |
-|---|---|---|---|
-| `docs/PIPELINE_REFERENCE.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | roy-elia |
-| `docs/FIELD_NOTES.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | roy-elia |
-| `docs/NEXT_STEPS.md` | Short operational queue of open work (parts stale). | Choosing what to do next | roy-elia |
-| `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | roy-elia |
-| `docs/CODEX_MIGRATION.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | roy-elia |
-| `docs/SESSION_HANDOFF_2026-08-24.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | roy-elia |
-| `docs/GROWTH_OPTIMIZATION_PLAN.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | roy-elia |
-| `docs/NEXT_LEVEL_CONTROLS.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | roy-elia |
-| `docs/CREATOR_ORIGINAL_PILOT.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | roy-elia |
-| `docs/ORIGINAL_ANALYSIS_FORMAT.md` | Proposed 60-90 second original analysis format as a separate route. | Working on the original-content route | roy-elia |
-| `docs/RIGHTS_OUTREACH.md` | Licensing correspondence tracker; never grants publication permission. | Contacting a source creator | roy-elia |
-| `docs/SOURCE_PERMISSION_REQUEST.md` | Permission request text for source creators. | Drafting a rights request | roy-elia |
-| `docs/SOURCE_ONBOARDING_BUNDLE.md` | Per-creator private bundle and its validation before activation. | Onboarding a source account | roy-elia |
-| `docs/SOURCE_SCOUT.md` | `scout_measure.py`: report-only measurement of public profiles. | Ranking source candidates | roy-elia |
-| `docs/PRIVATE_BACKUPS.md` | Encrypted snapshot of runtime state with `backup_private_state.py`. | Backing up or restoring state | roy-elia |
-| `docs/WARM_RECOVERY.md` | Off-machine recovery kit and quarterly test. | Disaster recovery | roy-elia |
-| `docs/VM_SERVICE_USER_PLAN.md` | Plan (not implemented) to run the VM service as a dedicated user. | Hardening the VM | roy-elia |
-| `docs/YOUTUBE_COMPLIANCE_AUDIT.md` | YouTube Analytics and Reporting compliance audit. | Touching YouTube data handling | roy-elia |
-| `docs/google-oauth-verification.md` | Google OAuth scope verification steps. | OAuth verification or blockers | roy-elia |
-| `docs/PRIVACY_POLICY.md` | Public privacy policy text. | Changing data handling | roy-elia |
-| `docs/TERMS_OF_SERVICE.md` | Public terms of service text. | Changing public terms | roy-elia |
-| `docs/tiktok-audit/APP_REVIEW_PAYLOAD.md` | TikTok Direct Post app review payload. | TikTok app review | roy-elia |
-| `docs/superpowers/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | roy-elia |
-| `docs/superpowers/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | roy-elia |
+**needs-review** in the Status column (and `status: needs-review` in the file's front matter) means the file still describes the Alcaraz tennis project. Do not trust its project names, paths, accounts, URLs or claims for Six Star until the owner reviews it. Open questions: `docs/owner-questions.md`.
+
+| File | Summary (one line) | Read when | Status | Owner |
+|---|---|---|---|---|
+| `docs/pipeline-reference.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | **needs-review** | roy-elia |
+| `docs/field-notes.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | **needs-review** | roy-elia |
+| `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | **needs-review** | roy-elia |
+| `docs/owner-questions.md` | Open questions for the owner, moved from `AGENTS.md`. | Before trusting a doc, path, account or name that still says Alcaraz | active | roy-elia |
+| `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | active | roy-elia |
+| `docs/go-live.md` | Staged mock-to-live canary ladder (moved from the root `GO_LIVE.md`). | Enabling any live side effect | **needs-review** | roy-elia |
+| `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | **needs-review** | roy-elia |
+| `docs/archive/2026-08-24-session-handoff.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | **needs-review** | roy-elia |
+| `docs/growth-optimization-plan.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | **needs-review** | roy-elia |
+| `docs/next-level-controls.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | active | roy-elia |
+| `docs/creator-original-pilot.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | active | roy-elia |
+| `docs/original-analysis-format.md` | Proposed 60-90 second original analysis format as a separate route. | Working on the original-content route | **needs-review** | roy-elia |
+| `docs/rights-outreach.md` | Licensing correspondence tracker; never grants publication permission. | Contacting a source creator | active | roy-elia |
+| `docs/source-permission-request.md` | Permission request text for source creators. | Drafting a rights request | active | roy-elia |
+| `docs/source-onboarding-bundle.md` | Per-creator private bundle and its validation before activation. | Onboarding a source account | active | roy-elia |
+| `docs/source-scout.md` | `scout_measure.py`: report-only measurement of public profiles. | Ranking source candidates | **needs-review** | roy-elia |
+| `docs/private-backups.md` | Encrypted snapshot of runtime state with `backup_private_state.py`. | Backing up or restoring state | **needs-review** | roy-elia |
+| `docs/warm-recovery.md` | Off-machine recovery kit and quarterly test. | Disaster recovery | **needs-review** | roy-elia |
+| `docs/vm-service-user-plan.md` | Plan (not implemented) to run the VM service as a dedicated user. | Hardening the VM | **needs-review** | roy-elia |
+| `docs/youtube-compliance-audit.md` | YouTube Analytics and Reporting compliance audit. | Touching YouTube data handling | **needs-review** | roy-elia |
+| `docs/google-oauth-verification.md` | Google OAuth scope verification steps. | OAuth verification or blockers | **needs-review** | roy-elia |
+| `docs/privacy-policy.md` | Public privacy policy text. | Changing data handling | **needs-review** | roy-elia |
+| `docs/terms-of-service.md` | Public terms of service text. | Changing public terms | **needs-review** | roy-elia |
+| `docs/tiktok-audit/app-review-payload.md` | TikTok Direct Post app review payload. | TikTok app review | **needs-review** | roy-elia |
+| `docs/specs/INDEX.md` | Index of design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | 3 of 6 **needs-review** | roy-elia |
+| `docs/plans/INDEX.md` | Index of implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | 4 of 4 **needs-review** | roy-elia |
 
 ## Whole-repository document index
 
@@ -46,25 +50,25 @@ are from the repository root.
 | Need | File | Read when |
 |---|---|---|
 | Where files go, sources of truth, every doc | `docs/INDEX.md` | Placing or finding any file |
-| System overview, what is broken, what is next | `docs/PIPELINE_REFERENCE.md` | New to the project |
-| Measured findings | `docs/FIELD_NOTES.md` | Before investigating anything |
-| Open work | `docs/NEXT_STEPS.md` | Choosing what to do next |
-| Staged mock-to-live ladder | `GO_LIVE.md` | Enabling any live side effect |
-| Host paths, Python versions, Codex setup | `docs/CODEX_MIGRATION.md` | New machine or new tool |
+| System overview, what is broken, what is next | `docs/pipeline-reference.md` | New to the project |
+| Measured findings | `docs/field-notes.md` | Before investigating anything |
+| Open work | `docs/next-steps.md` | Choosing what to do next |
+| Staged mock-to-live ladder | `docs/go-live.md` | Enabling any live side effect |
+| Host paths, Python versions, Codex setup | `docs/codex-migration.md` | New machine or new tool |
 | Helper commands | `bin/README.md` | Using `bin/q` or the job wrappers |
 
 ## Task-to-context routing
 
 | Request type | Read first | Load if needed |
 |---|---|---|
-| Orient on the system | `docs/PIPELINE_REFERENCE.md` | `README.md` |
-| Investigate a bug or measurement | `docs/FIELD_NOTES.md` | `docs/PIPELINE_REFERENCE.md` |
-| Go live or change a live toggle | `GO_LIVE.md` | `docs/WARM_RECOVERY.md` |
-| Source rights and permissions | `docs/RIGHTS_OUTREACH.md` | `docs/SOURCE_PERMISSION_REQUEST.md`, `docs/SOURCE_ONBOARDING_BUNDLE.md` |
-| Watermark or Remotion work | `watermark/README.md` | `docs/FIELD_NOTES.md` |
-| Deploy to the Oracle VM | `deploy/oracle-free/README.md` | `docs/VM_SERVICE_USER_PLAN.md`, `docs/PRIVATE_BACKUPS.md` |
-| Platform compliance | `docs/YOUTUBE_COMPLIANCE_AUDIT.md` | `docs/google-oauth-verification.md` |
-| Change structure or add a folder | `docs/INDEX.md` | the standard (`AGENTS.md`, "Where to look for more") |
+| Orient on the system | `docs/pipeline-reference.md` | `README.md` |
+| Investigate a bug or measurement | `docs/field-notes.md` | `docs/pipeline-reference.md` |
+| Go live or change a live toggle | `docs/go-live.md` | `docs/warm-recovery.md` |
+| Source rights and permissions | `docs/rights-outreach.md` | `docs/source-permission-request.md`, `docs/source-onboarding-bundle.md` |
+| Watermark or Remotion work | `watermark/README.md` | `docs/field-notes.md` |
+| Deploy to the Oracle VM | `deploy/oracle-free/README.md` | `docs/vm-service-user-plan.md`, `docs/private-backups.md` |
+| Platform compliance | `docs/youtube-compliance-audit.md` | `docs/google-oauth-verification.md` |
+| Change structure or add a folder | `docs/INDEX.md` | the standard (`AGENTS.md`, "Document index") |
 
 ## Where does X go
 | I am producing | Put it in | Owning skill | Tracked |
@@ -74,8 +78,8 @@ are from the repository root.
 | Remotion or Node code | `watermark/` | `remotion-best-practices` | Yes |
 | Deployment unit or script | `deploy/<target>/` | manual | Yes |
 | Helper script for agents | `bin/` | manual | Yes |
-| Project documentation | `docs/<NAME>.md` with front matter | manual | Yes |
-| Design spec or implementation plan | `docs/superpowers/specs/` or `docs/superpowers/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
+| Project documentation | `docs/<topic>.md` (lowercase-hyphen name) with front matter | manual | Yes |
+| Design spec or implementation plan | `docs/specs/` or `docs/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
 | A decision and its reasoning | `docs/decisions/YYYY-MM-DD-<topic>.md` (created on first use) | manual | Yes |
 | Session handoff | `state/sixstar-pipeline/HANDOFF.md` (copied from the Alcaraz project on 2026-11-23; still describes it) | `handoff` | Yes |
 | Runtime ledgers, audit logs, credentials, backups | `runs/`, `.env` | n/a | No (ignored) |
@@ -88,8 +92,16 @@ are from the repository root.
 | Code, docs, decisions | This repository | Owner record | none |
 | Tickets and bugs | GitHub Issues on roy-elia/SixStarPipeline | Link only | Pull request description |
 | Production runtime data (ledgers, audit store) | `runs/` in the live checkout | Not tracked | `AGENTS.md` section 3 |
-| Credentials and OAuth tokens | `.env` and local key stores | Not tracked | `docs/PRIVATE_BACKUPS.md` |
-| Long-form docs, designs, research | No external system recorded | Owner record | Owner question in `AGENTS.md` |
+| Credentials and OAuth tokens | `.env` and local key stores | Not tracked | `docs/private-backups.md` |
+| Long-form docs, designs, research | No external system recorded | Owner record | `docs/owner-questions.md` |
+
+## People and owners
+
+Moved verbatim from `AGENTS.md` on 2026-11-24.
+
+| Person | Handle | Owns |
+|---|---|---|
+| roy-elia | @roy-elia | Everything (solo repository; also the CODEOWNERS entry) |
 
 ## Rules for this folder
 - Every Markdown file here starts with front matter (`templates/front-matter.md` in ai-standards).

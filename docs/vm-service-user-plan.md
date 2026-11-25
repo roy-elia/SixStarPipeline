@@ -1,7 +1,8 @@
 ---
 owner: roy-elia
-status: active
-last_updated: 2026-11-23
+status: needs-review
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
+last_updated: 2026-11-24
 source_of_truth: local
 tags: []
 ---
@@ -16,7 +17,7 @@ and AI sessions SSH in as. systemd makes a unit's decrypted credentials readable
 by the unit's user through an ACL on a tmpfs in the host mount namespace, so
 any `ubuntu` process can read the Anthropic key from
 `/run/credentials/alcaraz-attack-pipeline.service/` while the service runs
-(measured with a dummy credential on 2026-10-16, docs/FIELD_NOTES.md). The same account also owns `.env`, OAuth tokens and the publisher
+(measured with a dummy credential on 2026-10-16, docs/field-notes.md). The same account also owns `.env`, OAuth tokens and the publisher
 record.
 
 A dedicated system user `alcaraz` with no login shell would own the state and

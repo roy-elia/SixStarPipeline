@@ -1,7 +1,8 @@
 ---
 owner: roy-elia
-status: active
-last_updated: 2026-11-23
+status: needs-review
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
+last_updated: 2026-11-24
 source_of_truth: local
 tags: []
 ---
@@ -42,13 +43,13 @@ schema.
 | Was | Now | Note |
 |---|---|---|
 | `CLAUDE.md` | `AGENTS.md` | Codex reads `AGENTS.md` automatically. `CLAUDE.md` now points at it so the two cannot drift. |
-| Assistant memory store, 30 files, 1,770 lines | `docs/FIELD_NOTES.md` | **This is the big one.** It lived at `~/.claude/projects/-Users-example-AlcarazAttackPipeline/memory/`, entirely outside the repo. Codex would never have seen it. It is in Git now. |
-| Scattered orientation across five docs | `docs/PIPELINE_REFERENCE.md` | Single entry point. |
+| Assistant memory store, 30 files, 1,770 lines | `docs/field-notes.md` | **This is the big one.** It lived at `~/.claude/projects/-Users-example-AlcarazAttackPipeline/memory/`, entirely outside the repo. Codex would never have seen it. It is in Git now. |
+| Scattered orientation across five docs | `docs/pipeline-reference.md` | Single entry point. |
 
 The memory store is still on disk at the old path. Nothing reads it any more, but
-do not delete it until you are satisfied `FIELD_NOTES.md` captured what you need.
+do not delete it until you are satisfied `field-notes.md` captured what you need.
 
-**Keep adding to `FIELD_NOTES.md`.** The reason the old store was valuable is that
+**Keep adding to `field-notes.md`.** The reason the old store was valuable is that
 somebody wrote down every expensive measurement and every eliminated hypothesis.
 That habit is what needs to survive the migration, more than the specific file.
 
@@ -103,7 +104,7 @@ prompt you, which is how that list got built in the first place.
 
 One thing worth carrying over deliberately: **read-only ledger queries are safe
 and you will run them constantly.** The queries in
-`docs/PIPELINE_REFERENCE.md` §9 and `AGENTS.md` are all read-only.
+`docs/pipeline-reference.md` §9 and `AGENTS.md` are all read-only.
 
 ### 3.3 The scratchpad
 
@@ -142,7 +143,7 @@ The invalid search-mode supervisor was removed on 2026-09-05. The active
 discovery and owns the shared sidecars while YouTube-to-TikTok Direct Post is
 blocked. `manage_launch_agent.py` now rejects either production label when it is
 paired with the wrong route, defaults to profile discovery, and never invents
-account names. See `docs/PIPELINE_REFERENCE.md` §13.4.
+account names. See `docs/pipeline-reference.md` §13.4.
 
 ## 5. If you want to rename `.claude/worktrees/`
 
@@ -174,7 +175,7 @@ ruff check .
 
 `pgrep -f renderEdit.mjs` tells you whether a render is in flight. The suite at
 ~350 % CPU on 8 cores has caused render timeouts before — see
-`docs/FIELD_NOTES.md` under *Host and environment*.
+`docs/field-notes.md` under *Host and environment*.
 
 To see the live system without touching it:
 
@@ -202,6 +203,6 @@ cd ~/AlcarazAttackPipeline
   Remotion project while following an instruction to trash a `_to_delete/` folder;
   launchd renders from there and every render would have failed once the posting
   window opened.
-- **Reading `docs/NEXT_STEPS.md` alone will mislead you.** Its funnel section
+- **Reading `docs/next-steps.md` alone will mislead you.** Its funnel section
   predates the 2026-08-12 recorder fix, and two of its open items are already
-  done. `docs/PIPELINE_REFERENCE.md` §13 says which.
+  done. `docs/pipeline-reference.md` §13 says which.

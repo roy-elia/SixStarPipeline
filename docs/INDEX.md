@@ -38,8 +38,8 @@ All of these files were copied from the AlcarazAttackPipeline repository on 2026
 | `docs/privacy-policy.md` | Public privacy policy text. | Changing data handling | **needs-review** | roy-elia |
 | `docs/terms-of-service.md` | Public terms of service text. | Changing public terms | **needs-review** | roy-elia |
 | `docs/tiktok-audit/app-review-payload.md` | TikTok Direct Post app review payload. | TikTok app review | **needs-review** | roy-elia |
-| `docs/specs/` | Design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | 3 of 6 **needs-review** | roy-elia |
-| `docs/plans/` | Implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | 4 of 4 **needs-review** | roy-elia |
+| `docs/specs/INDEX.md` | Index of design specs, one per feature, dated 2026-08 (6 files). | Understanding why a feature is built as it is | 3 of 6 **needs-review** | roy-elia |
+| `docs/plans/INDEX.md` | Index of implementation plans, dated 2026-08 (4 files). | Tracing how a feature was built | 4 of 4 **needs-review** | roy-elia |
 
 ## Whole-repository document index
 

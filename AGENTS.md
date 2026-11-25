@@ -187,7 +187,7 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and
 
 ## Owner questions
 - Project identity: README, `docs/pipeline-reference.md`, `docs/privacy-policy.md`,
-  `docs/terms-of-service.md`, `GO_LIVE.md`, deploy unit names, `config.py` and the
+  `docs/terms-of-service.md`, `docs/go-live.md`, deploy unit names, `config.py` and the
   handoff still describe the Alcaraz tennis pipeline. The code was repointed to
   GTA 6 gameplay (commit "Find, hook and title GTA 6 gameplay instead of tennis").
   Which docs should be rewritten for Six Star, and by whom?

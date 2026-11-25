@@ -18,7 +18,7 @@ Most of these files were copied from the AlcarazAttackPipeline repository on 202
 | `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | roy-elia |
 | `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | roy-elia |
 | `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | roy-elia |
-| `docs/SESSION_HANDOFF_2026-08-24.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | roy-elia |
+| `docs/archive/2026-08-24-session-handoff.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | roy-elia |
 | `docs/growth-optimization-plan.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | roy-elia |
 | `docs/next-level-controls.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | roy-elia |
 | `docs/creator-original-pilot.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | roy-elia |
@@ -49,7 +49,7 @@ are from the repository root.
 | System overview, what is broken, what is next | `docs/pipeline-reference.md` | New to the project |
 | Measured findings | `docs/field-notes.md` | Before investigating anything |
 | Open work | `docs/next-steps.md` | Choosing what to do next |
-| Staged mock-to-live ladder | `GO_LIVE.md` | Enabling any live side effect |
+| Staged mock-to-live ladder | `docs/go-live.md` | Enabling any live side effect |
 | Host paths, Python versions, Codex setup | `docs/codex-migration.md` | New machine or new tool |
 | Helper commands | `bin/README.md` | Using `bin/q` or the job wrappers |
 
@@ -59,7 +59,7 @@ are from the repository root.
 |---|---|---|
 | Orient on the system | `docs/pipeline-reference.md` | `README.md` |
 | Investigate a bug or measurement | `docs/field-notes.md` | `docs/pipeline-reference.md` |
-| Go live or change a live toggle | `GO_LIVE.md` | `docs/warm-recovery.md` |
+| Go live or change a live toggle | `docs/go-live.md` | `docs/warm-recovery.md` |
 | Source rights and permissions | `docs/rights-outreach.md` | `docs/source-permission-request.md`, `docs/source-onboarding-bundle.md` |
 | Watermark or Remotion work | `watermark/README.md` | `docs/field-notes.md` |
 | Deploy to the Oracle VM | `deploy/oracle-free/README.md` | `docs/vm-service-user-plan.md`, `docs/private-backups.md` |

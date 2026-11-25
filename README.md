@@ -296,7 +296,7 @@ hash-bound, owner-only, and never committed. `watermark_canary.py inventory`
 lists sanitized coverage; `remove` refuses to delete the final full-path
 fixture. Once `SOURCE_WATERMARK_CANARY_ENABLED=true`, every LaunchAgent install
 or restart must pass the whole inventory against the current repair-policy
-fingerprint before the running service is touched. See [GO_LIVE.md](GO_LIVE.md).
+fingerprint before the running service is touched. See [docs/go-live.md](docs/go-live.md).
 
 The VSR adapter extracts only the configured watermark crop and temporal
 context, writes a timed manual mask, invokes `python -m backend.processor`, and
@@ -308,7 +308,7 @@ output, and falls back to the existing clean-source window plan. Verify it with:
 .venv/bin/python -m pytest -q tests/test_vsr_local_inpainting.py
 ```
 
-See [GO_LIVE.md](GO_LIVE.md) for the staged mock-to-live procedure and
+See [docs/go-live.md](docs/go-live.md) for the staged mock-to-live procedure and
 [.env.example](.env.example) for safe configuration defaults.
 
 For a disposable staging file, start from

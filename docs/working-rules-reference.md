@@ -22,7 +22,7 @@ Deeper material, in the order you are likely to need it:
 - [`docs/next-steps.md`](next-steps.md) — open work. Parts are stale; the
   reference names which.
 - [`README.md`](../README.md) — feature-level documentation.
-- [`GO_LIVE.md`](../GO_LIVE.md) — the staged mock-to-live canary ladder.
+- [`docs/go-live.md`](go-live.md) — the staged mock-to-live canary ladder.
 - [`docs/codex-migration.md`](codex-migration.md) — host paths, which Python
   is which, and what the previous assistant harness provided that no longer
   exists. Read it once on a new machine or a new tool.
@@ -51,7 +51,7 @@ worktrees were sitting in exactly that state. On 2026-09-05 `main` was
 fast-forwarded to that branch, the workflow moved onto it, and
 `claude/review-fixes` was retired.
 
-`docs/next-steps.md`, `docs/SESSION_HANDOFF_2026-08-24.md` and the plans under
+`docs/next-steps.md`, `docs/archive/2026-08-24-session-handoff.md` and the plans under
 `docs/plans/` still name `claude/review-fixes`. They are dated records of
 what was true when they were written and were deliberately left alone; read
 `claude/review-fixes` as `main` in them.

@@ -5126,7 +5126,7 @@ async def test_scout_discovery_failure_audit_names_class_and_message(
     """scout_failed must carry a diagnostic payload, not {}.
 
     13 of 25 runs died at discovery with an empty payload
-    (docs/SESSION_HANDOFF_2026-08-24.md section 5), so the audit trail could
+    (docs/archive/2026-08-24-session-handoff.md section 5), so the audit trail could
     not say whether the scraper broke or the pool was merely barren. The
     message may embed provider URLs, so it is redacted before it is stored.
     """

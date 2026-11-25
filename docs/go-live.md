@@ -1,3 +1,10 @@
+---
+owner: roy-elia
+status: active
+last_updated: 2026-11-24
+source_of_truth: local
+tags: []
+---
 # Going live safely
 
 The pipeline supports two routes:

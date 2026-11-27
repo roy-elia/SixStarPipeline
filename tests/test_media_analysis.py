@@ -3887,6 +3887,9 @@ def test_vision_gate_and_calibration_agree_with_human_labels() -> None:
         min_source_view_count=0,
         min_source_weighted_engagement_rate=0,
         reject_preedited_source_formats=False,
+        # The benchmark captions are inherited tennis ones; this test is about
+        # the vision gate, not the GTA 6 caption gate.
+        source_require_gta6_mention=False,
         _env_file=None,
     )
     cases = [

@@ -2191,7 +2191,7 @@ class VideoRenderService:
                 source_height=source_media.height,
                 clips=render_clips,
                 show_channel_branding=self._show_channel_sign_off(destination_platform),
-                show_subscribe_cue=destination_platform != Platform.TIKTOK,
+                show_subscribe_cue=self._show_subscribe_cue(destination_platform),
             )
             # Placed on the calmest stretch of the edit rather than frame 0,
             # which is the hook — the one moment nothing should sit on top of.
@@ -2219,7 +2219,7 @@ class VideoRenderService:
                     show_channel_branding=self._show_channel_sign_off(
                         destination_platform
                     ),
-                    show_subscribe_cue=destination_platform != Platform.TIKTOK,
+                    show_subscribe_cue=self._show_subscribe_cue(destination_platform),
                 ),
                 "timeoutMs": int(self.settings.remotion_render_timeout_seconds * 1000),
             }
@@ -4423,6 +4423,17 @@ class VideoRenderService:
                 > analysis.recommended_end_time + SOURCE_END_TOLERANCE_SECONDS
             ):
                 raise ValueError("render clip exceeds the approved media-analysis window")
+
+    def _show_subscribe_cue(self, destination_platform: Platform) -> bool:
+        """Whether this render may carry the SUBSCRIBE pill.
+
+        TikTok never does; YouTube only when the operator turned it on.
+        """
+
+        return (
+            destination_platform != Platform.TIKTOK
+            and self.settings.youtube_subscribe_cue_enabled
+        )
 
     def _show_channel_sign_off(self, destination_platform: Platform) -> bool:
         """Whether this render may carry the animated channel sign-off.

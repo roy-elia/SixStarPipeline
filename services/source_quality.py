@@ -203,6 +203,55 @@ CONTENT_POLICY_REJECT_TERMS = (
 )
 
 
+# Six Star posts GTA 6 only. Older GTA footage is the commonest impostor: GTA 5
+# and GTA Online clips still circulate under GTA 6 hashtags. A caption that
+# names an older GTA, GTA Online, GTA RP/FiveM or a GTA 5 location is rejected
+# before download. The first candidate the owner reviewed (2026-11-24) looked
+# like GTA 5, which is why this list exists.
+_OLDER_GTA_PATTERN = re.compile(
+    r"(?<![a-z0-9])(?:gta|grand ?theft ?auto) ?(?:5(?![0-9])|v(?![a-z0-9]))"
+    r"|(?<![a-z0-9])(?:gta|grand ?theft ?auto) ?(?:4|iv|san ?andreas)(?![a-z0-9])"
+)
+OLDER_GTA_TERMS = (
+    "gta online",
+    "gtaonline",
+    "gta rp",
+    "gtarp",
+    "fivem",
+    "los santos",
+    "lossantos",
+    "blaine county",
+    "sandy shores",
+    "paleto bay",
+)
+
+# Positive evidence the clip is GTA 6: the game named with its number, or a
+# place only GTA 6 has. "Vice City" alone is not enough (it is also a 2002
+# game). Hashtags such as #gta6gameplay count; "gta video" does not.
+_GTA6_PATTERN = re.compile(
+    r"(?<![a-z0-9])(?:gta|grand ?theft ?auto) ?(?:6(?![0-9])|vi(?![a-z0-9]))"
+)
+GTA6_ONLY_TERMS = ("leonida",)
+
+
+def source_names_older_gta(video: SourceVideoAsset) -> bool:
+    """Whether the caption names GTA 5, GTA Online or another older GTA."""
+
+    text = _normal_text(video.raw_transcript)
+    return _OLDER_GTA_PATTERN.search(text) is not None or any(
+        _contains_term(text, term) for term in OLDER_GTA_TERMS
+    )
+
+
+def source_names_gta6(video: SourceVideoAsset) -> bool:
+    """Whether the caption says the clip is GTA 6."""
+
+    text = _normal_text(video.raw_transcript)
+    return _GTA6_PATTERN.search(text) is not None or any(
+        _contains_term(text, term) for term in GTA6_ONLY_TERMS
+    )
+
+
 def filter_source_quality(
     videos: Sequence[SourceVideoAsset],
     *,
@@ -264,6 +313,23 @@ def filter_source_quality(
             f"Filtered {before_policy_count - len(filtered)} candidates whose caption "
             "names cutscenes, spoilers, leaks, trailers, mods or AI footage."
         )
+
+    before_older_count = len(filtered)
+    filtered = [video for video in filtered if not source_names_older_gta(video)]
+    if before_older_count != len(filtered):
+        logs.append(
+            f"Filtered {before_older_count - len(filtered)} candidates whose caption "
+            "names GTA 5, GTA Online or another older GTA."
+        )
+
+    if getattr(settings, "source_require_gta6_mention", False):
+        before_gta6_count = len(filtered)
+        filtered = [video for video in filtered if source_names_gta6(video)]
+        if before_gta6_count != len(filtered):
+            logs.append(
+                f"Filtered {before_gta6_count - len(filtered)} candidates whose "
+                "caption does not say GTA 6."
+            )
 
     # Sparse social titles are weak evidence. When frame-level vision is required,
     # let that hard gate decide instead of discarding valid points by title alone.

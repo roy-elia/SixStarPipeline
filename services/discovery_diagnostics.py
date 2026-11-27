@@ -47,7 +47,7 @@ _REASON_PATTERNS: tuple[tuple[str, tuple[str, ...]], ...] = (
     ),
     (
         "reviewer_rejected",
-        ("rejected in telegram earlier today",),
+        ("rejected in telegram",),
     ),
     (
         "rights_excluded",

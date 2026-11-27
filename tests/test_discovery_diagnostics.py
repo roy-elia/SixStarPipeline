@@ -99,11 +99,15 @@ def test_the_unexpired_verdict_cache_is_counted_as_its_own_gate() -> None:
     ) == (("previously_rejected", 9),)
 
 
-def test_a_reviewer_rejection_earlier_today_is_counted() -> None:
+def test_a_reviewer_rejection_is_counted() -> None:
     """A human saying no is not a quality gate, and reads as exhaustion when it
-    goes uncounted. It has to be separable from the automated filters.
+    goes uncounted. It has to be separable from the automated filters. The
+    older "earlier today" wording still sits in stored run logs.
     """
 
+    assert count_discovery_failure_reasons(
+        ["Filtered 2 sources already rejected in Telegram."]
+    ) == (("reviewer_rejected", 2),)
     assert count_discovery_failure_reasons(
         ["Filtered 2 sources rejected in Telegram earlier today."]
     ) == (("reviewer_rejected", 2),)

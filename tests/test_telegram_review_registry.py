@@ -142,6 +142,111 @@ def test_registry_returns_only_same_route_recent_rejections(tmp_path) -> None:
         )
 
 
+def _route_link(message_id: int, source_id: str, **update) -> TelegramReviewLink:
+    return _link().model_copy(
+        update={
+            "message_id": message_id,
+            "thread_id": f"thread-{message_id}",
+            "render_id": f"render-{message_id}",
+            "source_platform": Platform.TIKTOK,
+            "destination_platform": Platform.YOUTUBE_SHORTS,
+            "source_id": source_id,
+            **update,
+        }
+    )
+
+
+def _refused(registry: TelegramReviewRegistry, *, days: int = 365) -> set[str]:
+    return registry.rejected_source_keys(
+        source_platform=Platform.TIKTOK,
+        destination_platform=Platform.YOUTUBE_SHORTS,
+        since=datetime.now(timezone.utc) - timedelta(days=days),
+    )
+
+
+def test_a_clip_refused_in_a_revision_round_stays_refused(tmp_path) -> None:
+    """"Wrong clip" swaps the footage inside the run. The refused clip's message
+    is then superseded by the replacement's, and reading only final statuses
+    lost it, so the owner saw it again on the next cycle.
+    """
+
+    registry = _registry(tmp_path)
+    registry.register(
+        _route_link(201, "wrong-clip", thread_id="run-1", approved=False)
+    )
+    registry.register(
+        _route_link(202, "replacement", thread_id="run-1", approved=True)
+    )
+    registry.update_status(202, "published")
+
+    assert registry.get(201).status == "superseded"
+    assert _refused(registry) == {"tiktok:wrong-clip"}
+
+
+def test_a_clip_approved_after_a_fix_is_not_retired(tmp_path) -> None:
+    """A reject for the title is a request to fix the title. When the fixed
+    version is approved, the clip's latest word is yes, even if publishing
+    then failed and the clip is offered again.
+    """
+
+    registry = _registry(tmp_path)
+    registry.register(_route_link(301, "fixable", thread_id="run-2", approved=False))
+    registry.register(_route_link(302, "fixable", thread_id="run-2", approved=True))
+    registry.update_status(302, "failed")
+
+    assert _refused(registry) == set()
+
+
+def test_a_clip_rejected_on_a_later_run_is_refused_again(tmp_path) -> None:
+    registry = _registry(tmp_path)
+    registry.register(_route_link(401, "again", approved=True))
+    registry.update_status(401, "failed")
+    registry.register(_route_link(402, "again", approved=False))
+    registry.update_status(402, "rejected")
+
+    assert _refused(registry) == {"tiktok:again"}
+
+
+def test_rejections_older_than_the_lookback_are_ignored(tmp_path) -> None:
+    registry = _registry(tmp_path)
+    registry.register(
+        _route_link(
+            501,
+            "old",
+            approved=False,
+            status="rejected",
+            created_at=datetime.now(timezone.utc) - timedelta(days=400),
+        )
+    )
+    registry.register(
+        _route_link(
+            502,
+            "recent",
+            approved=False,
+            status="rejected",
+            created_at=datetime.now(timezone.utc) - timedelta(days=30),
+        )
+    )
+
+    assert _refused(registry) == {"tiktok:recent"}
+    assert _refused(registry, days=7) == set()
+
+
+def test_a_rejection_on_another_route_does_not_leak(tmp_path) -> None:
+    registry = _registry(tmp_path)
+    registry.register(
+        _route_link(
+            601,
+            "other-route",
+            approved=False,
+            status="rejected",
+            destination_platform=Platform.TIKTOK,
+        )
+    )
+
+    assert _refused(registry) == set()
+
+
 def _registry(tmp_path) -> TelegramReviewRegistry:
     return TelegramReviewRegistry.from_settings(
         Settings(

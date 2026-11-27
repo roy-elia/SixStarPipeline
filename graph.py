@@ -14,9 +14,8 @@ import unicodedata
 from collections import deque
 from contextlib import AsyncExitStack
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any, Callable
-from zoneinfo import ZoneInfo
 
 from langchain_core.exceptions import OutputParserException
 from langgraph.config import get_config
@@ -1050,36 +1049,29 @@ async def _qualify_scout_candidates(
                 "deferred after local analysis failed repeatedly."
             )
 
-    if (
-        settings.scheduler_youtube_daily_post_goal_enabled
-        and state.destination_platform == Platform.YOUTUBE_SHORTS
-    ):
-        utc_now = datetime.now(timezone.utc)
-        posting_timezone = settings.scheduler_timezone_at(utc_now)
-        local_now = utc_now.astimezone(ZoneInfo(posting_timezone))
-        operational_day_start = datetime.combine(
-            local_now.date(),
-            datetime.min.time(),
-            tzinfo=local_now.tzinfo,
-        ).astimezone(timezone.utc)
-        rejected_source_keys = TelegramReviewRegistry.from_settings(
-            settings
-        ).rejected_source_keys(
-            source_platform=state.source_platform,
-            destination_platform=state.destination_platform,
-            since=operational_day_start,
+    # A clip the reviewer turned down stays turned down. This used to apply only
+    # to the YouTube daily-goal retry loop and only since midnight, so on every
+    # other route, and on every later day, the clip the owner had just refused
+    # was ranked straight back into review.
+    rejected_source_keys = TelegramReviewRegistry.from_settings(
+        settings
+    ).rejected_source_keys(
+        source_platform=state.source_platform,
+        destination_platform=state.destination_platform,
+        since=datetime.now(timezone.utc)
+        - timedelta(days=settings.telegram_rejected_source_lookback_days),
+    )
+    before_rejection_count = len(qualified)
+    qualified = [
+        video
+        for video in qualified
+        if canonical_source_key(video) not in rejected_source_keys
+    ]
+    if before_rejection_count != len(qualified):
+        logs.append(
+            f"Filtered {before_rejection_count - len(qualified)} sources "
+            "already rejected in Telegram."
         )
-        before_rejection_count = len(qualified)
-        qualified = [
-            video
-            for video in qualified
-            if canonical_source_key(video) not in rejected_source_keys
-        ]
-        if before_rejection_count != len(qualified):
-            logs.append(
-                f"Filtered {before_rejection_count - len(qualified)} sources "
-                "rejected in Telegram earlier today."
-            )
 
     qualified.sort(
         key=lambda video: source_quality_sort_key(video, settings=settings),

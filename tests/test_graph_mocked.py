@@ -458,7 +458,7 @@ async def test_scout_does_not_spend_an_analysis_slot_on_a_deferred_source(
 
 
 @pytest.mark.asyncio
-async def test_youtube_daily_goal_skips_source_rejected_in_telegram_today(
+async def test_scout_skips_a_source_rejected_in_telegram_on_an_earlier_day(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path,
 ) -> None:
@@ -517,9 +517,11 @@ async def test_youtube_daily_goal_skips_source_rejected_in_telegram_today(
             return videos, []
 
     registry_path = tmp_path / "telegram-reviews.sqlite"
+    # The daily-goal retry loop is off, as it is in production, and the
+    # rejection was three days ago: neither may bring the clip back.
     settings = _youtube_fallback_settings(tmp_path).model_copy(
         update={
-            "scheduler_youtube_daily_post_goal_enabled": True,
+            "scheduler_youtube_daily_post_goal_enabled": False,
             "telegram_review_registry_path": registry_path,
         }
     )
@@ -536,6 +538,7 @@ async def test_youtube_daily_goal_skips_source_rejected_in_telegram_today(
             destination_platform=Platform.YOUTUBE_SHORTS,
             origin_account="example_creator_e",
             source_id="rejected001",
+            created_at=datetime.now(timezone.utc) - timedelta(days=3),
         )
     )
     monkeypatch.setattr(pipeline_graph, "ScraperService", FakeScraper)
@@ -555,7 +558,7 @@ async def test_youtube_daily_goal_skips_source_rejected_in_telegram_today(
         "accepted002"
     ]
     assert any(
-        "rejected in Telegram earlier today" in log for log in update["logs"]
+        "already rejected in Telegram" in log for log in update["logs"]
     )
 
 

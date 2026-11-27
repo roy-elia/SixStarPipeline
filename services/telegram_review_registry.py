@@ -436,7 +436,16 @@ class TelegramReviewRegistry:
         destination_platform: Platform,
         since: datetime,
     ) -> set[str]:
-        """Return canonical source keys rejected on this route since a UTC instant."""
+        """Return canonical source keys the reviewer turned down on this route.
+
+        A clip counts as turned down when its most recent review on this route
+        since ``since`` was a no. Reading only the final run status missed most
+        of them: a revision round marks the earlier message superseded, so a
+        "Wrong clip" press followed by an approved replacement left no trace of
+        the clip that was refused, and it came straight back on the next cycle.
+        The latest review wins so a clip that was refused once for its title and
+        then approved after the fix is not retired with it.
+        """
 
         if since.tzinfo is None:
             raise ValueError("since must be timezone-aware")
@@ -444,10 +453,10 @@ class TelegramReviewRegistry:
         with self._connection() as connection:
             rows = connection.execute(
                 """
-                SELECT source_id FROM telegram_review_links
+                SELECT source_id, approved, status FROM telegram_review_links
                 WHERE source_platform = ? AND destination_platform = ?
-                  AND status = 'rejected' AND source_id IS NOT NULL
-                  AND created_at >= ?
+                  AND source_id IS NOT NULL AND created_at >= ?
+                ORDER BY created_at ASC, message_id ASC
                 """,
                 (
                     source_platform.value,
@@ -455,10 +464,18 @@ class TelegramReviewRegistry:
                     threshold,
                 ),
             ).fetchall()
+        latest: dict[str, bool] = {}
+        for row in rows:
+            source_id = str(row["source_id"]).strip()
+            if not source_id:
+                continue
+            latest[source_id.casefold()] = (
+                not bool(row["approved"]) or row["status"] == "rejected"
+            )
         return {
-            f"{source_platform.value}:{str(row['source_id']).casefold()}"
-            for row in rows
-            if str(row["source_id"]).strip()
+            f"{source_platform.value}:{source_id}"
+            for source_id, refused in latest.items()
+            if refused
         }
 
     def cursor(self) -> int | None:

@@ -219,6 +219,16 @@ class Settings(BaseSettings):
         default=Path("runs/telegram_reviews.sqlite"),
         description="Private SQLite mapping of Telegram review messages to renders.",
     )
+    telegram_rejected_source_lookback_days: int = Field(
+        default=365,
+        ge=1,
+        le=3650,
+        description=(
+            "How far back discovery honours a Telegram rejection. A source clip "
+            "whose latest review in this window was a no is never offered again "
+            "on that route; revisions inside the run that was rejected still run."
+        ),
+    )
     telegram_notification_state_path: Path = Field(
         default=Path("runs/telegram_notifications.sqlite"),
         description=(

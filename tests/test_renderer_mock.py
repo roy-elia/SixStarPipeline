@@ -210,7 +210,7 @@ def test_configured_source_account_gets_bounded_cleanup_interval(
         reviewer_feedback_path=tmp_path / "reviewer_feedback.sqlite",
         _env_file=None,
     )
-    source = _brief().source.model_copy(update={"origin_account": "@example_creator_d"})
+    source = _brief().source.model_copy(update={"origin_account": "@Example_Creator_D"})
     brief = _brief().model_copy(update={"source": source})
 
     monkeypatch.setattr(

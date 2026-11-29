@@ -248,7 +248,7 @@ async def test_timed_out_actor_salvages_its_bounded_partial_dataset() -> None:
             200,
             json=[
                 {
-                    "channelName": "Sinner AEP",
+                    "channelName": "Example Creator AEP",
                     "url": "https://www.youtube.com/shorts/partial",
                     "duration": "0:36",
                     "viewCount": 750_000,

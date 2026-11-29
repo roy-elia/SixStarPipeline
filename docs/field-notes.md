@@ -89,7 +89,7 @@ deliberately moved off cv2-style fills toward plate-plus-homography recovery.
 
 Do not write cv2/numpy code intended to run inside this pipeline, and do not
 propose it as a fix; it cannot import. For ad-hoc analysis *outside* the
-pipeline, `~/.pyenv/shims/python3` (3.10) has cv2 4.10 + numpy 2.2.
+pipeline, `$HOME/.pyenv/shims/python3` (3.10) has cv2 4.10 + numpy 2.2.
 
 ### FFmpeg is not one decision
 
@@ -819,7 +819,7 @@ Audited 2026-10-24, five clips per account (the newest five of eight for
 | `example_creator_p` | centred burned-in captions | captioned edit, no template |
 | `example_creator_k` | lyric-style text over cuts from many sources | captioned edit, no template |
 | `example_creator_s` | landscape compilations, subtitles, an ATP Tour broadcast bug | captioned edit, no template |
-| `example_creator_d` | heavy subtitles; its own "MADE BY EXAMPLE_CREATOR_D" tag for about 1 s, moving between clips | captioned edit, no stable mark |
+| `example_creator_d_` | heavy subtitles; its own "MADE BY EXAMPLE_CREATOR_D" tag for about 1 s, moving between clips | captioned edit, no stable mark |
 | `example_creator_p` | dim grey italic wordmark near bottom-centre on nearly every shot, plus an end card | own mark, not removable by template |
 
 `example_creator_p` draws the wordmark at 0.12-0.15 of frame width and 0.85-0.91 down,
@@ -830,7 +830,7 @@ differing per edit. Templates do not follow it:
 - `capture --scales 0.85,0.92,1.08,1.15` (PR #12) over both captures, ten
   templates, still found nothing on the three held-out clips. The scale range
   covers the measured widths, so the mismatch is in the glyphs, not the size.
-- It matched 3 of 20 control clips (two `example_creator_k`, one `example_creator_d`). Each hit sits
+- It matched 3 of 20 control clips (two `example_creator_k`, one `example_creator_d_`). Each hit sits
   on the edge between the black letterbox and the picture, where there is no
   text; the dense variants (fill 0.434 of a 0.45 limit) light on the edge.
 - Scans ran 5-7x slower: 30-53 s against 5-8 s for 25-36 s clips, and 118-156 s
@@ -854,7 +854,7 @@ IoU 0.6, so a 15 % size change is enough to miss. Position is not the problem:
 anchors are seeded from residue blobs.
 
 `manage_watermark_templates.py capture --scales 0.85,1.15` installs the capture
-plus one resampled variant per size (`<handle>@s085`, `@s115`). Variants cost
+plus one resampled variant per size (`<handle>@s085`, `@example_creator_o`). Variants cost
 matching time only, no extra ffmpeg pass. This is capability, not calibration, and it did not pass for `example_creator_p` (see the section above):
 prove the variants on held-out clips and the account's clean negative control,
 under the strict canary, before the account is added to cleanup.

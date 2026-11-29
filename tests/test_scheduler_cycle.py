@@ -1025,7 +1025,7 @@ def test_pipeline_invocation_normalizes_targets_destination_and_runs_dir(
     invocation = scheduler.resolve_pipeline_invocation(
         [
             "--accounts",
-            "@example_creator_i,example_creator_b",
+            "@Example_Creator_I,example_creator_b",
             "@example_creator_j",
             "--runs-dir",
             str(tmp_path / "child-runs"),

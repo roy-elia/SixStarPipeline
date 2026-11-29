@@ -621,7 +621,7 @@ so the token-holding runtime venv carries no test tooling.
 This is architectural, not an omission: every video operation shells out to
 FFmpeg or is handed to the VSR / GPU inpainting service. Do not write cv2/numpy
 code intended to run inside this pipeline — it cannot import. For ad-hoc analysis
-outside it, `~/.pyenv/shims/python3` (3.10) has cv2 4.10 + numpy 2.2.
+outside it, `$HOME/.pyenv/shims/python3` (3.10) has cv2 4.10 + numpy 2.2.
 
 ### Rendering (`watermark/package.json`, Node)
 Remotion 4.0.486 (`@remotion/bundler`, `cli`, `renderer`, `google-fonts`,

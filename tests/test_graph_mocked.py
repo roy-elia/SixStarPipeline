@@ -3278,7 +3278,7 @@ async def test_optimizer_drops_promotional_tokens_from_local_model_output(
             "title": "Lucia police chase jump bit.ly/xyz",
             "caption": (
                 "Alcaraz reads the return early. Follow @rivalhandle on "
-                "www.rival.tv and mail promo@example-rival.net for more."
+                "www.example-rival.tv and mail promo@example-rival.net for more."
             ),
         }
     )

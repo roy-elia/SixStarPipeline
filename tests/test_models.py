@@ -66,7 +66,7 @@ def test_creative_brief_accepts_20_seconds_but_not_less() -> None:
     [
         "Alcaraz rally - follow bit.ly/xyz for more",
         "Alcaraz rally https://promo.example/watch",
-        "Alcaraz rally - more at www.rival.tv",
+        "Alcaraz rally - more at www.example-rival.tv",
         "Alcaraz rally - dm @rivalhandle",
         "Alcaraz rally - mail promo@example-rival.net",
     ],

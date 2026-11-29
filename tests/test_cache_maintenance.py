@@ -466,8 +466,8 @@ def test_a_command_that_merely_names_the_renderer_is_not_a_render() -> None:
 
     render = (
         "/usr/local/bin/node "
-        "~/AlcarazAttackPipeline/watermark/scripts/renderEdit.mjs "
-        "~/AlcarazAttackPipeline/runs/abc/remotion-def/job.json"
+        "$HOME/AlcarazAttackPipeline/watermark/scripts/renderEdit.mjs "
+        "$HOME/AlcarazAttackPipeline/runs/abc/remotion-def/job.json"
     )
     assert cache_maintenance._command_is_render(render)
 

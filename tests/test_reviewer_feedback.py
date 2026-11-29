@@ -546,7 +546,7 @@ def test_approved_reviews_create_a_capped_positive_account_signal(tmp_path) -> N
                 approved=True,
                 feedback_text=None,
                 categories=[],
-                origin_account="@example_creator_b",
+                origin_account="@Example_Creator_B",
             )
         )
 

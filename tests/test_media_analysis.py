@@ -378,7 +378,7 @@ def test_repeated_account_watermark_feedback_covers_unseen_source() -> None:
     service._feedback_watermarked_accounts = frozenset({"example_creator_d"})
     source = SourceVideoAsset(
         platform=Platform.YOUTUBE_SHORTS,
-        origin_account="@example_creator_d",
+        origin_account="@Example_Creator_D",
         video_url="https://youtube.com/shorts/unseen-source",
         source_id="unseen-source",
         view_count=10,
@@ -3325,7 +3325,7 @@ def test_native_ocr_creator_mark_detection_ignores_broadcast_branding() -> None:
 
 def test_native_ocr_detects_source_account_handle() -> None:
     assert SourceMediaAnalysisService._ocr_text_has_creator_mark(
-        "@example_creator_b",
+        "@Example_Creator_B",
         origin_account="example_creator_b",
     )
 
@@ -3345,7 +3345,7 @@ def test_native_ocr_allows_reviewed_official_origin_branding() -> None:
 
 def test_native_ocr_tolerates_one_character_creator_handle_error() -> None:
     assert SourceMediaAnalysisService._ocr_text_has_creator_mark(
-        "BNP PARIBAS\nSNRA P\nLACOSTE",
+        "BNP PARIBAS\nEXAMPLE CREATQR D\nLACOSTE",
         origin_account="example_creator_d",
     )
     assert not SourceMediaAnalysisService._ocr_text_has_creator_mark(

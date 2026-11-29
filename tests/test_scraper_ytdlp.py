@@ -49,7 +49,7 @@ def _asset(account: str, source_id: str) -> SourceVideoAsset:
 def test_ytdlp_command_is_bounded_and_constructs_its_own_channel_url(tmp_path) -> None:
     service = ScraperService(settings=_settings(tmp_path))
 
-    command = service._ytdlp_youtube_discovery_command("@example_creator_b")
+    command = service._ytdlp_youtube_discovery_command("@Example_Creator_B")
 
     assert command[1:3] == ["-m", "yt_dlp"]
     assert "--ignore-config" in command
@@ -143,7 +143,7 @@ async def test_local_youtube_discovery_reuses_private_ttl_cache(
     monkeypatch.setattr(service, "_request_ytdlp_youtube_videos", request)
 
     first = await service.fetch_recent_videos(
-        "@example_creator_b",
+        "@Example_Creator_B",
         Platform.YOUTUBE_SHORTS,
     )
     second = await service.fetch_recent_videos(

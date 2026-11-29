@@ -579,7 +579,7 @@ ALCARAZ_SEC_UID = (
 def test_sec_uid_setting_parses_handle_pairs(tmp_path) -> None:
     settings = _settings(
         tmp_path,
-        tiktok_account_sec_uids=f" @example_creator_a={ALCARAZ_SEC_UID} ,",
+        tiktok_account_sec_uids=f" @Example_Creator_A={ALCARAZ_SEC_UID} ,",
     )
 
     assert settings.tiktok_account_sec_uids == {"example_creator_a": ALCARAZ_SEC_UID}
@@ -618,7 +618,7 @@ def test_mapped_account_is_listed_by_sec_uid_with_impersonation(
         )
     )
 
-    mapped = service._ytdlp_tiktok_discovery_command("@example_creator_a")
+    mapped = service._ytdlp_tiktok_discovery_command("@Example_Creator_A")
     unmapped = service._ytdlp_tiktok_discovery_command("example_creator_e")
 
     assert mapped[-2:] == ["--", f"tiktokuser:{ALCARAZ_SEC_UID}"]

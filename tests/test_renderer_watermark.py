@@ -264,7 +264,7 @@ def test_template_captured_at_another_resolution_is_rejected() -> None:
 
 
 def test_template_handle_normalisation_refuses_path_traversal() -> None:
-    assert normalize_watermark_template_handle("@EXAMPLE_CREATOR_C") == "example_creator_c"
+    assert normalize_watermark_template_handle("@example_creator_c") == "example_creator_c"
     for hostile in ("../etc/passwd", "a/b", "", "..", "@", "a b", "\\x00"):
         assert normalize_watermark_template_handle(hostile) is None
 
@@ -690,7 +690,7 @@ def test_an_installed_template_loads_with_its_captured_geometry(tmp_path) -> Non
     _install(root, "example_creator_c", bytes(_wordmark(x=140, y=80)))
 
     templates = _service(tmp_path, template_dir=root)._load_watermark_templates(
-        "@EXAMPLE_CREATOR_C"
+        "@example_creator_c"
     )
 
     assert len(templates) == 1

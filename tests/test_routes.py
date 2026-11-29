@@ -148,7 +148,7 @@ def test_broad_youtube_search_rejects_named_profiles() -> None:
 
 def test_youtube_friendly_profile_names_resolve_to_real_handles() -> None:
     args = _args(PipelineRoute.YOUTUBE_TO_TIKTOK)
-    args.accounts = ["example_creator_i", "Sinner AEP", "@example_creator_d"]
+    args.accounts = ["example_creator_i", "Example Creator B", "@example_creator_d"]
     mode, targets = _resolve_discovery_targets(
         args,
         source_platform=Platform.YOUTUBE_SHORTS,

@@ -43,7 +43,7 @@ def _bulk_arguments(*accounts: str, omit: str | None = None) -> list[str]:
 
 
 def test_bulk_add_creates_one_validated_grant_per_account(tmp_path) -> None:
-    args = manage_rights.parse_args(_bulk_arguments("@example_creator_b", "example_creator_d"))
+    args = manage_rights.parse_args(_bulk_arguments("@Example_Creator_B", "example_creator_d"))
     ledger = RightsLedger(tmp_path / "rights.sqlite")
 
     for grant in manage_rights.build_bulk_grants(args):

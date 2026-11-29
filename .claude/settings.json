@@ -6,7 +6,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/AlcarazAttackPipeline/.claude/hooks/block-main-checkout-edits.sh",
+            "command": "$HOME/AlcarazAttackPipeline/.claude/hooks/block-main-checkout-edits.sh",
             "timeout": 10,
             "statusMessage": "Checking worktree isolation"
           }
@@ -17,7 +17,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "~/AlcarazAttackPipeline/.claude/hooks/block-main-checkout-edits.sh",
+            "command": "$HOME/AlcarazAttackPipeline/.claude/hooks/block-main-checkout-edits.sh",
             "timeout": 10,
             "statusMessage": "Checking Keychain access"
           }

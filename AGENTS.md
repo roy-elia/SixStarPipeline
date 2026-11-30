@@ -79,8 +79,10 @@ Where these overlap with the numbered sections above, the numbered sections win.
 ## What this repo is
 - Purpose: an approval-gated LangGraph pipeline that discovers, filters, renders
   and (after Telegram approval) posts short-form clips between YouTube Shorts and
-  TikTok. The code and README still describe tennis; the strategist and source
-  scoring now target GTA 6 gameplay (see `docs/owner-questions.md`).
+  TikTok, adapted from the AlcarazAttackPipeline tennis project to GTA 6
+  gameplay. The README describes Six Star; `docs/operations.md`, parts of the
+  code and the needs-review docs still use tennis examples (see
+  `docs/owner-questions.md`).
 - Type: code project (Python at the root, Remotion/Node under `watermark/`).
 - Owner of this file, skills and structure: roy-elia (solo repository).
 - Integration branch: `main` (branch and open a pull request; sections 1 and 2).

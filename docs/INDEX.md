@@ -16,6 +16,7 @@ All of these files were copied from the AlcarazAttackPipeline repository on 2026
 | File | Summary (one line) | Read when | Status | Owner |
 |---|---|---|---|---|
 | `docs/pipeline-reference.md` | Complete system reference: what it is, how it works, what is broken, what is next. | New to the project | **needs-review** | roy-elia |
+| `docs/operations.md` | Full operator reference: every feature, setting and command (moved from the README; tennis examples). | Changing a feature or a setting | **needs-review** | roy-elia |
 | `docs/field-notes.md` | Measured findings and wrong first conclusions that are expensive to re-derive. | Before investigating anything | **needs-review** | roy-elia |
 | `docs/next-steps.md` | Short operational queue of open work (parts stale). | Choosing what to do next | **needs-review** | roy-elia |
 | `docs/owner-questions.md` | Open questions for the owner, moved from `AGENTS.md`. | Before trusting a doc, path, account or name that still says Alcaraz | active | roy-elia |
@@ -60,7 +61,7 @@ are from the repository root.
 
 | Request type | Read first | Load if needed |
 |---|---|---|
-| Orient on the system | `docs/pipeline-reference.md` | `README.md` |
+| Orient on the system | `docs/pipeline-reference.md` | `README.md`, `docs/operations.md` |
 | Investigate a bug or measurement | `docs/field-notes.md` | `docs/pipeline-reference.md` |
 | Go live or change a live toggle | `docs/go-live.md` | `docs/warm-recovery.md` |
 | Source rights and permissions | `docs/rights-outreach.md` | `docs/source-permission-request.md`, `docs/source-onboarding-bundle.md` |

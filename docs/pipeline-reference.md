@@ -71,7 +71,7 @@ Three things define the design more than any feature:
   edit cannot avoid fails the render; it is never erased or painted over.
 
 The system ranks observable signals. It cannot guarantee virality, and the
-README says so on purpose.
+operations guide says so on purpose.
 
 ---
 
@@ -478,7 +478,7 @@ synthetic injected marks:
 | Account | Mark | Note |
 |---|---|---|
 | `@example_creator_d` | MADE BY EXAMPLE_CREATOR_D | ~3 s at t≈19–21 s, 2 of 4 clips |
-| `@example_creator_r` | EXAMPLE_CREATOR_Q | 4 of 4 |
+| `@Example_Creator_Q` | EXAMPLE_CREATOR_Q | 4 of 4 |
 | `@example_creator_f` | example_creator_f | 4 of 4 |
 | `@example_creator_g` | EXAMPLE_CREATOR_G | 4 of 4 |
 | `@example_creator_n` | example_creator_r | persistent — the only always-on mark found |
@@ -1276,7 +1276,8 @@ Each of these has produced at least one wrong conclusion.
   to re-derive; check before investigating anything
 - [`docs/codex-migration.md`](codex-migration.md) — what the assistant harness
   provided and what replaces it
-- [`README.md`](../README.md) — feature-level user documentation
+- [`README.md`](../README.md) — project overview
+- [`docs/operations.md`](operations.md) — feature-level operator documentation
 - [`docs/go-live.md`](go-live.md) — the staged mock-to-live canary ladder
 - [`docs/next-steps.md`](next-steps.md) — open work with full measurement notes
 - [`docs/growth-optimization-plan.md`](growth-optimization-plan.md) — supply,

@@ -8,7 +8,7 @@ langchain-ollama==1.2.0
 pydantic==2.14.4
 pydantic-settings==2.14.2
 openai==2.44.0
-anthropic==1.15.0
+anthropic==2.14.0
 PyYAML==6.0.4
 httpx==0.28.1
 aiosqlite==0.22.1

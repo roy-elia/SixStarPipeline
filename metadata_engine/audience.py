@@ -18,36 +18,34 @@ class AudienceSegment(str, Enum):
     GENERAL = "general"
 
 
-# Words that name a shot; a clip whose moment text uses one reads as shot-led.
+# Words that name an action; a clip whose moment text uses one reads as action-led.
 SHOT_WORDS = (
-    "tweener",
-    "drop shot",
-    "passing shot",
-    "return winner",
-    "forehand",
-    "backhand",
-    "volley",
-    "lob",
-    "smash",
-    "serve",
+    "police chase",
+    "wanted level",
+    "stunt",
+    "crash",
+    "getaway",
+    "shootout",
+    "helicopter",
+    "tank",
 )
 
 SEGMENT_GUIDANCE: dict[AudienceSegment, str] = {
     AudienceSegment.ALCARAZ_FANS: (
-        "Viewer follows Alcaraz. Lead with his surname and the concrete action; "
+        "Viewer follows Jason. Lead with his name and the concrete action; "
         "keep the tone like a fan sharing a favourite moment."
     ),
     AudienceSegment.MATCHUP: (
-        "Viewer follows the rivalry. Name both players in the title and frame the "
-        "clip as an exchange between them, without saying who won."
+        "Viewer follows the matchup. Name both characters in the title and frame the "
+        "clip as an exchange between them, without saying who came out ahead."
     ),
     AudienceSegment.SHOT_FOCUS: (
-        "Viewer searches for a specific shot. Lead with the player, then the exact "
-        "shot word from the context; use that shot as a keyword tag."
+        "Viewer searches for a specific action. Lead with the character, then the exact "
+        "action word from the context; use that action as a keyword tag."
     ),
     AudienceSegment.GENERAL: (
-        "Viewer is a general tennis fan. Keep the wording plain and name the "
-        "player and the action."
+        "Viewer is a general GTA 6 fan. Keep the wording plain and name the "
+        "character and the action."
     ),
 }
 
@@ -61,7 +59,7 @@ def select_segment(players: Iterable[str], moment: str = "") -> AudienceSegment:
     lowered = moment.casefold()
     if names and any(word in lowered for word in SHOT_WORDS):
         return AudienceSegment.SHOT_FOCUS
-    if names == {"alcaraz"}:
+    if names == {"jason"}:
         return AudienceSegment.ALCARAZ_FANS
     return AudienceSegment.GENERAL
 

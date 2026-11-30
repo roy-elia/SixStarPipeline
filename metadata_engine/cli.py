@@ -34,10 +34,10 @@ log = logging.getLogger("metadata_engine")
 SAMPLE_PLAYBOOK_PATH = Path(__file__).with_name("sample_playbook.md")
 # Fixed so that consecutive smoke tests send byte-identical requests.
 SMOKE_CONTEXT = VideoContext(
-    players=["alcaraz"],
+    players=["jason"],
     event=None,
     date=None,
-    moment="return winner from inside the baseline",
+    moment="police chase ending in a helicopter crash",
     notes="Fixed sample context for the smoke test. Not a real upload.",
 )
 # Default prompt-cache lifetime; a run after this cannot expect a hit.

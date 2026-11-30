@@ -16,45 +16,26 @@ from metadata_engine import limits
 
 DEFAULT_CONFIG_PATH = Path("config/sources.yaml")
 
-# Players the analyst counts when it measures "title names a player". Lower
+# Characters and places the analyst counts when it measures "title names a
+# player" (identifier kept from the tennis version). Lower
 # case, matched on word boundaries. Extend it from the YAML file.
 DEFAULT_PLAYERS = (
-    "alcaraz",
-    "sinner",
-    "djokovic",
-    "nadal",
-    "federer",
-    "medvedev",
-    "zverev",
-    "rune",
-    "fritz",
-    "draper",
-    "ruud",
-    "tsitsipas",
-    "shelton",
-    "fonseca",
-    "mensik",
-    "de minaur",
-    "rublev",
-    "musetti",
-    "tommy paul",
-    "tiafoe",
-    "kyrgios",
-    "monfils",
-    "dimitrov",
-    "murray",
-    "wawrinka",
-    "sabalenka",
-    "swiatek",
-    "gauff",
-    "rybakina",
-    "pegula",
-    "osaka",
-    "andreeva",
-    "zheng",
-    "paolini",
-    "madison keys",
-    "williams",
+    "jason",
+    "lucia",
+    "vice city",
+    "leonida",
+    "leonida keys",
+    "port gellhorn",
+    "grassrivers",
+    "ambrosia",
+    "police chase",
+    "wanted level",
+    "stunt",
+    "crash",
+    "getaway",
+    "shootout",
+    "helicopter",
+    "tank",
 )
 
 

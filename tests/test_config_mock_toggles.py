@@ -453,66 +453,6 @@ def test_preview_gate_requires_mining_and_two_stage_vision_capacity(tmp_path) ->
         )
 
 
-def test_remote_inpainting_requires_signed_exact_https_endpoint() -> None:
-    common = {
-        "video_inpainting_backend": "propainter_remote",
-        "source_rights_confirmed": True,
-        "source_watermark_cleanup_accounts": {"licensed_source"},
-        "propainter_noncommercial_use_confirmed": True,
-        "propainter_remote_shared_secret": "s" * 32,
-    }
-    with pytest.raises(ValueError, match="REMOTE_URL is required"):
-        Settings(**common, _env_file=None)
-    with pytest.raises(ValueError, match="must use HTTPS"):
-        Settings(
-            **common,
-            propainter_remote_url="http://gpu.example/v1/inpaint",
-            _env_file=None,
-        )
-    with pytest.raises(ValueError, match="exact /v1/inpaint"):
-        Settings(
-            **common,
-            propainter_remote_url="https://gpu.example/v1/inpaint?debug=true",
-            _env_file=None,
-        )
-
-    settings = Settings(
-        **common,
-        propainter_remote_url="https://gpu.example/v1/inpaint",
-        _env_file=None,
-    )
-    assert settings.video_inpainting_backend == "propainter_remote"
-
-
-def test_remote_inpainting_allows_loopback_http_only_in_development() -> None:
-    values = {
-        "video_inpainting_backend": "propainter_remote",
-        "source_rights_confirmed": True,
-        "approved_source_accounts": {"licensed_source"},
-        "source_watermark_cleanup_accounts": {"licensed_source"},
-        "propainter_commercial_license_reference": "commercial-license",
-        "propainter_remote_url": "http://127.0.0.1:8765/v1/inpaint",
-        "propainter_remote_shared_secret": "s" * 32,
-        "telegram_allowed_user_ids": {12345},
-        "mock_mode": False,
-    }
-    assert Settings(**values, _env_file=None).environment == "development"
-    with pytest.raises(ValueError, match="must use HTTPS"):
-        Settings(**values, environment="production", _env_file=None)
-
-
-def test_blank_optional_gpu_worker_values_remain_disabled() -> None:
-    settings = Settings(
-        propainter_remote_url="",
-        propainter_remote_shared_secret="",
-        gpu_worker_shared_secret="",
-        _env_file=None,
-    )
-    assert settings.propainter_remote_url is None
-    assert settings.propainter_remote_shared_secret is None
-    assert settings.gpu_worker_shared_secret is None
-
-
 def test_approved_source_accounts_default_blocks_live_publishing() -> None:
     assert Settings(_env_file=None).approved_source_accounts == frozenset()
 
@@ -544,32 +484,6 @@ def test_credential_bearing_api_base_urls_are_pinned() -> None:
         Settings(telegram_api_base_url="https://api.telegram.org.evil.net", _env_file=None)
     with pytest.raises(ValueError, match="APIFY_API_BASE_URL must use"):
         Settings(apify_api_base_url="https://evil.example.com/v2", _env_file=None)
-
-
-def test_vsr_license_gate_mirrors_the_propainter_gate() -> None:
-    common = {
-        "video_inpainting_backend": "vsr_local",
-        "source_rights_confirmed": True,
-        "approved_source_accounts": {"licensed_source"},
-        "source_watermark_cleanup_accounts": {"licensed_source"},
-    }
-
-    acknowledged = Settings(
-        **common,
-        vsr_noncommercial_use_confirmed=True,
-        mock_mode=True,
-        _env_file=None,
-    )
-    assert acknowledged.vsr_license_reference is None
-
-    with pytest.raises(ValueError, match="live publishing with VSR"):
-        Settings(
-            **common,
-            vsr_noncommercial_use_confirmed=True,
-            mock_mode=False,
-            telegram_allowed_user_ids={12345},
-            _env_file=None,
-        )
 
 
 def test_unknown_env_file_keys_are_reported(tmp_path: Path) -> None:
@@ -606,8 +520,6 @@ def test_credential_settings_are_secret_and_reject_blanks() -> None:
         "youtube_client_secret",
         "tiktok_access_token",
         "tiktok_client_secret",
-        "propainter_remote_shared_secret",
-        "gpu_worker_shared_secret",
     )
     # The GPU secrets carry their own 32-byte minimum, so use one value that
     # satisfies every field under test.

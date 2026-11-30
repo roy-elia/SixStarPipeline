@@ -185,8 +185,6 @@ The dashboard listens on 127.0.0.1:8788 (tennis keeps 8787). Reach it with
   account has granted Six Star anything. Sources stay the three creators.
 - TikTok publishing: Six Star has no TikTok account, and its sources are
   TikTok already.
-- Watermark clean-plate removal (VSR): cleanup is off for every account,
-  tennis included.
 - The `analysis-edit-v1` creative experiment and the tournament calendar:
   both are tennis formats.
 - Local Ollama vision: tennis's vision prompts judge tennis points, and a

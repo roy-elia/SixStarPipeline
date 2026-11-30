@@ -22,7 +22,6 @@ All of these files were copied from the AlcarazAttackPipeline repository on 2026
 | `docs/working-rules-reference.md` | Background, traps and command table behind the `AGENTS.md` rules (moved from it). | A rule in `AGENTS.md` points there, or you need a command | active | roy-elia |
 | `docs/go-live.md` | Staged mock-to-live canary ladder (moved from the root `GO_LIVE.md`). | Enabling any live side effect | **needs-review** | roy-elia |
 | `docs/codex-migration.md` | Host paths, Python versions, and what the old Claude harness provided. | New machine or new tool | **needs-review** | roy-elia |
-| `docs/archive/2026-08-24-session-handoff.md` | Dated handoff from a remote session (live configuration, commands). | Tracing history of a 2026-08 decision | **needs-review** | roy-elia |
 | `docs/growth-optimization-plan.md` | Plan for supply, retention and metadata quality within platform eligibility limits. | Planning growth work | **needs-review** | roy-elia |
 | `docs/next-level-controls.md` | Planning and recovery controls (runway, yield) that do not widen publish authority. | Changing `operations.py status` or planning | active | roy-elia |
 | `docs/creator-original-pilot.md` | Five-video pilot for creator-supplied footage. | Working on the original-content route | active | roy-elia |
@@ -81,7 +80,7 @@ are from the repository root.
 | Project documentation | `docs/<topic>.md` (lowercase-hyphen name) with front matter | manual | Yes |
 | Design spec or implementation plan | `docs/specs/` or `docs/plans/` (`YYYY-MM-DD-<topic>.md`) | manual | Yes |
 | A decision and its reasoning | `docs/decisions/YYYY-MM-DD-<topic>.md` (created on first use) | manual | Yes |
-| Session handoff | `state/sixstar-pipeline/HANDOFF.md` (copied from the Alcaraz project on 2026-11-23; still describes it) | `handoff` | Yes |
+| Session handoff | `state/sixstar-pipeline/HANDOFF.md` | `handoff` | No (local only) |
 | Runtime ledgers, audit logs, credentials, backups | `runs/`, `.env` | n/a | No (ignored) |
 | Exploratory draft | `output/` | any | No |
 | Scratch or pulled copy of an external page | `temp/` | any | No |

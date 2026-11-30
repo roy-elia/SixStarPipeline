@@ -1455,7 +1455,7 @@ def test_failure_detail_is_never_borrowed_from_another_supervisor(tmp_path) -> N
     ("category", "expected_kind", "expected_text"),
     [
         ("render", "render_failed", "Remotion render timed out"),
-        ("watermark_removal", "watermark_failed", "could not repair"),
+        ("watermark_removal", "watermark_failed", "could not be avoided"),
         ("preflight", "preflight_failed", "Ollama model is not installed"),
     ],
 )
@@ -1467,7 +1467,7 @@ def test_failed_child_alert_names_its_stage(
 ) -> None:
     summary = {
         "render": "Remotion render timed out",
-        "watermark_removal": "clean-plate could not repair the watermark",
+        "watermark_removal": "the watermark could not be avoided",
         "preflight": "required Ollama model is not installed",
     }[category]
     (tmp_path / scheduler.DISCOVERY_REASONS_FILENAME).write_text(

@@ -23,13 +23,3 @@ export const DEEP = "#7A1500";
 export const FIRE_TEXT_GRADIENT =
   `linear-gradient(180deg, ${PALE} 0%, ${GOLD_HI} 20%, ${GOLD} 50%,` +
   ` ${ORANGE} 84%, ${RED} 100%)`;
-
-/**
- * The plate laid under the sign-off tag when it is standing in for a removed
- * source mark.
- *
- * Black rather than anything from the ramp above: it is furniture, not
- * decoration, and it has to read as the same nothing the contain-fit letterbox
- * bars already are. A branded slab would announce that something was covered.
- */
-export const PLATE = "#000000";

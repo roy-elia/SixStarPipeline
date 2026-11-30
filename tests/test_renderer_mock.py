@@ -22,10 +22,7 @@ from models import (
 )
 from services.publisher import validate_local_video_source
 from services.renderer import VideoRenderService
-from services.video_inpainting import InpaintingOutcome
 from services.rights_ledger import RightsGrant, RightsLedger
-from services.watermark_policy import watermark_repair_policy_fingerprint
-from services.watermark_quarantine import WatermarkQuarantineStore
 
 
 def _install_watermark_template(root: Path, handle: str = "example_creator_i") -> Path:
@@ -334,8 +331,6 @@ def test_an_installed_template_is_evidence_on_its_own(
         # Production shape: without these, clean-source substitution takes
         # priority and the template check below is never reached.
         source_rights_confirmed=True,
-        video_inpainting_backend="vsr_local",
-        vsr_noncommercial_use_confirmed=True,
         _env_file=None,
     )
 
@@ -363,8 +358,6 @@ def test_a_template_for_another_account_is_not_evidence(tmp_path) -> None:
         # Production shape: without these, clean-source substitution takes
         # priority and the template check below is never reached.
         source_rights_confirmed=True,
-        video_inpainting_backend="vsr_local",
-        vsr_noncommercial_use_confirmed=True,
         _env_file=None,
     )
 
@@ -373,7 +366,7 @@ def test_a_template_for_another_account_is_not_evidence(tmp_path) -> None:
     ) is False
 
 
-def test_watermark_feedback_disables_inpainting_cleanup(tmp_path, monkeypatch) -> None:
+def test_watermark_feedback_disables_the_source_scan(tmp_path, monkeypatch) -> None:
     settings = Settings(
         mock_mode=True,
         render_output_dir=tmp_path,
@@ -435,7 +428,6 @@ async def test_a_surviving_watermark_fails_the_render_instead_of_cutting_it_out(
         approved_source_accounts={"example_creator_d"},
         source_watermark_cleanup_accounts={"example_creator_d"},
         rights_ledger_path=tmp_path / "rights.sqlite",
-        source_watermark_quarantine_path=tmp_path / "quarantine.sqlite",
         destination_territory="cyprus",
         reviewer_feedback_path=tmp_path / "reviewer_feedback.sqlite",
         _env_file=None,
@@ -506,7 +498,6 @@ async def test_a_clean_render_passes_verification_untouched(
         approved_source_accounts={"example_creator_d"},
         source_watermark_cleanup_accounts={"example_creator_d"},
         rights_ledger_path=tmp_path / "rights.sqlite",
-        source_watermark_quarantine_path=tmp_path / "quarantine.sqlite",
         destination_territory="cyprus",
         reviewer_feedback_path=tmp_path / "reviewer_feedback.sqlite",
         _env_file=None,
@@ -1088,7 +1079,7 @@ async def test_bounded_source_scan_reports_absolute_source_times(
     assert [(region.start, region.end) for region in regions] == [(603.0, 608.75)]
 
 
-def test_source_inpainting_region_mapping_preserves_vertical_source_coordinates() -> None:
+def test_source_pixel_region_mapping_preserves_vertical_source_coordinates() -> None:
     regions = (
         renderer_module._WatermarkCleanupRegion(
             start=17.75,
@@ -1097,29 +1088,26 @@ def test_source_inpainting_region_mapping_preserves_vertical_source_coordinates(
         ),
     )
 
-    mapped = VideoRenderService._source_inpainting_regions(
+    mapped = VideoRenderService._source_pixel_regions(
         regions,
         source_width=1080,
         source_height=1920,
     )
 
     assert len(mapped) == 1
-    assert mapped[0].start_time == 17.75
-    assert mapped[0].end_time == 23.5
-    assert (mapped[0].x, mapped[0].y) == (380, 1435)
+    assert mapped[0].start == 17.75
+    assert mapped[0].end == 23.5
+    assert (mapped[0].x_position, mapped[0].y_position) == (380, 1435)
     assert (mapped[0].width, mapped[0].height) == (330, 160)
 
 
-def test_source_inpainting_requires_exact_active_rights_grant(tmp_path: Path) -> None:
+def test_source_mark_crop_requires_exact_active_rights_grant(tmp_path: Path) -> None:
     settings = Settings(
         mock_mode=True,
-        video_inpainting_backend="propainter_local",
         source_rights_confirmed=True,
         approved_source_accounts={"licensed_source"},
         source_watermark_cleanup_accounts={"licensed_source"},
-        propainter_noncommercial_use_confirmed=True,
         rights_ledger_path=tmp_path / "rights.sqlite",
-        source_watermark_quarantine_path=tmp_path / "quarantine.sqlite",
         destination_territory="cyprus",
         _env_file=None,
     )
@@ -1129,7 +1117,7 @@ def test_source_inpainting_requires_exact_active_rights_grant(tmp_path: Path) ->
     brief = _brief().model_copy(update={"source": source})
     renderer = VideoRenderService(settings=settings)
 
-    assert renderer._source_inpainting_grant(
+    assert renderer._source_watermark_removal_grant(
         brief,
         destination_platform=Platform.TIKTOK,
     ) is None
@@ -1153,25 +1141,12 @@ def test_source_inpainting_requires_exact_active_rights_grant(tmp_path: Path) ->
         )
     )
 
-    grant = renderer._source_inpainting_grant(
+    grant = renderer._source_watermark_removal_grant(
         brief,
         destination_platform=Platform.TIKTOK,
     )
     assert grant is not None
     assert grant.evidence_reference == "contract-2026-07"
-
-    quarantine = WatermarkQuarantineStore(settings)
-    fingerprint = watermark_repair_policy_fingerprint(settings)
-    for index in range(settings.source_watermark_quarantine_failure_threshold):
-        quarantine.record_mechanical_failure(
-            "licensed_source",
-            policy_fingerprint=fingerprint,
-            reason=f"failed cleanup {index}",
-        )
-    assert renderer._source_inpainting_grant(
-        brief,
-        destination_platform=Platform.TIKTOK,
-    ) is None
 
 
 def test_learned_text_complaints_suppress_all_overlays(
@@ -1301,11 +1276,6 @@ async def test_final_watermark_scan_and_digest_use_telegram_ready_bytes(
     events: list[str] = []
     observed_job: dict[str, object] = {}
 
-    async def repair(*_args: object, **_kwargs: object) -> InpaintingOutcome:
-        repaired = tmp_path / "repaired.mp4"
-        repaired.write_bytes(b"repaired source")
-        return InpaintingOutcome(applied=True, output_path=repaired)
-
     async def normalize(output: Path) -> None:
         events.append("normalize")
         assert output.read_bytes() == b"\x00" * 2048
@@ -1340,7 +1310,7 @@ async def test_final_watermark_scan_and_digest_use_telegram_ready_bytes(
         output.write_bytes(b"\x00" * 2048)
         return {"status": "success", "outputPath": str(output)}
 
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", repair)
+    monkeypatch.setattr(service, "_frame_out_source_mark", _crop_writing_destination)
     monkeypatch.setattr(service, "_invoke_remotion", invoke)
     monkeypatch.setattr(service, "_normalize_audio", normalize)
     monkeypatch.setattr(service, "_fit_for_approval_delivery", fit)
@@ -1460,45 +1430,6 @@ def test_replay_context_still_respects_a_clean_footage_request(
     assert [clip["role"] for clip in props["clips"]] == ["primary", "replay"]
 
 
-def test_props_carry_the_cover_rectangle_and_its_window(tmp_path) -> None:
-    from services.renderer import _SourceMarkCover
-
-    settings = Settings(mock_mode=True, render_output_dir=tmp_path, _env_file=None)
-    renderer = VideoRenderService(settings=settings)
-
-    props = renderer._map_brief_to_props(
-        _brief(),
-        "source.mp4",
-        source_width=1080,
-        source_height=1920,
-        cover=_SourceMarkCover(
-            x=820, y=1700, width=240, height=120, start=1.0, end=6.0
-        ),
-        cover_is_opaque=True,
-    )
-
-    assert props["channelMarkCover"] == {
-        "x": 820,
-        "y": 1700,
-        "width": 240,
-        "height": 120,
-        "startInSeconds": 1.0,
-        "endInSeconds": 6.0,
-        "opaque": True,
-    }
-
-
-def test_props_omit_the_cover_when_no_mark_was_removed(tmp_path) -> None:
-    settings = Settings(mock_mode=True, render_output_dir=tmp_path, _env_file=None)
-    renderer = VideoRenderService(settings=settings)
-
-    props = renderer._map_brief_to_props(
-        _brief(), "source.mp4", source_width=1080, source_height=1920
-    )
-
-    assert props["channelMarkCover"] is None
-
-
 def _ladder_service(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
@@ -1509,7 +1440,7 @@ def _ladder_service(
 
     The ladder lives inline in ``render_video``, so reaching it means standing
     in for every heavy step around it. Tier 0 is disabled deliberately: a run
-    that can shift its window never reaches the repair-versus-crop choice these
+    that can shift its window never reaches the crop-or-fail choice these
     tests are about.
     """
 
@@ -1521,7 +1452,6 @@ def _ladder_service(
         render_output_dir=tmp_path,
         reviewer_feedback_path=tmp_path / "reviewer_feedback.sqlite",
         source_watermark_cleanup_accounts={"example_creator_i"},
-        video_inpainting_backend="clean_plate_local",
         _env_file=None,
     )
     service = VideoRenderService(settings=settings)
@@ -1575,122 +1505,47 @@ def _ladder_service(
     return service
 
 
+async def _crop_writing_destination(*args: object, **_kwargs: object):
+    Path(args[1]).write_bytes(b"\x00" * 2048)
+    return (0, 0, 1080, 1330)
+
+
 @pytest.mark.asyncio
-async def test_a_detected_mark_is_repaired_before_it_is_cropped(
+async def test_a_mark_that_cannot_be_avoided_fails_closed(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Cropping is the fallback now, not the preference.
-
-    A crop is permanent and applies to every frame, including all the ones the
-    mark was never on. A repair costs only the rectangle it already occupied.
-    """
+    """No clean window and no affordable crop: the render fails, unedited."""
 
     service = _ladder_service(tmp_path, monkeypatch)
-    cropped: list[bool] = []
 
-    async def never_crop(*_args: object, **_kwargs: object):
-        cropped.append(True)
+    async def no_crop(*_args: object, **_kwargs: object):
         return None
 
-    async def repair(*_args: object, **kwargs: object):
-        assert kwargs["damage_tolerated"] is True
-        return InpaintingOutcome(
-            applied=True, output_path=tmp_path / "repaired.mp4"
-        )
-
-    (tmp_path / "repaired.mp4").write_bytes(b"\x00" * 2048)
-    monkeypatch.setattr(service, "_frame_out_source_mark", never_crop)
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", repair)
-
-    # The render tail past the ladder is covered elsewhere; what this asserts
-    # is which tier ran, which the processing notes record either way.
-    asset = await service.render_video(_brief())
-
-    assert cropped == [], "the crop tier ran even though the repair succeeded"
-    assert any("cleanly" in note for note in asset.processing_notes), (
-        asset.processing_notes
-    )
-
-
-@pytest.mark.asyncio
-async def test_strict_quality_refuses_a_repair_without_independent_qa(
-    tmp_path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    service = _ladder_service(tmp_path, monkeypatch)
-    service.settings = service.settings.model_copy(
-        update={"source_watermark_quality_profile": "strict"}
-    )
-
-    async def repair(*_args: object, **kwargs: object):
-        assert kwargs["damage_tolerated"] is False
-        return InpaintingOutcome(
-            applied=True,
-            output_path=tmp_path / "repaired.mp4",
-        )
-
-    (tmp_path / "repaired.mp4").write_bytes(b"\x00" * 2048)
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", repair)
+    monkeypatch.setattr(service, "_frame_out_source_mark", no_crop)
 
     asset = await service.render_video(_brief())
 
     assert asset.failure_kind == "watermark_removal"
-    assert "independent repair QA" in (asset.error_message or "")
+    assert asset.source_mark_unrepairable is True
+    assert "cannot be framed out" in (asset.error_message or "")
 
 
 @pytest.mark.asyncio
-async def test_a_dirty_repair_ships_under_a_cover_instead_of_failing(
+async def test_a_permitted_mark_at_the_edge_is_framed_out(
     tmp_path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """The case that used to cost the candidate outright."""
-
     service = _ladder_service(tmp_path, monkeypatch)
-
-    async def dirty_repair(*_args: object, **_kwargs: object):
-        return InpaintingOutcome(
-            applied=True,
-            output_path=tmp_path / "repaired.mp4",
-            introduced_darkness=0.33,
-        )
-
-    (tmp_path / "repaired.mp4").write_bytes(b"\x00" * 2048)
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", dirty_repair)
+    monkeypatch.setattr(service, "_frame_out_source_mark", _crop_writing_destination)
 
     asset = await service.render_video(_brief())
 
     assert any(
-        "covered the remainder" in note for note in asset.processing_notes
+        "Framed the source mark out" in note for note in asset.processing_notes
     ), asset.processing_notes
 
 
 @pytest.mark.asyncio
-async def test_a_failed_repair_falls_through_to_the_crop(
-    tmp_path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """A VSR timeout used to end the run; losing a strip beats losing the clip."""
-
-    service = _ladder_service(tmp_path, monkeypatch)
-
-    async def failed_repair(*_args: object, **_kwargs: object):
-        return InpaintingOutcome(
-            applied=False, fallback_reason="VSR processing timed out"
-        )
-
-    async def crop(*_args: object, **_kwargs: object):
-        return (0, 0, 1080, 1330)
-
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", failed_repair)
-    monkeypatch.setattr(service, "_frame_out_source_mark", crop)
-
-    asset = await service.render_video(_brief())
-
-    assert any(
-        "after the repair did not land" in note for note in asset.processing_notes
-    ), asset.processing_notes
-
-
-@pytest.mark.asyncio
-async def test_crop_and_repair_both_require_explicit_watermark_removal_permission(
+async def test_framing_a_mark_out_requires_explicit_watermark_removal_permission(
     tmp_path: Path,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -1702,16 +1557,15 @@ async def test_crop_and_repair_both_require_explicit_watermark_removal_permissio
     )
 
     async def forbidden(*_args: object, **_kwargs: object):
-        raise AssertionError("destructive watermark cleanup must not run")
+        raise AssertionError("framing a mark out must not run without permission")
 
-    monkeypatch.setattr(service._inpainting_adapter, "process_asset", forbidden)
     monkeypatch.setattr(service, "_frame_out_source_mark", forbidden)
 
     asset = await service.render_video(_brief())
 
     assert asset.failure_kind == "watermark_removal"
     assert asset.source_mark_unrepairable is True
-    assert "explicitly permits watermark removal" in (asset.error_message or "")
+    assert "no active exact-source rights grant" in (asset.error_message or "")
 
 
 def test_subscribe_cue_is_off_by_default_on_every_destination(tmp_path) -> None:

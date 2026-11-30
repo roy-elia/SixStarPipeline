@@ -64,11 +64,11 @@ Three things define the design more than any feature:
 - **A human gates every post.** Nothing publishes without a Telegram button
   press. The supervisor, the scheduler and the workers cannot approve anything.
 - **It runs free.** Discovery, vision, text generation, rendering and watermark
-  repair are all local. The paid Apify path exists but the live budget ceiling is
+  detection are all local. The paid Apify path exists but the live budget ceiling is
   `RUN_BUDGET_MAX_DAILY_SCRAPER_USD=0`, so no cycle can spend money.
 - **It fails closed.** Rights, visibility, publication history and content
-  quality are all gates that stop a run rather than degrade it. A repair that
-  cannot be verified fails the render instead of shipping a damaged frame.
+  quality are all gates that stop a run rather than degrade it. A creator mark the
+  edit cannot avoid fails the render; it is never erased or painted over.
 
 The system ranks observable signals. It cannot guarantee virality, and the
 README says so on purpose.
@@ -302,9 +302,9 @@ broad `youtube` scope.
 `_auto_approval_grant` allows exactly one case to publish unreviewed: a source
 mark was detected and the **edit moved away from it** (`shifted`, `trimmed`,
 `cropped`). Every frame that ships was photographed without the mark on it, so
-there is no synthesised pixel to inspect. A `repaired` outcome, or no detected
-mark at all, always asks a human — keying on "no reconstruction happened" alone
-would auto-approve the entire pipeline.
+there is no altered pixel to inspect. A render with no detected mark always asks
+a human — keying on "nothing was found" alone would auto-approve the entire
+pipeline.
 
 ---
 
@@ -348,11 +348,11 @@ would auto-approve the entire pipeline.
 - Optional generated titles (1.25 s) and clip labels (capped at 1.5 s).
 - Opt-in grounded analysis callout (2.2 s), placed near mid-edit without
   overlapping opening or channel-brand windows.
-- Channel sign-off: `AlcarazAttack_watermark_ALPHA.mov`, ProRes 4444 + alpha,
+- Channel sign-off: a ProRes 4444 + alpha master (kept outside the repository),
   1215×2160, 60 fps, 286 frames, built in DaVinci Resolve/Fusion — composited by
   `AlcarazEdit`, placed at a quiet moment in the frame.
-- Subscribe cue (`subscribeCue.ts`), MADE BY sweep (`madeBySweep.ts`), channel
-  mark cover (`channelMarkCover.ts`) — each with its own unit tests.
+- Subscribe cue (`subscribeCue.ts`) and MADE BY sweep (`madeBySweep.ts`), each
+  with its own unit tests.
 - Persistent bundle cache, serialized bundle writes, render lock, retry before
   discard.
 - Audio loudness normalisation to a target LUFS with true-peak and range limits.
@@ -402,9 +402,9 @@ would auto-approve the entire pipeline.
 
 ## 6. The watermark subsystem
 
-This is the single largest engineering investment in the project and the single
-largest source of render failures. It exists because source creators stamp their
-own handle on footage the pipeline is licensed to re-edit.
+It exists because source creators stamp their own handle on footage the pipeline
+is licensed to re-edit. The pipeline detects that mark in order to **avoid** it:
+it never erases, inpaints, blurs or covers another creator's mark.
 
 ### Detection
 Template-matched, not heuristic. The operator captures one
@@ -440,20 +440,10 @@ cache is checked before and after the shared render lock. A timeout is never cac
 Changing detector code, thresholds, or a template therefore forces a cold scan
 without an operator clearing the cache.
 
-The local clean-plate repair decodes only the marked window plus its donor
-margins, detects hard shot boundaries inside that bounded span, excludes every
-donor outside the target shot, and reconstructs independent target frames across
-four bounded workers. A repair interval that itself crosses a cut is refused.
-Before 2026-09-06 it calculated the decode bounds but still decoded the full
-source to PNG; a measured 5.75-second repair dumped 2.2 GB before reconstruction.
-The corrected production replay repaired all 301 target frames in about 210
-seconds with 14 donors, minimum donor depth 10, and 0.0% guessed pixels.
-
-Source-retirement entries carry a separate repair-policy fingerprint. It covers
-the renderer, inpainting adapters and verification scripts, all installed
-watermark templates, the selected backend and every clean-plate acceptance/runtime
-setting. A repair implementation, template, or policy change automatically
-reopens previously unrepairable sources instead of preserving a stale rejection.
+Source-retirement entries carry a separate handling-policy fingerprint
+(`services/watermark_policy.py`). It covers the renderer and avoidance code, all
+installed watermark templates and the avoidance thresholds, so a change reopens
+previously retired sources instead of preserving a stale rejection.
 
 Marks on these accounts are typically **transient** — around 3 seconds, once per
 clip, often past the 17-second mark — and semi-transparent, so the pixel beneath
@@ -468,117 +458,18 @@ blob. `_watermark_row_runs` now splits each row into runs with a 64-pixel merge
 gap — a two-sided constraint that must exceed the widest gap *inside* one mark
 and stay under the distance to unrelated residue (341 px measured).
 
-### Removal ladder, cheapest and safest first
+### Avoidance ladder
 1. **`_clean_window_shift`** — move the edit window to a stretch the mark was
    never on. Free and perfect. Fails when the clean run is shorter than the clip
    needs.
 2. **`_clean_window_trim`** — shorten onto clean footage.
-3. **Repair** — reconstruct only the marked region, with the channel sign-off
-   covering damage the repair gate explicitly tolerated.
-4. **`frame_crop_clearing`** — if repair fails, crop the mark out of frame when
-   allowed by `SOURCE_MARK_MAX_CROP_SHARE`.
-5. **Fail the render.** A mark that cannot be dealt with is never blurred over or
-   cut around, because a Short with footage missing must never reach a
-   destination.
+3. **`frame_crop_clearing`** — crop a mark sitting at one edge out of frame when
+   allowed by `SOURCE_MARK_MAX_CROP_SHARE`. Requires an active exact-route grant
+   that explicitly permits it.
+4. **Fail the render.** A mark that cannot be avoided is never erased, blurred
+   over or cut around; the source is retired and the next candidate goes through.
 
-Steps 3 and 4 require an active exact-route grant that explicitly permits
-watermark removal. Every result still passes the Telegram human gate.
-
-### Private deployment canary
-Production keeps a versioned, owner-only fixture inventory under
-`SOURCE_WATERMARK_CANARY_DIR`. At least one 30-45 second `full` fixture is
-required. Every templated cleanup account also requires a marked `full` or
-`detection` control and a `negative` control from manually verified clean
-footage. Add further detection controls for other template variants:
-
-```bash
-.venv/bin/python watermark_canary.py install \
-  --source /private/path/to/marked-source.mp4 --account <handle> \
-  --source-platform tiktok --destination-platform youtube_shorts \
-  --clip-start 5 --clip-end 35 \
-  --expected-start 26.75 --expected-end 31.75 \
-  --expected-box 394,1391,289,94
-.venv/bin/python watermark_canary.py run --force
-.venv/bin/python watermark_canary.py inventory
-```
-
-The run bypasses the scan cache for every fixture. Marked controls require
-temporal and spatial overlap with the expected mark; negative controls require
-zero matches. The full control additionally loads through the normal renderer,
-requires the `repaired` ladder outcome, validates the final 1080x1920 video and
-audio, and rescans that final MP4 to prove the source template no longer matches.
-Only a small result JSON remains; rendered media is removed. With
-`SOURCE_WATERMARK_CANARY_ENABLED=true`, LaunchAgent install and restart run this
-gate before writing or unloading anything. A failure leaves the current service
-running. `operations.py status` reports the latest allowlisted result and alerts
-with `watermark_canary_not_ready` when an enabled gate is missing, failed, or
-stale against the current repair-policy fingerprint. Render-failure alerts use
-the latest matching pass as their active epoch while retaining older outcomes as
-historical context.
-
-### Repair backends
-| Backend | What it is | Status |
-|---|---|---|
-| `clean_plate_local` | `tools/clean_plate.py` — learns a clean background plate from neighbouring frames, homography-recovers the region | **live** |
-| `vsr_local` | VideoSubtitleRemover STTN/TBE or LaMa modes | available |
-| `propainter_local` | ProPainter, CUDA, local | available, needs weights |
-| `propainter_remote` | signed, replay-protected GPU worker over an SSH tunnel | built, `gpu_worker.py` + `services/gpu_tunnel.py` |
-
-**There is no neural inpainting model installed.** No `.pth`/`.ckpt`/`.onnx`
-weights exist anywhere in the tree, and `onnxruntime` is not in `.venv-vsr`. The
-mode names mislead: `sttn` is Temporal Background Exposure (copy background from
-other frames) and `lama` falls back four tiers to per-frame `cv2.inpaint`. TBE
-painted black blobs over a changing scoreboard, which is why `VSR_MODE` was
-switched to `lama` on 2026-08-18. Adding real LaMa weights is a licence decision,
-not just a download.
-
-`CleanPlateLocalAdapter` derives **every** knob from the detected region — the
-box, the window, and frame counts held in seconds and resolved against the probed
-fps. Two counter-intuitive traps, both found by measurement:
-
-- Do not widen `--start/--end` by the hold as well as passing `--hold-frames`.
-  Donors come from outside the working window, so widening pushes the donor pool
-  away from every target: guessed share went 0.00 % → 16.2 %.
-- Derive the component cap from one timeline span, not the union footprint. The
-  union covers a travelling bar's whole path (10,321 px against a widest span of
-  7,967), high enough for a player's kit to fit under.
-
-`SOURCE_WATERMARK_QUALITY_PROFILE=strict` centralizes the production quality
-decision. It permits only `clean_plate_local`, requires zero guessed pixels,
-same-shot donor provenance, zero moving-subject contact, no material per-frame
-residual, at least ten donor observations for every repaired pixel, and passing
-containment, coverage, timing, boundary-seam, and temporal-flicker checks. It
-also requires human approval and disables cleanup covers, crops, and the extra
-refinement shortcut. Clean-plate and verifier reports are reduced to a
-secret-free QA record whose evidence digest and measurements are shown in
-Telegram and bound into the approval digest. Bounded before/repaired/amplified-
-difference contact sheets are hash-bound, sent as replies beside the review,
-and removed locally after the decision. `balanced` preserves the individual
-operator thresholds for staged comparison and canary work.
-
-Watermark cleanup also has an account-and-policy circuit breaker. By default,
-three consecutive mechanical failures or two consecutive reviewer reports that
-a repaired video still contains the source mark quarantine cleanup for that
-account for seven days. The quarantine cannot change rights records and applies
-only to the exact repair-policy fingerprint; operations status exposes counts
-and alerts.
-
-Remotion receives a duration-aware H.264 bitrate, maximum rate, and buffer size
-on the first delivery encode, capped by `REMOTION_VIDEO_BITRATE_CAP_BPS`. The
-oversize post-render transcode remains a fail-safe, not the normal path, which
-avoids another lossy generation over repaired pixels.
-
-`SOURCE_WATERMARK_SELECTED_WINDOW_FIRST=true` scans the source interval that
-can actually reach the edit before unused footage. A clean selected interval
-returns immediately. A detected mark escalates to the affordable wider source
-window so a later shift or trim never treats unscanned footage as clean.
-
-`CLEAN_PLATE_MAX_SUBJECT_PIXELS` is deliberately 0. It cannot be inferred: a
-sound repair peaked at 1,665 px across 20 frames while the erasure the gate
-exists to catch peaked at 1,560 px across 5. Same magnitude, opposite meaning.
-
-Measured cost on the M1: repair ~301 frames in ~9 min, verify ~3 min, **~12 min
-total**, against an 1800 s scheduler SIGKILL for the whole cycle.
+Every result still passes the Telegram human gate.
 
 ### Which accounts actually carry a mark
 Audited across 17+ clips with a detector validated against both a known mark and
@@ -598,9 +489,8 @@ synthetic injected marks:
 
 Do not capture templates for accounts whose persistent screen content is
 broadcaster graphics or the edit's own captions. A template there teaches the
-pipeline to erase content it must not touch. Captioned narrative edits should be
-**rejected as candidates**, not repaired — advancing past one graphic just lands
-on the next.
+pipeline to reject content it should keep. Captioned narrative edits should be
+**rejected as candidates** — advancing past one graphic just lands on the next.
 
 ---
 
@@ -619,7 +509,7 @@ so the token-holding runtime venv carries no test tooling.
 ### Notably absent
 **No `numpy`, no `opencv-python`, no `Pillow`** in `requirements.txt` or `.venv`.
 This is architectural, not an omission: every video operation shells out to
-FFmpeg or is handed to the VSR / GPU inpainting service. Do not write cv2/numpy
+FFmpeg. Do not write cv2/numpy
 code intended to run inside this pipeline — it cannot import. For ad-hoc analysis
 outside it, `$HOME/.pyenv/shims/python3` (3.10) has cv2 4.10 + numpy 2.2.
 
@@ -667,13 +557,12 @@ Management CLIs: `manage_launch_agent.py`, `manage_remotion_runtime.py`,
 `manage_creative_experiment.py`, `prepare_original_analysis.py`,
 `manage_rights.py`, `manage_sources.py`,
 `manage_watermark_templates.py`, `authorize_youtube.py`, `authorize_tiktok.py`,
-`backup_private_state.py`, `retry_publish.py`, `deploy_gpu_worker.py`,
-`initialize_canary_environment.py`, `diagnose_watermark.py`, `watermark_canary.py`.
+`backup_private_state.py`, `retry_publish.py`,
+`initialize_canary_environment.py`, `diagnose_watermark.py`.
 
 Sidecar workers: `feedback_worker.py`, `performance_worker.py`,
 `publish_queue_worker.py`, `source_health_worker.py`, `source_prospect_worker.py`,
-`competitor_worker.py`, `youtube_oauth_health_worker.py`, `digest_worker.py`,
-`gpu_worker.py`.
+`competitor_worker.py`, `youtube_oauth_health_worker.py`, `digest_worker.py`.
 
 ### `services/` — 64 modules plus a Swift OCR helper
 Grouped by concern:
@@ -683,9 +572,8 @@ Grouped by concern:
   `source_matcher.py`, `highlight_miner.py`, `tennis_calendar.py`
 - **Analysis** — `media_analysis.py` (3,354), `media_analysis_cache.py`,
   `media_integrity.py`, `source_quality.py`, `macos_vision_ocr.swift`
-- **Render + watermark** — `renderer.py` (4,463), `video_inpainting.py` (2,463),
-  `gpu_inpainting.py`, `gpu_tunnel.py`, `propainter_segment.py`,
-  `watermark_avoidance.py`, `watermark_canary.py`, `watermark_policy.py`,
+- **Render + watermark** — `renderer.py`, `watermark_avoidance.py`,
+  `watermark_policy.py`, `watermark_quality.py`, `watermark_scan_cache.py`,
   `source_upscaler.py`
 - **Publishing** — `publisher.py` (1,442), `publish_ledger.py`,
   `candidate_queue.py`, `youtube_oauth.py`, `youtube_oauth_health.py`,
@@ -707,19 +595,18 @@ Grouped by concern:
 ### `watermark/` — the Remotion project
 `src/AlcarazEdit.tsx` is the delivery composition. `AlcarazMadeBy.tsx` is no
 longer on the delivery path — the sign-off is a rendered Fusion asset now. Also
-`channelMarkAsset.ts`, `channelMarkCover.ts`, `editTiming.ts`, `madeBySweep.ts`,
+`channelMarkAsset.ts`, `editTiming.ts`, `madeBySweep.ts`,
 `subscribeCue.ts`, `brandPalette.ts`, each with a `.test.ts` beside it.
 `scripts/renderEdit.mjs` is the render entry; `scripts/measureMark.mjs` measures
 the mark's lockup instead of trusting constants.
 
 ### `tests/` — 121 files, 1,840 passing tests and 2 skips
-Two opt-in integration suites that render real frames:
-`RUN_RENDER_INTEGRATION=1` (900 frames) and `RUN_PROPAINTER_INTEGRATION=1`
-(5-second synthetic fixture, no network).
+One opt-in integration suite renders real frames:
+`RUN_RENDER_INTEGRATION=1` (900 frames).
 
 ### `docs/`
 `next-steps.md` (short current operational queue) · `growth-optimization-plan.md` ·
-`archive/2026-08-24-session-handoff.md` · `private-backups.md` · `privacy-policy.md` ·
+`private-backups.md` · `privacy-policy.md` ·
 `terms-of-service.md` · `docs/tiktok-audit/app-review-payload.md` ·
 `{plans,specs}/` — TDD plans and designs written before the work.
 
@@ -732,7 +619,6 @@ Two opt-in integration suites that render real frames:
 .venv/bin/python manage_launch_agent.py status
 .venv/bin/python diagnose.py
 .venv/bin/python operations.py status
-.venv/bin/python watermark_canary.py status
 ```
 
 Before installing, run the non-mutating deployment contract with the exact label,
@@ -885,27 +771,6 @@ Read from the live ledgers on 2026-09-05.
 Monthly: July 9 TikTok + 1 YouTube; August 13 YouTube + 2 drafts; September 1
 YouTube so far.
 
-### Channel performance (72-hour windows, 14 videos)
-- 91,372 views · 29 subscribers · **0.032 % conversion** · 71.5 % mean retention
-
-| Source account | Videos | Mean views | Best |
-|---|---|---|---|
-| `example_creator_c` | 4 | 15,716 | 23,306 |
-| `example_creator_a` | 9 | 3,148 | 9,528 |
-| `example_creator_e` | 1 | 173 | 173 |
-
-Top five titles: *Federer slices return, Sinner counters* (23,306, 81 % ret.) ·
-*Kyrgios slices past Alcaraz!* (19,845, 90 %) · *Alcaraz breaks serve, 6-5, 3-0*
-(12,190, 81 %) · *Kyrgios smashes return, deuce!* (9,528, 80 %) ·
-*Djokovic Slices Past Nadal!* (7,522, 75 %).
-
-Two named players still beats one: the top four all name two.
-
-Retention rose sharply in the second half of August — 64.6 % mean before
-2026-08-19 against 83.9 % after (n=9 and n=5). The subscribe cue landed
-2026-08-17 and conversion over the same split is 0.0282 % → 0.0348 %. Both splits
-are too small to attribute; record them and re-measure.
-
 ### Cycle funnel (279 audit threads, production only)
 Test rows (`thread_id = "local"`) are excluded — see §11.
 
@@ -936,8 +801,7 @@ Test rows (`thread_id = "local"`) are excluded — see §11.
 | `Rendered media validation failed: ValueError` | 7 (all 2026-09-02) |
 | `Rendered media validation failed: TimeoutError` | 6 |
 | `TimeoutError: Remotion render timed out` | 5 |
-| `RuntimeError: VSR could not repair …` | 2 |
-| `SourceMarkUnrepairable: clean-plate could not repair …` | 2 |
+| `SourceMarkUnrepairable` (mark could not be avoided) | 4 |
 | `ENOSPC: no space left on device` | 1 |
 | `ValueError: source URL hostname could not be resolved` | 1 |
 | Remotion `delayRender()` font fetch | 1 |
@@ -1083,9 +947,9 @@ same terminal classification.
 
 **9. Almost every revision is the one that cannot work.** Production has 22
 `revision_planned` lifetime, and **20 of them are `source_watermark`** — the one
-reason whose repair edits nothing (§18). `plan_revision` returns
+reason whose revision edits nothing (§18). `plan_revision` returns
 `route="render", brief=None`, so unless the template scan finds the mark on the
-re-render, ~17 minutes of GPU time returns a byte-identical file. Five runs ended
+re-render, ~17 minutes of render time returns a byte-identical file. Five runs ended
 in `revision_produced_no_change`.
 
 Note for anyone reading the older documents: `docs/next-steps.md` and the
@@ -1172,19 +1036,7 @@ This is calibration evidence, not a reason to weaken the current tested policy.
   explicitly *not* salvageable this way.
 - **A `scout_failed` payload** worth reading. Partly landed in `d3de5c3`.
 
-### Strategic, further out
-- **A separate 60–90 second creator-led analysis format.** TikTok Creator Rewards
-  requires original, high-quality, ≥1 minute video. The current 20–45 second
-  repurposing route can never qualify. This is a different content product, not a
-  setting.
-- **Monetization reality check.** YouTube Shorts into YPP needs 1,000 subscribers
-  and 10 M valid public Shorts views in 90 days, and YouTube separately reviews
-  the channel for reused and non-original content. A rights grant does not make a
-  minimally changed repost monetizable. This is the honest ceiling on the current
-  format.
-- **Real neural inpainting weights** (§6). MPS is available and torch 2.13 sees
-  it, but GPU is irrelevant while there is nothing to run on it. Adding LaMa
-  weights is a licence decision.
+### Further out
 - **Better sources.** The only change that raises the quality floor is sourcing
   footage closer to broadcast (§13.16).
 
@@ -1208,7 +1060,7 @@ This is calibration evidence, not a reason to weaken the current tested policy.
 | 2026-07-08 | Implementation snapshot; self-hosted Remotion render engine; local-file approval and publishing (no CDN); `docs/go-live.md` canary ladder |
 | 2026-07-12 | Budget-aware scheduling, Telegram alerts, OAuth refresh, private-first publication controls, quality calibration |
 | 2026-07-16 | Hardened discovery/review/rendering; watermark cleanup adapts to source geometry |
-| 2026-07-18 | GPU inpainting checkpoint |
+| 2026-07-18 | Experimental source-mark removal checkpoint (since removed from the codebase) |
 | 2026-07-19 | **First publication** (TikTok) |
 | 2026-07-24 | Free TikTok profile discovery; YouTube daily-post goal; scene-cut coalescing |
 | 2026-07-25 | **First YouTube Short** |
@@ -1222,9 +1074,9 @@ This is calibration evidence, not a reason to weaken the current tested policy.
 | 2026-08-14 | Reject-with-reason revision loop; TikTok draft route; **60 fps change — a live regression** |
 | 2026-08-16 | External uptime ping; competitor capture; recovery from a stranded publish |
 | 2026-08-17 | **60 fps reverted to 30**; watermark scan serialized; resource pre-flight; render retry; upscale serialization; subscribe cue added |
-| 2026-08-18 | Deep weekly digest (11 TDD tasks); source-mark cover ladder; per-frame footprint; main-checkout edit guard installed; Telegram update-cursor fix |
+| 2026-08-18 | Deep weekly digest (11 TDD tasks); per-frame mark footprint; main-checkout edit guard installed; Telegram update-cursor fix |
 | 2026-08-20 | Sign-off replaced by the rendered Fusion ProRes/alpha asset |
-| 2026-08-23 | Detector blob-run split; clean-plate background rebuild backend |
+| 2026-08-23 | Detector blob-run split |
 | 2026-08-24 | Reservation TTL; budget accounting; failed-run alerts name the cause; remote handoff session |
 | 2026-08-26 | Reservation TTL wired to the scheduler; reject reason kept |
 | 2026-08-31 | Publish unreviewed when the edit moved away from a mark |
@@ -1428,9 +1280,7 @@ Each of these has produced at least one wrong conclusion.
 - [`docs/go-live.md`](go-live.md) — the staged mock-to-live canary ladder
 - [`docs/next-steps.md`](next-steps.md) — open work with full measurement notes
 - [`docs/growth-optimization-plan.md`](growth-optimization-plan.md) — supply,
-  retention and monetization strategy
-- [`docs/archive/2026-08-24-session-handoff.md`](archive/2026-08-24-session-handoff.md) — the
-  remote-session handoff that set the current LaunchAgent configuration
+  retention and metadata quality
 - [`docs/private-backups.md`](private-backups.md) — encrypted backup recovery
 The measurement records this document draws on were moved into
 [`docs/field-notes.md`](field-notes.md) on 2026-09-05; they previously lived in an

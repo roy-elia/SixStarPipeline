@@ -89,7 +89,7 @@ Where these overlap with the numbered sections above, the numbered sections win.
 ## Resolve context before acting
 1. Identify the decision or scope of the request.
 2. Load the context for it from the routing table in `docs/INDEX.md`.
-3. If a handoff exists, read `state/sixstar-pipeline/HANDOFF.md` first (copied from the Alcaraz project and still describes it; see `docs/owner-questions.md`).
+3. If the local, untracked `state/sixstar-pipeline/HANDOFF.md` exists, read it first.
 4. Read summaries and indexes first. Open raw files only to settle a specific question.
 5. If something needed is missing, say so and ask. Do not guess.
 
@@ -124,7 +124,7 @@ already cover:
 | `handoff` | Before a manual `/compact` or task completion (updates the handoff file). |
 | `remotion-best-practices` | Writing or reviewing Remotion video code (vendored from remotion-dev/skills, pinned in `skills-lock.json`). |
 
-Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and `watermark-qualifier` (report-only source qualification, from an isolated worktree).
+Agent in `.claude/agents/`: `repo-scout` (read-only exploration).
 
 ## Commands
 | Task | Command |
@@ -141,7 +141,7 @@ Agents in `.claude/agents/`: `repo-scout` (read-only exploration) and `watermark
 - Folders: Python modules and CLIs at the repo root, packages in `services/`,
   `metadata_engine/` and `agents/`, tests in `tests/`, Node code in `watermark/`,
   deploy units in `deploy/<target>/`, agent helpers in `bin/`, docs in `docs/`,
-  session state in `state/sixstar-pipeline/`.
+  local, untracked session state in `state/sixstar-pipeline/`.
 - Docs files and folders use lowercase-hyphen names. Dated records start with
   `YYYY-MM-DD`; plans live under `docs/plans/`, specs under `docs/specs/`.
 - Every tracked Markdown file under `docs/` has front matter (`owner`, `status`, `last_updated`, `source_of_truth`).

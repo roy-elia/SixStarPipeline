@@ -14,8 +14,8 @@ from config import Settings
 from models import SourceMediaAnalysis, SourceVideoAsset
 from services.media_integrity import sha256_file
 from services.watermark_policy import (
-    is_watermark_repair_rejection,
-    watermark_repair_policy_fingerprint,
+    is_watermark_rejection,
+    watermark_handling_policy_fingerprint,
 )
 
 
@@ -205,7 +205,7 @@ class SourceRejectionCache:
                 return None
             reason = payload["reason"]
             normalized_reason = str(reason) if reason else ""
-            if is_watermark_repair_rejection(normalized_reason):
+            if is_watermark_rejection(normalized_reason):
                 if payload.get(
                     "watermark_rejection_policy"
                 ) != self._watermark_rejection_policy_fingerprint():
@@ -232,7 +232,7 @@ class SourceRejectionCache:
             "source_identity": _source_identity(source),
             "reason": reason[:300],
         }
-        if is_watermark_repair_rejection(reason):
+        if is_watermark_rejection(reason):
             payload["watermark_rejection_policy"] = (
                 self._watermark_rejection_policy_fingerprint()
             )
@@ -265,23 +265,11 @@ class SourceRejectionCache:
                     self.settings.source_vision_min_viral_moment_score
                 ),
                 "rights_confirmed": self.settings.source_rights_confirmed,
-                "inpainting_backend": self.settings.video_inpainting_backend,
                 "watermark_quality_profile": (
                     self.settings.source_watermark_quality_profile
                 ),
                 "watermark_cleanup_accounts": sorted(
                     self.settings.source_watermark_cleanup_accounts
-                ),
-                # The two thresholds that decide whether a clean-plate repair is
-                # accepted. Here so that relaxing either one reopens the sources
-                # it had refused, on the next cycle, without anyone remembering
-                # to clear a cache - which is the whole point of fingerprinting
-                # a verdict rather than just dating it.
-                "clean_plate_max_subject_pixels": (
-                    self.settings.clean_plate_max_subject_pixels
-                ),
-                "clean_plate_max_guessed_share": (
-                    self.settings.clean_plate_max_guessed_share
                 ),
                 # Hard-gate raises are recorded here too, so every threshold
                 # that gate reads must reopen its verdicts when retuned -
@@ -322,7 +310,7 @@ class SourceRejectionCache:
         return _fingerprint(
             {
                 "version": REJECTION_CACHE_VERSION,
-                "repair": watermark_repair_policy_fingerprint(self.settings),
+                "repair": watermark_handling_policy_fingerprint(self.settings),
                 "rights_confirmed": self.settings.source_rights_confirmed,
                 "watermark_cleanup_accounts": sorted(
                     self.settings.source_watermark_cleanup_accounts

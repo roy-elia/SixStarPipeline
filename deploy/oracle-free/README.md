@@ -127,13 +127,10 @@ Edit the restored `.env` with the keys in `oracle.env.example`. At minimum set
 run on Linux, and the pipeline refuses to analyse sources rather than read
 "no OCR text" as "no watermark".
 
-The laptop's `.env` also points `CLEAN_PLATE_PYTHON_BIN`,
-`SOURCE_UPSCALE_PYTHON_BIN`, `VSR_PYTHON_BIN` and `VSR_REPO_DIR` at the Mac-only
-`.venv-vsr` toolchain, which the bootstrap does not build. With
-`VIDEO_INPAINTING_BACKEND=clean_plate_local`, any render that needs watermark
-repair therefore fails closed on the VM (no repaired output is ever passed on);
-renders that need no repair are unaffected. Building that toolchain on ARM is
-separate work.
+The laptop's `.env` also points `SOURCE_UPSCALE_PYTHON_BIN` at the Mac-only
+`.venv-vsr` toolchain, which the bootstrap does not build. The optional
+undersized-source upscale rescue therefore stays off on the VM. Building that
+toolchain on ARM is separate work.
 
 Then claim publishing for the VM:
 

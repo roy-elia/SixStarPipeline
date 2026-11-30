@@ -1938,18 +1938,18 @@ class Settings(BaseSettings):
     ] = Field(
         default_factory=frozenset,
         description=(
-            "Explicit source accounts whose known creator mark may be cleaned. "
-            "Only list accounts whose agreement separately permits watermark "
-            "removal; a stored template and canary controls are also required."
+            "Explicit source accounts whose known creator mark is scanned for. "
+            "A detected mark is avoided by shifting or trimming the edit, or "
+            "framed out only where the agreement separately permits it; the "
+            "pipeline never erases or paints over another creator's mark."
         ),
     )
     source_watermark_quality_profile: Literal["balanced", "strict"] = Field(
         default="balanced",
         description=(
-            "Watermark cleanup quality policy. 'strict' refuses opaque covers, "
-            "cleanup crops, invented clean-plate pixels, moving-subject contact, "
-            "weak donor evidence, non-clean-plate repair backends, and automatic "
-            "approval. It trades source yield for a cleaner, human-reviewed result."
+            "Watermark handling policy. 'strict' refuses framing a mark out by "
+            "cropping and refuses automatic approval of avoided marks. It trades "
+            "source yield for a cleaner, human-reviewed result."
         ),
     )
     source_watermark_selected_window_first: bool = Field(
@@ -1994,8 +1994,8 @@ class Settings(BaseSettings):
             "Operator-supplied directory holding one captured watermark template per "
             "source account, named '<handle>.wmtemplate.pgm' and produced by "
             "manage_watermark_templates.py. The captured marks belong to the source "
-            "creators, so this directory is never committed; it is gitignored the same "
-            "way operator-supplied ProPainter mask directories are. When an account has "
+            "creators, so this directory is never committed; it is gitignored. "
+            "When an account has "
             "no template installed, source-watermark detection returns nothing and no "
             "footage is edited."
         ),
@@ -2014,142 +2014,14 @@ class Settings(BaseSettings):
         le=90 * 24 * 60 * 60,
         description="Freshness window for successful source-watermark scans.",
     )
-    source_watermark_canary_enabled: bool = Field(
-        default=False,
-        description=(
-            "Require marked and clean controls for every templated cleanup account, "
-            "plus a full repair/render fixture, before a LaunchAgent deploy."
-        ),
-    )
-    source_watermark_canary_dir: Path = Field(
-        default=Path("runs/watermark-canary"),
-        description=(
-            "Owner-only directory containing the private watermark canary fixture, "
-            "manifest, and latest secret-free result."
-        ),
-    )
-    video_inpainting_backend: Literal[
-        "disabled",
-        "propainter_local",
-        "propainter_remote",
-        "vsr_local",
-        "clean_plate_local",
-    ] = Field(
-        default="disabled",
-        description=(
-            "Optional local or remote video-inpainting backend. It remains disabled unless "
-            "the operator explicitly enables it for rights-cleared source accounts."
-        ),
-    )
-    propainter_repo_dir: Path = Field(
-        default=Path("third_party/ProPainter"),
-        description="Path to a trusted checkout of the official S-Lab ProPainter repository.",
-    )
-    propainter_python_bin: str = Field(
-        default="python",
-        min_length=1,
-        description="Python interpreter belonging to the isolated ProPainter environment.",
-    )
-    propainter_timeout_seconds: float = Field(
-        default=1_800.0,
-        ge=30.0,
-        le=14_400.0,
-        description="Maximum wall-clock time for one bounded ProPainter inference pass.",
-    )
-    propainter_gpu_probe_timeout_seconds: float = Field(
-        default=20.0,
-        ge=1.0,
-        le=120.0,
-        description="Maximum time allowed for the isolated PyTorch CUDA capability probe.",
-    )
-    propainter_subvideo_length: int = Field(
-        default=80,
-        ge=20,
-        le=160,
-        description="Maximum ProPainter sub-video frame count before VRAM-aware reduction.",
-    )
-    propainter_neighbor_length: int = Field(
-        default=10,
-        ge=2,
-        le=20,
-        description="Even-sized local temporal neighborhood passed to ProPainter.",
-    )
-    propainter_ref_stride: int = Field(
-        default=10,
-        ge=1,
-        le=40,
-        description="Global reference-frame stride passed to ProPainter.",
-    )
-    propainter_context_seconds: float = Field(
-        default=1.0,
-        ge=0.25,
-        le=3.0,
-        description="Clean temporal context retained before and after each masked interval.",
-    )
-    propainter_crop_margin_pixels: int = Field(
-        default=48,
-        ge=8,
-        le=256,
-        description="Spatial context added around each detected object-removal mask.",
-    )
-    propainter_fp16: bool = Field(
-        default=True,
-        description="Use half precision on CUDA to reduce inference time and VRAM pressure.",
-    )
-    propainter_noncommercial_use_confirmed: bool = Field(
-        default=False,
-        description=(
-            "Operator acknowledgement that the S-Lab model is being used only under "
-            "its non-commercial license when no commercial permission is recorded."
-        ),
-    )
-    propainter_commercial_license_reference: str | None = Field(
-        default=None,
-        max_length=1_000,
-        description=(
-            "Non-secret reference to separate ProPainter commercial permission, when held."
-        ),
-    )
-    vsr_repo_dir: Path = Field(
-        default=Path("third_party/VideoSubtitleRemover"),
-        description=(
-            "Path to a trusted checkout of the reviewed MIT VideoSubtitleRemover adapter."
-        ),
-    )
-    clean_plate_python_bin: str = Field(
-        default="python",
-        min_length=1,
-        description=(
-            "Absolute path to the interpreter that owns cv2 and numpy, used to run "
-            "tools/clean_plate.py. This package has neither on purpose, so the repair "
-            "runs out of process; a bare name is refused because it would resolve to "
-            "the pipeline's own interpreter and fail on import."
-        ),
-    )
-    clean_plate_max_subject_pixels: int = Field(
-        default=0,
-        ge=0,
-        description=(
-            "Pixels per frame the repair may change on a moving subject before it is "
-            "refused. Zero refuses any contact at all, which is the safe reading and "
-            "the default. Raising it is a judgement call that cannot be made from the "
-            "number alone: a player being erased and a mark that genuinely overlapped "
-            "a moving graphic look the same at this magnitude. Measured on "
-            "@example_creator_d/FakeYtId003, whose mark sits on a sliding scoreboard for about a "
-            "second, a sound repair peaks at 1,665px across 20 frames; the erasure "
-            "this gate was built to catch peaked at 1,560px across 5. Refusing costs "
-            "the repair and falls back to cropping or to the reviewer."
-        ),
-    )
     auto_approve_avoided_source_marks: bool = Field(
         default=False,
         description=(
             "Publish without human approval when a detected source watermark was "
-            "avoided rather than repaired - the edit shifted, trimmed or cropped away "
+            "avoided - the edit shifted, trimmed or cropped away "
             "from it. Those outcomes invent no pixel: the frames that ship never "
             "carried the mark, so there is nothing for a reviewer to judge that the "
-            "detector has not already decided. Deliberately does NOT cover 'repaired', "
-            "where pixels are synthesised and every measured failure has lived, nor "
+            "detector has not already decided. Deliberately does NOT cover "
             "renders where no mark was found at all - that would remove review from "
             "the whole pipeline rather than from watermark handling. Off by default; "
             "turning it on is a decision to publish unattended."
@@ -2163,199 +2035,11 @@ class Settings(BaseSettings):
         description=(
             "Shortest edit worth trimming to when a source mark cannot be shifted "
             "off. Below this the trim is refused and the ladder falls through to "
-            "repairing instead. Zero disables trimming entirely.\n\n"
+            "cropping or failing closed. Zero disables trimming entirely.\n\n"
             "The default remains the preferred 30-second floor. The renderer accepts "
             "20-45s so the separate short-source rescue can use complete native "
             "clips, but watermark avoidance does not shorten an otherwise normal "
             "edit merely because that rescue exists."
-        ),
-    )
-    clean_plate_max_guessed_share: float = Field(
-        default=0.05,
-        ge=0.0,
-        le=1.0,
-        description=(
-            "Largest share of any one repaired frame that may be invented rather than "
-            "recovered from another frame of the same shot. This backend rebuilds "
-            "background from real pixels and reports what it could not reach; where no "
-            "donor ever saw a pixel it falls back to diffusion, which is the blur the "
-            "whole approach exists to avoid. It replaces the darkness bar, which is "
-            "meaningless here: that bar counts pixels the repair turned dark against a "
-            "source that still contains the mark, so removing bright lettering scores "
-            "high for succeeding. Measured: a sound repair reports 0.00%; the same "
-            "repair with its donor pool pushed too far away reported 16.2%."
-        ),
-    )
-    clean_plate_timeout_seconds: float = Field(
-        default=900.0,
-        gt=0,
-        description=(
-            "Ceiling for one clean-plate repair or verification pass. A bounded, "
-            "four-worker production replay repaired 301 frames in about 210s on the "
-            "M1/16GB host. Kept under the 1800s scheduler cap so an overrun is reported "
-            "as a repair failure instead of taking the whole run down with it."
-        ),
-    )
-    clean_plate_workers: int = Field(
-        default=4,
-        ge=1,
-        le=8,
-        description=(
-            "Target frames reconstructed concurrently by the clean-plate tool. "
-            "OpenCV's nested worker pool is disabled during this bounded parallel loop."
-        ),
-    )
-    clean_plate_intermediate_crf: int = Field(
-        default=10,
-        ge=0,
-        le=30,
-        description=(
-            "H.264 CRF for the repaired source handed to Remotion. Ten is a "
-            "near-lossless intermediate; the final delivery bitrate is controlled "
-            "by Remotion so the repaired pixels do not accumulate avoidable loss."
-        ),
-    )
-    clean_plate_scene_cut_threshold: float = Field(
-        default=30.0,
-        gt=0.0,
-        le=100.0,
-        description=(
-            "Downscaled luma/histogram discontinuity that closes a clean-plate "
-            "donor shot. Donors across a replay or camera cut are never used."
-        ),
-    )
-    clean_plate_max_seam_excess: float = Field(
-        default=24.0,
-        ge=0.0,
-        le=255.0,
-        description=(
-            "Maximum added luma discontinuity across a repaired region boundary."
-        ),
-    )
-    clean_plate_max_flicker_excess: float = Field(
-        default=18.0,
-        ge=0.0,
-        le=255.0,
-        description=(
-            "Maximum repaired-region temporal change beyond the source and its "
-            "surrounding motion before boiling/flicker is refused."
-        ),
-    )
-    source_watermark_qa_preview_enabled: bool = Field(
-        default=True,
-        description=(
-            "Generate owner-only before/after/difference contact sheets for repaired "
-            "regions and send them with the Telegram approval review."
-        ),
-    )
-    source_watermark_quarantine_path: Path = Field(
-        default=Path("runs/watermark-quarantine.sqlite"),
-        description=(
-            "Private per-account, per-repair-policy cleanup outcome ledger."
-        ),
-    )
-    source_watermark_quarantine_failure_threshold: int = Field(
-        default=3,
-        ge=1,
-        le=20,
-        description=(
-            "Consecutive mechanical watermark-removal failures before automatic "
-            "cleanup is quarantined for that account and policy fingerprint."
-        ),
-    )
-    source_watermark_quarantine_reviewer_threshold: int = Field(
-        default=2,
-        ge=1,
-        le=20,
-        description=(
-            "Reviewer 'watermark visible' reports before cleanup is quarantined."
-        ),
-    )
-    source_watermark_quarantine_seconds: int = Field(
-        default=7 * 24 * 60 * 60,
-        ge=60,
-        le=90 * 24 * 60 * 60,
-        description=(
-            "Quarantine duration. A changed repair-policy fingerprint starts a new "
-            "record, so a verified detector or repair revision can be canaried."
-        ),
-    )
-    vsr_python_bin: str = Field(
-        default="python",
-        min_length=1,
-        description="Python interpreter belonging to the isolated VSR environment.",
-    )
-    vsr_timeout_seconds: float = Field(
-        default=1_800.0,
-        ge=30.0,
-        le=14_400.0,
-        description="Maximum wall-clock time for one bounded VSR cleanup pass.",
-    )
-    vsr_gpu_index: int = Field(
-        default=-1,
-        ge=-1,
-        le=16,
-        description="VSR GPU index; -1 forces CPU mode and avoids CUDA requirements.",
-    )
-    vsr_mode: Literal["sttn", "lama", "propainter"] = Field(
-        default="sttn",
-        description=(
-            "VSR inpainting mode. STTN uses temporal background exposure and is the "
-            "default for live-action tennis."
-        ),
-    )
-    vsr_noncommercial_use_confirmed: bool = Field(
-        default=False,
-        description=(
-            "Operator acknowledgement that the VSR backend and its checkpoints are "
-            "being used only non-commercially when no license record is configured."
-        ),
-    )
-    vsr_license_reference: str | None = Field(
-        default=None,
-        max_length=1_000,
-        description=(
-            "Non-secret record of the reviewed VSR, backend, and model licenses."
-        ),
-    )
-    vsr_tbe_flow_warp: bool = Field(
-        default=True,
-        description="Align neighboring frames before temporal background exposure.",
-    )
-    vsr_tbe_min_coverage: int = Field(
-        default=3,
-        ge=1,
-        le=32,
-        description="Minimum unmasked-frame coverage required for temporal filling.",
-    )
-    vsr_mask_dilate_pixels: int = Field(
-        default=8,
-        ge=0,
-        le=64,
-        description="Pixels added around the VSR mask to cover anti-aliased edges.",
-    )
-    vsr_mask_feather_pixels: int = Field(
-        default=4,
-        ge=0,
-        le=32,
-        description="Soft edge width used when compositing the VSR repair.",
-    )
-    vsr_edge_ring_pixels: int = Field(
-        default=2,
-        ge=0,
-        le=16,
-        description="Color-match ring width used around the repaired region.",
-    )
-    source_mark_refine_per_frame: bool = Field(
-        default=False,
-        description=(
-            "Re-measure a detected mark's shape at the source's own frame rate "
-            "instead of the 4fps detection scan, so a wipe bar is followed "
-            "frame by frame. Measured on a real wipe-animated mark it paints 9% "
-            "less per frame and costs 21s per region, against a 120s scan "
-            "budget on a machine that loses renders to contention - so it is "
-            "off unless that trade is wanted. Cropping the mark out of frame "
-            "beats both and costs nothing."
         ),
     )
     source_mark_max_crop_share: float = Field(
@@ -2364,168 +2048,9 @@ class Settings(BaseSettings):
         le=0.5,
         description=(
             "Largest share of a frame dimension that may be cropped away to put "
-            "a source mark outside the frame instead of repairing it. Cropping "
-            "far enough always works, so past some point a visible repair is the "
-            "better edit. Zero disables framing marks out."
+            "a source mark outside the frame. Past this bound the render fails "
+            "closed instead. Zero disables framing marks out."
         ),
-    )
-    vsr_clean_plate_enabled: bool = Field(
-        default=False,
-        description=(
-            "Give VSR a still of the same region from a moment the mark is not "
-            "on it, so the fill comes from real footage aligned per frame "
-            "instead of being invented. There is no inpainting model installed, "
-            "so without this the fill is cv2 diffusion and looks like a blur."
-        ),
-    )
-    vsr_clean_plate_lead_seconds: float = Field(
-        default=1.5,
-        ge=0.1,
-        le=30.0,
-        description=(
-            "How far before the mark appears to take the clean plate. Far "
-            "enough that the mark is absent, near enough that the camera has "
-            "not moved so far that alignment fails."
-        ),
-    )
-    source_mark_cover_max_share: float = Field(
-        default=0.12,
-        ge=0.0,
-        le=0.5,
-        description=(
-            "Largest share of the frame area the channel mark may be laid over "
-            "to cover a repaired source mark. A plate bigger than this is a more "
-            "visible edit than the crop it was meant to avoid, so a cover over "
-            "the bound falls through to cropping. Measured as area rather than "
-            "one dimension, because what makes a plate intrusive is how much "
-            "picture it takes in both directions at once. Zero disables "
-            "covering and restores crop-before-repair."
-        ),
-    )
-    vsr_max_introduced_darkness: float = Field(
-        default=0.02,
-        ge=0.0,
-        le=1.0,
-        description=(
-            "Largest share of a repaired region the fill may turn dark that the "
-            "source did not have, before the repair is refused as damage. The "
-            "post-render verifier cannot catch this: it matches the stored "
-            "wordmark, and a blob is not that shape. Measured on the reference "
-            "source, temporal background exposure scored 0.092 and the "
-            "configured mode 0.000."
-        ),
-    )
-    vsr_crop_margin_pixels: int = Field(
-        default=48,
-        ge=8,
-        le=256,
-        description="Spatial context added around each VSR removal mask.",
-    )
-    propainter_remote_url: HttpUrl | None = Field(
-        default=None,
-        description="Exact HTTPS /v1/inpaint endpoint for the trusted CUDA worker.",
-    )
-    propainter_remote_shared_secret: SecretStr | None = Field(
-        default=None,
-        description="HMAC secret used by the pipeline client to authenticate GPU jobs.",
-    )
-    propainter_remote_timeout_seconds: float = Field(
-        default=1_900.0,
-        ge=30.0,
-        le=14_500.0,
-        description="End-to-end timeout for one signed remote inpainting request.",
-    )
-    propainter_remote_max_archive_bytes: int = Field(
-        default=128 * 1024 * 1024,
-        ge=1 * 1024 * 1024,
-        le=512 * 1024 * 1024,
-        description="Maximum compressed request or response archive size.",
-    )
-    propainter_remote_clock_skew_seconds: int = Field(
-        default=300,
-        ge=30,
-        le=900,
-        description="Maximum accepted HMAC timestamp age on the GPU worker.",
-    )
-    gpu_tunnel_enabled: bool = Field(
-        default=False,
-        description=(
-            "Reach a loopback remote-inpainting URL through a managed SSH local forward."
-        ),
-    )
-    gpu_tunnel_ssh_bin: str = Field(
-        default="ssh",
-        min_length=1,
-        description="OpenSSH client executable used for the managed GPU tunnel.",
-    )
-    gpu_tunnel_ssh_host: str | None = Field(
-        default=None,
-        min_length=1,
-        max_length=255,
-        description="Trusted GPU host name or public IP used by the SSH tunnel.",
-    )
-    gpu_tunnel_ssh_port: int = Field(
-        default=22,
-        ge=1,
-        le=65_535,
-        description="External SSH port assigned to the GPU host.",
-    )
-    gpu_tunnel_ssh_user: str = Field(
-        default="root",
-        pattern=r"^[a-z_][a-z0-9_-]{0,31}$",
-        description="Remote operating-system account used for SSH forwarding.",
-    )
-    gpu_tunnel_identity_file: Path | None = Field(
-        default=None,
-        description="Private SSH identity dedicated to the GPU host.",
-    )
-    gpu_tunnel_known_hosts_file: Path = Field(
-        default=Path("~/.ssh/known_hosts"),
-        description="Pinned OpenSSH known-hosts database used by the GPU tunnel.",
-    )
-    gpu_tunnel_local_port: int = Field(
-        default=8765,
-        ge=1,
-        le=65_535,
-        description="Mac loopback port forwarded to the private GPU worker.",
-    )
-    gpu_tunnel_remote_port: int = Field(
-        default=8765,
-        ge=1,
-        le=65_535,
-        description="GPU-host loopback port where gpu_worker.py listens.",
-    )
-    gpu_tunnel_startup_timeout_seconds: float = Field(
-        default=20.0,
-        ge=2.0,
-        le=120.0,
-        description="Maximum time allowed for SSH authentication and port forwarding.",
-    )
-    gpu_worker_shared_secret: SecretStr | None = Field(
-        default=None,
-        description="HMAC secret accepted by the standalone GPU worker server.",
-    )
-    gpu_worker_work_dir: Path = Field(
-        default=Path("runs/gpu-worker"),
-        description="Private temporary root used for one GPU inference job at a time.",
-    )
-    gpu_worker_bind_host: str = Field(
-        default="127.0.0.1",
-        min_length=1,
-        max_length=255,
-        description="Worker bind address; use a TLS reverse proxy for remote access.",
-    )
-    gpu_worker_port: int = Field(
-        default=8765,
-        ge=1,
-        le=65_535,
-        description="TCP port for the standalone GPU worker HTTP server.",
-    )
-    gpu_worker_idle_exit_seconds: float = Field(
-        default=900.0,
-        ge=0,
-        description="Idle time after which the remote GPU worker exits so a rented pod "
-        "stops billing; zero disables the self-exit.",
     )
     render_audio_normalization_enabled: bool = Field(
         default=True,
@@ -3483,22 +3008,6 @@ class Settings(BaseSettings):
             )
         return value
 
-    @field_validator("propainter_commercial_license_reference", mode="before")
-    @classmethod
-    def normalize_propainter_license_reference(cls, value: object) -> object:
-        if value is None:
-            return None
-        normalized = str(value).strip()
-        return normalized or None
-
-    @field_validator("vsr_license_reference", mode="before")
-    @classmethod
-    def normalize_vsr_license_reference(cls, value: object) -> object:
-        if value is None:
-            return None
-        normalized = str(value).strip()
-        return normalized or None
-
     @field_validator("youtube_expected_channel_id", mode="before")
     @classmethod
     def normalize_youtube_expected_channel_id(cls, value: object) -> object:
@@ -3529,20 +3038,6 @@ class Settings(BaseSettings):
             raise ValueError(
                 "scheduler timezones must be valid IANA timezone names"
             ) from None
-        return value
-
-    @field_validator(
-        "propainter_remote_url",
-        "propainter_remote_shared_secret",
-        "gpu_tunnel_ssh_host",
-        "gpu_tunnel_identity_file",
-        "gpu_worker_shared_secret",
-        mode="before",
-    )
-    @classmethod
-    def normalize_optional_gpu_worker_values(cls, value: object) -> object:
-        if isinstance(value, str) and not value.strip():
-            return None
         return value
 
     @field_validator(
@@ -3955,125 +3450,6 @@ class Settings(BaseSettings):
                         f"{field_name.upper()} cannot be emptied before live "
                         "publishing; an empty suffix set disables the host allowlist"
                     )
-
-        if self.video_inpainting_backend in {
-            "propainter_local",
-            "propainter_remote",
-        }:
-            if not self.source_rights_confirmed:
-                raise ValueError(
-                    "SOURCE_RIGHTS_CONFIRMED=true is required for video inpainting"
-                )
-            if not self.source_watermark_cleanup_accounts:
-                raise ValueError(
-                    "SOURCE_WATERMARK_CLEANUP_ACCOUNTS is required for video inpainting"
-                )
-            if self.propainter_neighbor_length % 2:
-                raise ValueError("PROPAINTER_NEIGHBOR_LENGTH must be even")
-            if (
-                not self.propainter_noncommercial_use_confirmed
-                and not self.propainter_commercial_license_reference
-            ):
-                raise ValueError(
-                    "acknowledge non-commercial ProPainter use or configure a commercial "
-                    "license reference"
-                )
-            if (
-                not self.use_mock_publisher
-                and not self.propainter_commercial_license_reference
-            ):
-                raise ValueError(
-                    "live publishing with ProPainter requires a commercial license reference"
-                )
-
-        if self.video_inpainting_backend == "vsr_local":
-            if not self.source_rights_confirmed:
-                raise ValueError(
-                    "SOURCE_RIGHTS_CONFIRMED=true is required for video inpainting"
-                )
-            if not self.source_watermark_cleanup_accounts:
-                raise ValueError(
-                    "SOURCE_WATERMARK_CLEANUP_ACCOUNTS is required for video inpainting"
-                )
-            if (
-                not self.vsr_noncommercial_use_confirmed
-                and not self.vsr_license_reference
-            ):
-                raise ValueError(
-                    "acknowledge non-commercial VSR use or configure "
-                    "VSR_LICENSE_REFERENCE"
-                )
-            if not self.use_mock_publisher and not self.vsr_license_reference:
-                raise ValueError(
-                    "live publishing with VSR requires VSR_LICENSE_REFERENCE"
-                )
-
-        if self.video_inpainting_backend == "propainter_remote":
-            if self.propainter_remote_url is None:
-                raise ValueError(
-                    "PROPAINTER_REMOTE_URL is required for remote video inpainting"
-                )
-            if self.propainter_remote_shared_secret is None:
-                raise ValueError(
-                    "PROPAINTER_REMOTE_SHARED_SECRET is required for remote video inpainting"
-                )
-            remote_secret = (
-                self.propainter_remote_shared_secret.get_secret_value().encode("utf-8")
-            )
-            if len(remote_secret) < 32:
-                raise ValueError(
-                    "PROPAINTER_REMOTE_SHARED_SECRET must contain at least 32 bytes"
-                )
-            parsed_remote = urlsplit(str(self.propainter_remote_url))
-            is_loopback_http = (
-                parsed_remote.scheme == "http"
-                and parsed_remote.hostname in {"127.0.0.1", "::1"}
-            )
-            loopback_http_allowed = is_loopback_http and (
-                self.environment == "development" or self.gpu_tunnel_enabled
-            )
-            if parsed_remote.scheme != "https" and not loopback_http_allowed:
-                raise ValueError("PROPAINTER_REMOTE_URL must use HTTPS")
-            if (
-                parsed_remote.username is not None
-                or parsed_remote.password is not None
-                or parsed_remote.path != "/v1/inpaint"
-                or parsed_remote.query
-                or parsed_remote.fragment
-            ):
-                raise ValueError(
-                    "PROPAINTER_REMOTE_URL must be an exact /v1/inpaint endpoint"
-                )
-
-            if self.gpu_tunnel_enabled:
-                if not is_loopback_http:
-                    raise ValueError(
-                        "GPU_TUNNEL_ENABLED requires a loopback HTTP "
-                        "PROPAINTER_REMOTE_URL"
-                    )
-                if self.gpu_tunnel_ssh_host is None:
-                    raise ValueError(
-                        "GPU_TUNNEL_SSH_HOST is required for the managed GPU tunnel"
-                    )
-                if self.gpu_tunnel_identity_file is None:
-                    raise ValueError(
-                        "GPU_TUNNEL_IDENTITY_FILE is required for the managed GPU tunnel"
-                    )
-                if parsed_remote.port != self.gpu_tunnel_local_port:
-                    raise ValueError(
-                        "PROPAINTER_REMOTE_URL port must match GPU_TUNNEL_LOCAL_PORT"
-                    )
-
-        if self.gpu_tunnel_enabled and self.video_inpainting_backend != "propainter_remote":
-            raise ValueError(
-                "GPU_TUNNEL_ENABLED requires VIDEO_INPAINTING_BACKEND=propainter_remote"
-            )
-
-        if (
-            self.gpu_worker_shared_secret is not None
-            and len(self.gpu_worker_shared_secret.get_secret_value().encode("utf-8")) < 32
-        ):
-            raise ValueError("GPU_WORKER_SHARED_SECRET must contain at least 32 bytes")
 
         if not self.use_mock_telegram and not self.telegram_allowed_user_ids:
             raise ValueError(

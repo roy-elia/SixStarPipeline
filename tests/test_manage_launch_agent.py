@@ -294,11 +294,6 @@ def test_restart_clears_provenance_after_bootout(
     )
     monkeypatch.setattr(
         launch_agent,
-        "_run_watermark_canary",
-        lambda: calls.append("canary") or {"status": "passed"},
-    )
-    monkeypatch.setattr(
-        launch_agent,
         "_bootout_if_loaded",
         lambda target: calls.append("bootout"),
     )
@@ -320,86 +315,8 @@ def test_restart_clears_provenance_after_bootout(
 
     result = launch_agent.restart("com.example.pipeline")
 
-    assert result == {
-        "healthy": True,
-        "watermark_canary": {"status": "passed"},
-    }
-    assert calls == ["canary", "bootout", "clear", "enable", "bootstrap"]
-
-
-def test_restart_keeps_running_agent_loaded_when_canary_fails(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    destination = tmp_path / "agent.plist"
-    destination.write_text("generated", encoding="utf-8")
-    bootouts: list[str] = []
-
-    monkeypatch.setattr(launch_agent, "launch_agent_path", lambda label: destination)
-    monkeypatch.setattr(
-        launch_agent,
-        "_run_watermark_canary",
-        lambda: (_ for _ in ()).throw(
-            launch_agent.LaunchAgentError("watermark repair failed")
-        ),
-    )
-    monkeypatch.setattr(launch_agent, "_bootout_if_loaded", bootouts.append)
-
-    with pytest.raises(launch_agent.LaunchAgentError, match="watermark repair failed"):
-        launch_agent.restart("com.example.pipeline")
-
-    assert bootouts == []
-
-
-@pytest.mark.parametrize("status", ["passed", "disabled"])
-def test_watermark_canary_accepts_only_success_or_an_explicit_disable(
-    status: str,
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    observed: dict[str, object] = {}
-
-    def run(*args, **kwargs):
-        observed.update({"args": args, "kwargs": kwargs})
-        return SimpleNamespace(
-            returncode=0,
-            stdout=json.dumps({"status": status}),
-            stderr="",
-        )
-
-    monkeypatch.setattr(launch_agent.subprocess, "run", run)
-
-    assert launch_agent._run_watermark_canary() == {"status": status}
-    assert observed["args"] == (
-        [
-            str(launch_agent.PYTHON_BIN),
-            str(launch_agent.WATERMARK_CANARY_SCRIPT),
-            "run",
-        ],
-    )
-    assert observed["kwargs"]["shell"] is False
-    assert observed["kwargs"]["timeout"] == 1800
-
-
-def test_watermark_canary_surfaces_structured_failure(
-    monkeypatch: pytest.MonkeyPatch,
-) -> None:
-    monkeypatch.setattr(
-        launch_agent.subprocess,
-        "run",
-        lambda *args, **kwargs: SimpleNamespace(
-            returncode=1,
-            stdout="",
-            stderr=(
-                "ignored unknown setting\n"
-                + json.dumps(
-                    {"status": "failed", "reason": "cold detector missed fixture"}
-                )
-            ),
-        ),
-    )
-
-    with pytest.raises(launch_agent.LaunchAgentError, match="cold detector missed"):
-        launch_agent._run_watermark_canary()
+    assert result == {"healthy": True}
+    assert calls == ["bootout", "clear", "enable", "bootstrap"]
 
 
 def test_bootstrap_retries_only_launchd_provenance_race(
@@ -655,11 +572,6 @@ def test_verify_runs_every_local_gate_without_mutating_launchd(
     )
     monkeypatch.setattr(
         launch_agent,
-        "_run_watermark_canary",
-        lambda: calls.append("watermark") or {"status": "passed"},
-    )
-    monkeypatch.setattr(
-        launch_agent,
         "_run_queue_canary",
         lambda: calls.append("queue") or {"passed": True},
     )
@@ -673,24 +585,23 @@ def test_verify_runs_every_local_gate_without_mutating_launchd(
 
     assert result == {
         "ready": True,
-        "watermark_canary": {"status": "passed"},
         "queue_canary": {"passed": True},
         "configuration": {"environment": "development"},
     }
-    assert calls == ["runtime", "preflight", "watermark", "queue", "manifest"]
+    assert calls == ["runtime", "preflight", "queue", "manifest"]
 
 
 def test_command_environment_preserves_bounded_linux_runtime_overrides(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setenv("SOURCE_CREATOR_TEXT_OCR_ENGINE", "tesseract")
-    monkeypatch.setenv("CLEAN_PLATE_WORKERS", "1")
+    monkeypatch.setenv("FFMPEG_BIN", "/usr/bin/ffmpeg")
     monkeypatch.setenv("UNRELATED_SECRET", "do-not-copy")
 
     environment = launch_agent._command_environment()
 
     assert environment["SOURCE_CREATOR_TEXT_OCR_ENGINE"] == "tesseract"
-    assert environment["CLEAN_PLATE_WORKERS"] == "1"
+    assert environment["FFMPEG_BIN"] == "/usr/bin/ffmpeg"
     assert "UNRELATED_SECRET" not in environment
 
 

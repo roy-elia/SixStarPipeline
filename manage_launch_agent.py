@@ -24,7 +24,6 @@ PROJECT_DIR = Path(__file__).resolve().parent
 PYTHON_BIN = PROJECT_DIR / ".venv" / "bin" / "python"
 SUPERVISOR_SCRIPT = PROJECT_DIR / "supervisor.py"
 PIPELINE_SCRIPT = PROJECT_DIR / "run_pipeline.py"
-WATERMARK_CANARY_SCRIPT = PROJECT_DIR / "watermark_canary.py"
 OPERATIONS_SCRIPT = PROJECT_DIR / "operations.py"
 RUNS_DIR = PROJECT_DIR / "runs"
 DEFAULT_LABEL = "com.alcarazattack.pipeline.youtube-to-tiktok"
@@ -35,8 +34,6 @@ LAUNCHCTL_BIN = Path("/bin/launchctl")
 PLUTIL_BIN = Path("/usr/bin/plutil")
 XATTR_BIN = Path("/usr/bin/xattr")
 _RUNTIME_ENV_PASSTHROUGH = (
-    "CLEAN_PLATE_TIMEOUT_SECONDS",
-    "CLEAN_PLATE_WORKERS",
     # Where systemd decrypted the Claude key; install-service.sh verifies inside
     # a credential-loading unit and the preflight child needs it to read the key.
     "CREDENTIALS_DIRECTORY",
@@ -345,7 +342,6 @@ def install(spec: LaunchAgentSpec) -> dict[str, Any]:
     spec.validate()
     _validate_local_runtime()
     _run_preflight(spec)
-    canary = _run_watermark_canary()
     queue_canary = _run_queue_canary()
     _prepare_private_runtime_files(spec)
     destination = launch_agent_path(spec.label)
@@ -364,7 +360,6 @@ def install(spec: LaunchAgentSpec) -> dict[str, Any]:
         )
     return {
         **status,
-        "watermark_canary": canary,
         "queue_canary": queue_canary,
         "configuration": deployment_manifest(spec),
     }
@@ -378,7 +373,6 @@ def verify(spec: LaunchAgentSpec) -> dict[str, Any]:
     _run_preflight(spec)
     return {
         "ready": True,
-        "watermark_canary": _run_watermark_canary(),
         "queue_canary": _run_queue_canary(),
         "configuration": deployment_manifest(spec),
     }
@@ -440,7 +434,6 @@ def restart(label: str) -> dict[str, Any]:
     if not destination.is_file() or destination.is_symlink():
         raise LaunchAgentError("LaunchAgent is not safely installed")
     _validate_env_contract()
-    canary = _run_watermark_canary()
     target = _service_target(label)
     _bootout_if_loaded(target)
     _clear_generated_plist_provenance(destination)
@@ -449,7 +442,7 @@ def restart(label: str) -> dict[str, Any]:
     status = _wait_for_healthy(label)
     if not status["healthy"]:
         raise LaunchAgentError("LaunchAgent restart did not reach a running state")
-    return {**status, "watermark_canary": canary}
+    return status
 
 
 def uninstall(label: str) -> dict[str, Any]:
@@ -533,7 +526,6 @@ def _validate_local_runtime() -> None:
         PYTHON_BIN,
         SUPERVISOR_SCRIPT,
         PIPELINE_SCRIPT,
-        WATERMARK_CANARY_SCRIPT,
         PROJECT_DIR / ".env",
     )
     for path in required:
@@ -597,30 +589,6 @@ def _run_preflight(spec: LaunchAgentSpec) -> None:
             or "route preflight failed"
         )
         raise LaunchAgentError(message.strip()[-2_000:])
-
-
-def _run_watermark_canary() -> dict[str, object]:
-    """Fail a deployment before bootout unless the configured canary passes."""
-
-    result = subprocess.run(
-        [str(PYTHON_BIN), str(WATERMARK_CANARY_SCRIPT), "run"],
-        cwd=PROJECT_DIR,
-        env=_command_environment(),
-        capture_output=True,
-        text=True,
-        shell=False,
-        check=False,
-        timeout=1800,
-    )
-    output = result.stdout if result.returncode == 0 else result.stderr or result.stdout
-    payload = _last_json_object(output)
-    if not isinstance(payload, dict):
-        raise LaunchAgentError("watermark deployment canary returned invalid output")
-    status = payload.get("status")
-    if result.returncode != 0 or status not in {"passed", "disabled"}:
-        reason = str(payload.get("reason") or "watermark deployment canary failed")
-        raise LaunchAgentError(reason[-2_000:])
-    return payload
 
 
 def _run_queue_canary() -> dict[str, object]:

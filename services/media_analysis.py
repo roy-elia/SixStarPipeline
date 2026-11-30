@@ -43,14 +43,12 @@ from services.media_analysis_cache import (
     SourceRejectionCache,
 )
 from services.reviewer_feedback import (
-    REPAIRING_INPAINTING_BACKENDS,
     feedback_requires_clean_source_substitution,
     feedback_requires_watermark_scan,
     load_feedback_watermarked_accounts,
     load_feedback_watermarked_source_keys,
     sanitize_feedback_text,
 )
-from services.watermark_quality import watermark_repair_backend_allowed
 from services.source_matcher import SameMomentMatcher, SameMomentProfile
 from services.subprocess_security import communicate_with_cleanup, spawn_process
 # The tournament vocabulary lives with the calendar, which depends on nothing,
@@ -519,7 +517,7 @@ class SourceMediaAnalysisService:
                         ):
                             logs.append(
                                 f"Accepted source preview {identifier} for "
-                                "rights-gated watermark repair."
+                                "template-based watermark avoidance."
                             )
                         if preview_rejection is not None:
                             logs.append(
@@ -687,8 +685,8 @@ class SourceMediaAnalysisService:
                     and analysis.visual_assessment.foreign_watermark_visible
                 ):
                     logs.append(
-                        f"Accepted source {identifier} for rights-gated "
-                        "watermark repair."
+                        f"Accepted source {identifier} for template-based "
+                        "watermark avoidance."
                     )
                 if rejection_reason is not None:
                     logs.append(
@@ -783,8 +781,6 @@ class SourceMediaAnalysisService:
         """Apply exact reviewer-confirmed source defects after cache retrieval."""
 
         assessment = analysis.visual_assessment
-        if self._source_can_use_inpainting(source):
-            return analysis
         if self._source_requires_watermark_cleanup(source):
             if assessment is None or not assessment.foreign_watermark_visible:
                 return analysis
@@ -827,8 +823,6 @@ class SourceMediaAnalysisService:
         self,
         source: SourceVideoAsset,
     ) -> bool:
-        if self._source_can_use_inpainting(source):
-            return True
         if (
             feedback_requires_clean_source_substitution(self.settings)
             or self._source_feedback_reports_watermark(source)
@@ -857,18 +851,6 @@ class SourceMediaAnalysisService:
             # A skip-list write is an optimization; never fail a cycle over it.
             return
 
-    def _source_can_use_inpainting(self, source: SourceVideoAsset) -> bool:
-        """Return whether this exact source may proceed to rights-gated repair."""
-
-        account = source.origin_account.casefold().lstrip("@")
-        return bool(
-            self.settings.source_rights_confirmed
-            and account in self.settings.source_watermark_cleanup_accounts
-            and self.settings.video_inpainting_backend
-            in REPAIRING_INPAINTING_BACKENDS
-            and watermark_repair_backend_allowed(self.settings)
-        )
-
     def _source_rejection_reason(
         self,
         source: SourceVideoAsset,
@@ -876,15 +858,13 @@ class SourceMediaAnalysisService:
         *,
         preview: bool = False,
     ) -> str | None:
-        """Apply source-specific watermark repair policy after generic quality gates."""
+        """Apply source-specific watermark policy after generic quality gates."""
 
         reason = (
             self._preview_rejection_reason(analysis)
             if preview
             else self._rejection_reason(analysis)
         )
-        if reason == FOREIGN_WATERMARK_REJECTION_REASON and self._source_can_use_inpainting(source):
-            return None
         return reason
 
     @staticmethod

@@ -81,8 +81,6 @@ def service_environment(
         ("FFPROBE_BIN", "/usr/bin/ffprobe"),
         ("REMOTION_NODE_BIN", "/usr/local/bin/node"),
         ("REMOTION_RENDER_TIMEOUT_SECONDS", "3600"),
-        ("CLEAN_PLATE_TIMEOUT_SECONDS", "2400"),
-        ("CLEAN_PLATE_WORKERS", "1"),
     ]
     if needs.ollama_vision:
         pairs.extend(OLLAMA_VISION_ENVIRONMENT)

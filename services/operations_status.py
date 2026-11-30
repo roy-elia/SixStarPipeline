@@ -32,9 +32,6 @@ from services.source_supply import (
 )
 from services.telegram_review_registry import TelegramReviewRegistry
 from services.uptime_heartbeat import SupervisorHeartbeat, route_exit_is_ready
-from services.watermark_canary import load_watermark_canary_result
-from services.watermark_policy import watermark_repair_policy_fingerprint
-from services.watermark_quarantine import WatermarkQuarantineStore
 from services.youtube_oauth_health import YouTubeOAuthHealthStore
 from services.youtube_performance import YouTubePerformanceStore
 
@@ -230,20 +227,9 @@ class OperationsStatusService:
         )
         queue_depth = queue.queued_count(Platform.YOUTUBE_SHORTS)
         discovery_failure_reasons = self._latest_discovery_failure_reasons()
-        watermark_canary, render_epoch, repair_policy_fingerprint = (
-            self._watermark_canary_status()
-        )
-        watermark_cleanup = WatermarkQuarantineStore(
-            self.settings,
-            runs_dir=self.runs_dir,
-        ).summary(
-            policy_fingerprint=repair_policy_fingerprint,
-            now=instant,
-        )
         render_outcomes = self._render_outcomes(
             now=instant,
-            active_since=render_epoch,
-            repair_policy_fingerprint=repair_policy_fingerprint,
+            active_since=None,
         )
         metadata_outcomes = self._metadata_outcomes(now=instant)
         subscribe_cue = YouTubePerformanceStore(
@@ -374,13 +360,6 @@ class OperationsStatusService:
             >= RENDER_FAILURE_ALERT_SHARE
         ):
             alerts.append("renders_failing")
-        if (
-            watermark_canary["enabled"]
-            and watermark_canary["status"] != "passed"
-        ):
-            alerts.append("watermark_canary_not_ready")
-        if watermark_cleanup["quarantined"]:
-            alerts.append("watermark_cleanup_quarantined")
         if tiktok_handoff_sla["over_sla"]:
             alerts.append("tiktok_handoff_sla_missed")
         if render_slo["status"] == "missed":
@@ -604,8 +583,6 @@ class OperationsStatusService:
                     and not self.settings.youtube_oauth_personal_use_only
                 ),
             },
-            "watermark_canary": watermark_canary,
-            "watermark_cleanup": watermark_cleanup,
             "subscribe_cue": subscribe_cue,
             "publishing": {
                 "last_successful_youtube_publish_at": (
@@ -808,50 +785,11 @@ class OperationsStatusService:
             "window_days": METADATA_OUTCOME_WINDOW_DAYS,
         }
 
-    def _watermark_canary_status(
-        self,
-    ) -> tuple[dict[str, object], datetime | None, str]:
-        """Expose only deployment-relevant fields from the private canary result."""
-
-        enabled = self.settings.source_watermark_canary_enabled
-        result = load_watermark_canary_result(self.settings) if enabled else None
-        current_fingerprint = watermark_repair_policy_fingerprint(self.settings)
-        recorded_fingerprint = str(result.get("policy_fingerprint") or "") if result else ""
-        policy_current = bool(
-            enabled
-            and result
-            and result.get("status") == "passed"
-            and recorded_fingerprint == current_fingerprint
-        )
-        reported_status = str(result.get("status")) if result else (
-            "missing" if enabled else "disabled"
-        )
-        if reported_status == "passed" and not policy_current:
-            reported_status = "stale"
-        checked_at = result.get("checked_at") if result else None
-        epoch = self._event_timestamp(checked_at) if policy_current else None
-        public = {
-            "enabled": enabled,
-            "status": reported_status,
-            "checked_at": checked_at,
-            "elapsed_seconds": result.get("elapsed_seconds") if result else None,
-            "source_mark_resolution": (
-                result.get("source_mark_resolution") if result else None
-            ),
-            "policy_current": policy_current,
-            "fixture_count": result.get("fixture_count") if result else None,
-            "full_path_count": result.get("full_path_count") if result else None,
-            "detection_count": result.get("detection_count") if result else None,
-            "negative_count": result.get("negative_count") if result else None,
-        }
-        return public, epoch, current_fingerprint
-
     def _render_outcomes(
         self,
         *,
         now: datetime,
         active_since: datetime | None,
-        repair_policy_fingerprint: str,
     ) -> dict[str, object]:
         """Count recent production renders that produced a file or failed.
 
@@ -927,8 +865,6 @@ class OperationsStatusService:
                 reason = str(payload.get("error_message") or "").strip()
                 is_active_policy = active_since is None or (
                     observed_at >= active_since
-                    and payload.get("repair_policy_fingerprint")
-                    == repair_policy_fingerprint
                 )
                 # Before render_failed existed, failures were emitted as
                 # render_completed with an error payload. Keep the rolling

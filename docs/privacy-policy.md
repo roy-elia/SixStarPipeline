@@ -76,10 +76,8 @@ backend and no shared database.
 
 Information is shared with TikTok or YouTube only as needed to authenticate the
 account and perform requested publishing operations, and with Telegram to deliver
-the approval message to the operator's own chat. Optional components — a rented
-GPU host for watermark removal — receive only bounded image crops and masks;
-source audio, full videos, platform tokens, and publishing credentials never
-leave the operator's machine.
+the approval message to the operator's own chat. Source audio, full videos,
+platform tokens, and publishing credentials never leave the operator's machine.
 
 Encrypted backups of this state can be created with AES-256-GCM; the encryption
 key is held by the operator.

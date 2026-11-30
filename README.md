@@ -146,110 +146,26 @@ RUN_RENDER_INTEGRATION=1 .venv/bin/python -m pytest -q \
   tests/test_renderer_integration.py
 ```
 
-The real ProPainter path is separately opt-in and uses only a five-second
-synthetic FFmpeg fixture. The repository, dependencies, and weights must already
-be installed; the test performs no network downloads:
+### Source watermarks
 
-```bash
-RUN_PROPAINTER_INTEGRATION=1 \
-PROPAINTER_REPO_DIR=/absolute/path/to/ProPainter \
-PROPAINTER_PYTHON_BIN=/absolute/path/to/propainter/python \
-.venv/bin/python -m pytest -q tests/test_video_inpainting_integration.py
-```
-
-For an operator-supplied full-frame binary mask sequence, the importable
-`ProPainterSegmentPipeline` and its CLI repair exactly five seconds, then splice
-that interval back into the source while stream-copying the original audio:
-
-```bash
-.venv/bin/python remove_watermark_propainter.py input.mp4 \
-  --start 00:01:15 \
-  --masks /absolute/path/to/mask_frames \
-  --output clean.mp4 \
-  --propainter-repo /absolute/path/to/ProPainter \
-  --propainter-python /absolute/path/to/propainter/python \
-  --sub-video-length 80 \
-  --confirm-noncommercial-use
-```
-
-The mask directory must contain one full-resolution binary PNG per extracted
-source frame, in lexical playback order. The command performs no downloads or
-API requests. It uses a local CUDA device with fp16 when available, cleans all
-temporary frames after success or failure, and refuses incomplete ProPainter
-output. Replace `--confirm-noncommercial-use` with a non-secret
-`--commercial-license-reference` only when separate permission covers that use.
-
-In the normal renderer path, configured rights-cleared source accounts do not
-need operator-supplied masks. The source analyzer detects the short animated
-watermark interval, the adapter learns a clean background from neighboring
-frames, and it creates a sparse binary mask for each affected frame. Only that
-bounded crop and temporal window are sent through ProPainter. The repaired crop
-is composited back into the complete source video while the original audio
-stream is copied unchanged. If temporal masking or inference is unavailable,
-the renderer retains its fixed-mask and clean-timeline fallback paths.
-
-On a Mac, `VIDEO_INPAINTING_BACKEND=propainter_remote` keeps CUDA inference on a
-dedicated GPU host. The pipeline sends only bounded crop and mask PNG sequences
-through a private SSH tunnel after the renderer verifies the active rights grant.
-The worker requires that grant reference, rejects replayed or oversized archives,
-and returns signed repaired frames. Any tunnel, worker, GPU, timeout, or
-output-validation failure fails the render rather than publishing a partially
-repaired asset or one with the mark's span cut out of it.
-
-For a zero-cloud-cost local option, install the separately reviewed MIT
-[VideoSubtitleRemover](https://github.com/SysAdminDoc/VideoSubtitleRemover) checkout
-and use its STTN/TBE path. This is opt-in and defaults to CPU mode; it does not
-require ProPainter weights or a CUDA GPU:
+The pipeline never erases, inpaints, blurs or covers another creator's mark.
+`SOURCE_WATERMARK_CLEANUP_ACCOUNTS` names the accounts whose known mark is
+scanned for. When the scan finds it in the selected window, the renderer moves
+the edit onto footage the mark never covered, trims to a shorter clean window,
+or frames a mark sitting at one edge out by cropping. Cropping requires an active
+rights grant carrying `watermark_removal_allowed=true` for the exact route
+(`manage_rights.py add ... --watermark-removal-allowed`). If none of those works,
+the render fails closed and the source is retired.
 
 ```dotenv
-SOURCE_RIGHTS_CONFIRMED=true
-APPROVED_SOURCE_ACCOUNTS=rights_cleared_account
-SOURCE_WATERMARK_CLEANUP_ACCOUNTS=rights_cleared_account
-SOURCE_WATERMARK_TEMPLATE_DIR=runs/watermark-templates
-VIDEO_INPAINTING_BACKEND=vsr_local
-VSR_REPO_DIR=/absolute/path/to/VideoSubtitleRemover
-VSR_PYTHON_BIN=/absolute/path/to/vsr/python
-VSR_GPU_INDEX=-1
-VSR_MODE=sttn
-VSR_LICENSE_REFERENCE=reviewed-vsr-and-backend-license-record
-```
-
-`SOURCE_WATERMARK_CLEANUP_ACCOUNTS` only names the accounts that are allowed to
-be cleaned. The active rights grant must also carry
-`watermark_removal_allowed=true`, recorded only when the agreement explicitly
-permits removing or replacing the creator's identifying mark. General
-derivative-edit permission is not enough. Add that permission with
-`manage_rights.py add ... --watermark-removal-allowed` (or `bulk-add`); grants
-created before this field existed default to false. When an existing grant's
-cited evidence already covers removal, append an auditable clarification without
-rewriting it:
-
-```bash
-.venv/bin/python manage_rights.py authorize-watermark-removal <grant-id> \
-  --confirm-existing-evidence-covers-watermark-removal
-```
-
-For quality-first production, use the clean-plate backend and enable the strict
-policy only after the private canary passes for every configured account:
-
-```dotenv
-VIDEO_INPAINTING_BACKEND=clean_plate_local
 SOURCE_WATERMARK_QUALITY_PROFILE=strict
 SOURCE_WATERMARK_SELECTED_WINDOW_FIRST=true
 ```
 
-Strict mode fails the candidate instead of accepting invented fill,
-cross-shot donors, moving-subject contact, residual mark frames, boundary seams,
-temporal flicker, fewer than ten donor observations for any repaired pixel, an
-opaque replacement plate, a cleanup crop, another repair backend, incomplete
-independent QA evidence, or automatic approval. The selected source window is
-scanned first; unused footage is scanned only after a hit, when wider evidence
-is needed to shift or trim safely. Successful clean-plate repairs carry a hashed
-QA record into Telegram with donor provenance and all preservation checks. The
-review also receives bounded before/repaired/amplified-difference contact sheets;
-their hashes are approval-bound and the local PNGs are removed after the review
-settles. The final template rescan still runs against the exact size-fitted bytes
-sent for approval.
+Strict mode also refuses the crop and any automatic approval. The selected source
+window is scanned first; unused footage is scanned only after a hit, when wider
+evidence is needed to shift or trim safely. The final template rescan runs against
+the exact size-fitted bytes sent for approval.
 
 Detection itself asks "is this THAT creator's wordmark?" and matches a stored
 mask of the mark, so nothing happens until the operator captures one template
@@ -267,7 +183,7 @@ only the creator's mark; anything else left in it, court paint or a scoreboard,
 is matched as if it were part of the mark. The captured marks are the source
 creators' own graphics, so the directory is gitignored, and neither a template
 nor a preview is ever committed. An account with no installed template is never
-scanned and never edited.
+scanned.
 
 Use repeated `--phase-timestamp` values for a wipe, cursor, or other animated
 mark whose visible shape changes; capture installs one independently matched
@@ -275,38 +191,7 @@ variant per phase. Use `--local-contrast` only for a verified dim or
 polarity-inverting mark. That installs a separate `.wmcontrast.pgm` template and
 does not weaken the normal bright-mask detector. Always-on marks retain the
 separate `--persistent` / `.wmpersist.pgm` path. Every added variant needs a
-marked canary control and a clean negative from the same account.
-
-Cleanup outcomes are tracked per account and exact repair-policy fingerprint.
-Three consecutive mechanical failures, or two consecutive reviewer reports
-that a repaired video still contains the source mark, quarantine automatic
-cleanup for seven days by default. A changed, re-canary-tested repair policy
-starts a separate record; `operations.py status` reports active quarantines.
-These values are configurable with the `SOURCE_WATERMARK_QUARANTINE_*`
-settings.
-
-Production deployments can additionally require a private watermark canary
-inventory. Keep at least one 30-45 second `full` fixture to exercise cold
-detection, real repair, Remotion, final media validation, and a clean output
-rescan. Every templated account in `SOURCE_WATERMARK_CLEANUP_ACCOUNTS` must have
-at least one marked `full`/`detection` fixture and one verified-clean `negative`
-fixture; otherwise the canary fails before rendering. Add marked controls for
-each additional watermark variant. Fixtures are immutable,
-hash-bound, owner-only, and never committed. `watermark_canary.py inventory`
-lists sanitized coverage; `remove` refuses to delete the final full-path
-fixture. Once `SOURCE_WATERMARK_CANARY_ENABLED=true`, every LaunchAgent install
-or restart must pass the whole inventory against the current repair-policy
-fingerprint before the running service is touched. See [docs/go-live.md](docs/go-live.md).
-
-The VSR adapter extracts only the configured watermark crop and temporal
-context, writes a timed manual mask, invokes `python -m backend.processor`, and
-composites the repaired crop back into the original timeline. It never enables
-itself from a missing checkout, never publishes after a timeout or malformed
-output, and falls back to the existing clean-source window plan. Verify it with:
-
-```bash
-.venv/bin/python -m pytest -q tests/test_vsr_local_inpainting.py
-```
+marked control clip and a clean negative from the same account.
 
 See [docs/go-live.md](docs/go-live.md) for the staged mock-to-live procedure and
 [.env.example](.env.example) for safe configuration defaults.
@@ -394,7 +279,8 @@ What each reason costs differs, and the cheap ones are the common ones:
   `RENDER_BURN_HOOK_TEXT` is off, which is the default — the hook reaches the
   audience through the title rather than the frame.
 - **Too long** trims the existing clips by arithmetic, and **Watermark visible**
-  re-renders the same plan through the inpainting path. Both rebuild the video.
+  re-renders with the reviewer's seconds so the edit can move off the mark, or
+  retires the source. Both rebuild the video.
 - **Wrong moment** sends the clip back to the strategist for a different cut,
   pinned to the same footage. **Wrong clip** does the opposite: it retires that
   source for the rest of the run and tries the next already-analysed candidate,

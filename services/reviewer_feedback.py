@@ -18,7 +18,6 @@ from urllib.parse import urlsplit, urlunsplit
 from pydantic import Field, field_validator, model_validator
 
 from config import Settings, get_settings
-from services.watermark_quality import watermark_repair_backend_allowed
 from models import (
     MAX_FEEDBACK_CATEGORIES,
     MAX_FEEDBACK_TEXT_LENGTH,
@@ -661,34 +660,16 @@ def feedback_requires_watermark_scan(settings: Settings | None = None) -> bool:
     return counts.get(FeedbackCategory.SOURCE_WATERMARK, 0) > 0
 
 
-#: Backends that repair a watermarked source in place, as opposed to giving up on
-#: it and looking for a clean one.
-#:
-#: Membership is load-bearing in a way that is easy to miss: an omission here does
-#: not degrade the new backend, it switches the *whole* watermark-cleanup path off,
-#: because `_should_clean_source_watermark` refuses to scan when substitution is
-#: required. That is exactly what happened when `clean_plate_local` was added and
-#: this set was not - the feature was configured, deployed, verified end to end,
-#: and silently inert on the next real clip. Anything that is not "disabled"
-#: belongs here.
-REPAIRING_INPAINTING_BACKENDS = frozenset(
-    {"propainter_local", "propainter_remote", "vsr_local", "clean_plate_local"}
-)
-
-
 def feedback_requires_clean_source_substitution(
     settings: Settings | None = None,
 ) -> bool:
-    """Return whether watermarked sources must be replaced instead of repaired."""
+    """Return whether watermarked sources must be replaced with clean ones.
 
-    resolved = settings or get_settings()
-    if (
-        resolved.source_rights_confirmed
-        and resolved.video_inpainting_backend in REPAIRING_INPAINTING_BACKENDS
-        and watermark_repair_backend_allowed(resolved)
-    ):
-        return False
-    return feedback_requires_watermark_scan(resolved)
+    The pipeline never repairs another creator's mark, so once reviewers have
+    reported one, a marked source is substituted rather than edited.
+    """
+
+    return feedback_requires_watermark_scan(settings or get_settings())
 
 
 def load_feedback_watermarked_source_keys(

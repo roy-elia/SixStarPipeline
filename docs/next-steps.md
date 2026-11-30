@@ -82,7 +82,7 @@ wrong route, defaults to profile discovery, and never invents account names.
 The old `youtube-to-tiktok` label must remain unloaded unless a separate eligible
 creator-original product replaces that route.
 
-### Current deployment state — hardening live, cleanup disabled
+### Current deployment state
 
 The 2026-09-13 source-supply pass found that six recently analyzed,
 rights-cleared clips were 20.4–29.5 seconds and were rejected solely by the
@@ -94,33 +94,6 @@ accepted the exact formerly blocked 29.546-second source at 84.2/100 and planned
 one native-speed clip without padding or replay. Watch the first actual rescued
 render in Telegram and leave the 20-second floor unchanged until real retention
 evidence exists.
-
-The 2026-09-11 strict staging gate rejected both available `example_creator_c` marked
-fixtures. The first repair changed moving-subject pixels in 147 frames, left
-contrast residue in 152 frames, and added seams in 33 frames. The second changed
-moving-subject pixels in 225 frames, left contrast residue in 112 frames, and
-added seams in 31 frames. Neither fixture is acceptable as a full-path repair
-control.
-
-The verified watermark-hardening change is now merged and loaded, but
-`SOURCE_WATERMARK_CLEANUP_ACCOUNTS` remains empty. Its dormant quality policy is
-`strict`, and the deployment canary is deliberately disabled only while cleanup
-is disabled. The live TikTok-to-YouTube registry has one enabled source,
-`example_creator_a`; `example_creator_c`, uncanaried sources, and placeholder-evidence sources
-remain disabled. Fourteen immutable watermark-removal supplements record the
-operator-confirmed `REV-2026-9948X` authority without changing the original
-grants; `FILL IN` grants remain unauthorized.
-
-Do not re-enable cleanup or its canary until a licensed 30–45 second marked
-fixture passes the strict full repair/render/rescan gate and the same account
-also has a clean negative control. Re-enable one account at a time and retain
-human review for the first repaired outputs.
-
-The read-only `tools/watermark_qualify.py --accounts <handles>` reports each
-licensed account's stage on that path (rights, mark audit, fixtures, strict
-canary) and the single next step; the `watermark-qualifier` subagent
-(`.claude/agents/watermark-qualifier.md`) drives it from an isolated worktree.
-Neither enables cleanup or changes `.env`.
 
 ## Failure triage
 
@@ -173,29 +146,12 @@ The 2026-09-05 remediation closed the code-owned backlog:
    at startup unless a live scheduler or approval process owns their thread id.
 8. The operations snapshot reports the subscribe-cue before/after cohort and
    stays `collecting` until ten settled post-change 72-hour observations exist.
-9. The clean-plate backend decodes only the repair window plus donor margins and
-   reconstructs independent target frames across four bounded workers. The old
-   path computed the decode bounds but still dumped the entire source to PNG;
-   a 5.75-second live repair produced 2.2 GB before this correction. The exact
-   production replay now repairs all 301 target frames in about 210 seconds,
-   retains 14 donors with minimum depth 10, and guesses 0.0% of repaired pixels.
 10. Local Ollama text requests have a 300-second transport deadline. A server
     that stops producing without closing the response now fails inside the
     scheduler's hard cycle ceiling instead of consuming the rest of that window.
-11. Source-rejection entries include the complete watermark repair-policy
-    fingerprint. Changes to renderer/inpainting/verifier code, templates, backend,
-    clean-plate thresholds, worker count, or timeout automatically reopen a stale
-    `watermark_repair_unavailable` retirement.
-12. The private watermark canary is a versioned multi-fixture inventory. One
-    `full` fixture exercises cold detection, clean-plate repair, Remotion, final
-    media validation, and output rescan; short `detection` and `negative`
-    controls cover additional templates and false positives. Install/restart
-    runs the whole inventory before bootout.
-13. Canary results and render audit events carry the exact repair-policy
-    fingerprint. Operations reports pre-canary failures as historical, starts a
-    fresh active failure epoch only after a matching canary pass, and marks an
-    old pass stale after any relevant code, template, backend, or threshold
-    change.
+11. Source-rejection entries include the complete watermark handling-policy
+    fingerprint. Changes to renderer code, templates, or avoidance thresholds
+    automatically reopen a stale watermark retirement.
 14. TikTok Direct Post now includes the `is_aigc` declaration in its
     approval-bound request shape, but pipeline preflight rejects Direct Post for
     this cross-platform product. The live Inbox handoff remains the supported
@@ -214,7 +170,7 @@ The 2026-09-05 remediation closed the code-owned backlog:
     winner until both cohorts meet the configured sample floor and retention
     guardrail.
 18. `manage_launch_agent.py verify` now exercises runtime files, the exact route
-    preflight, watermark inventory, isolated queue transitions, unknown `.env`
+    preflight, isolated queue transitions, unknown `.env`
     keys, and a non-secret effective configuration manifest without changing
     launchd. Install runs the same additional queue gate.
 19. Supervisor health separates the launchd process from route readiness. The
@@ -236,13 +192,6 @@ The 2026-09-05 remediation closed the code-owned backlog:
 23. Backup creation and verification leave a private freshness receipt.
     Operations reports archive age and warns while the default key remains next
     to the ciphertext.
-24. Watermark hardening now includes opt-in local-contrast and multi-phase
-    templates, same-shot donor enforcement, strict per-frame residual blocking,
-    seam/flicker gates, digest-bound Telegram QA contact sheets, duration-aware
-    first-pass Remotion bitrate control, and an account/policy circuit breaker.
-    Repeated mechanical or reviewer-visible failures quarantine only the affected
-    cleanup policy and surface in operations status.
-
 25. Rights checks fail closed when a legacy active grant still contains the
     literal `FILL IN` licensor or evidence sentinel. `manage_rights.py audit`
     reports those rows alongside unsanctioned timezone-naive writes, and source
@@ -284,9 +233,7 @@ npm test --prefix watermark
 
 Do not run the full suite while `renderEdit.mjs` is active. Always run route
 preflight with the exact accounts and destination configuration before installing
-or restarting a production supervisor. Keep the private inventory current with
-`watermark_canary.py inventory` and `install`; deployment runs it automatically
-once `SOURCE_WATERMARK_CANARY_ENABLED=true`.
+or restarting a production supervisor.
 
 Run the combined non-mutating deployment check before install:
 

@@ -807,14 +807,14 @@ def test_approved_praise_does_not_activate_learned_complaints(tmp_path) -> None:
     assert "Preserve the source geometry" not in combined
 
 
-def test_watermark_feedback_allows_configured_rights_gated_repair(tmp_path) -> None:
+def test_watermark_feedback_requires_substitution_even_with_rights(tmp_path) -> None:
+    """Rights never unlock erasing a mark; a reported mark means a new source."""
+
     settings = Settings(
         mock_mode=True,
         reviewer_feedback_path=tmp_path / "reviewer_feedback.sqlite",
         source_rights_confirmed=True,
-        video_inpainting_backend="vsr_local",
         source_watermark_cleanup_accounts={"example_creator_d"},
-        vsr_license_reference="reviewed-test-license",
         _env_file=None,
     )
     FeedbackStore.from_settings(settings).record(
@@ -825,7 +825,7 @@ def test_watermark_feedback_allows_configured_rights_gated_repair(tmp_path) -> N
         )
     )
 
-    assert feedback_requires_clean_source_substitution(settings) is False
+    assert feedback_requires_clean_source_substitution(settings) is True
 
 
 def test_action_feedback_prioritizes_actual_tennis_action() -> None:

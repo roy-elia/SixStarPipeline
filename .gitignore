@@ -25,8 +25,6 @@ watermark-templates/
 *.wmpersist.pgm
 *.wmpersist.preview.png
 # Private marked-source deployment fixtures when configured outside runs/.
-watermark-canary/
-third_party/VideoSubtitleRemover/
 # Real-ESRGAN rescue weights, fetched by the operator rather than vendored.
 models/*.pth
 .langgraph_checkpoints.sqlite*
@@ -40,3 +38,11 @@ CLAUDE.local.md
 .claude/settings.local.json
 .vscode/
 .idea/
+
+# Local-only session handoffs and build artefacts.
+state/
+dist/
+
+# Large sign-off masters live outside the repository.
+watermark/*.mov
+watermark/AlcarazAttack_watermark_preview*.mp4

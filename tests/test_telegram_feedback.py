@@ -342,7 +342,7 @@ async def test_the_reason_button_outranks_the_classifier(
     """The reviewer knows why they rejected; their prose is only a hint.
 
     The text here classifies as a watermark complaint. The button says the edit
-    ran long. A repair driven by the text would inpaint a mark nobody minded and
+    ran long. A revision driven by the text would chase a mark nobody minded and
     leave the length alone.
     """
 

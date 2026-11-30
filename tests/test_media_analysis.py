@@ -462,7 +462,6 @@ async def test_native_ocr_uses_tesseract_only_when_configured(
     assert all(command[0] == "/opt/homebrew/bin/tesseract" for command in commands)
 
 
-
 def _ocr_service(engine: str) -> SourceMediaAnalysisService:
     service = object.__new__(SourceMediaAnalysisService)
     service.settings = Settings(
@@ -825,50 +824,6 @@ async def test_detailed_analysis_preserves_watermark_rejection_for_recovery(
     assert result.rejected[0].reason == FOREIGN_WATERMARK_REJECTION_REASON
     assert result.rejected[0].match_profile == expected_profile
     assert downloader.full_discards == 1
-
-
-@pytest.mark.asyncio
-async def test_configured_inpainting_accepts_approved_watermarked_source(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path,
-) -> None:
-    downloader = _PreviewDownloader(tmp_path)
-    settings = _preview_settings(tmp_path).model_copy(
-        update={
-            "source_preview_enabled": False,
-            "reviewer_feedback_path": tmp_path / "reviewer_feedback.sqlite",
-            "source_rights_confirmed": True,
-            "source_watermark_cleanup_accounts": {"example_creator_d"},
-            "video_inpainting_backend": "vsr_local",
-            "vsr_license_reference": "reviewed-test-license",
-        }
-    )
-    service = SourceMediaAnalysisService(settings=settings, downloader=downloader)
-    source = _long_source().model_copy(update={"origin_account": "example_creator_d"})
-    analysis = _window_analysis(active_point=True).model_copy(
-        update={
-            "visual_assessment": _visual_assessment(
-                foreign_watermark_visible=True,
-            )
-        }
-    )
-
-    async def fake_analyze(*_args: object, **_kwargs: object) -> SourceMediaAnalysis:
-        return analysis
-
-    monkeypatch.setattr(service, "analyze_file", fake_analyze)
-
-    result = await service.analyze_candidates_detailed([source])
-    await service.aclose()
-
-    assert len(result.accepted) == 1
-    accepted_assessment = result.accepted[0].media_analysis
-    assert accepted_assessment is not None
-    assert accepted_assessment.visual_assessment is not None
-    assert accepted_assessment.visual_assessment.foreign_watermark_visible is True
-    assert any("rights-gated watermark repair" in log for log in result.logs)
-    assert downloader.full_approvals == 1
-    assert downloader.full_discards == 0
 
 
 @pytest.mark.asyncio
@@ -1248,7 +1203,6 @@ async def test_genuine_analysis_failure_stays_out_of_the_skip_list(
     assert len(result.rejected) == 1
     assert result.rejected[0].reason.startswith("local analysis failed (RuntimeError")
     assert SourceRejectionCache(settings).is_rejected(_long_source()) is False
-
 
 
 @pytest.mark.asyncio
@@ -3475,8 +3429,6 @@ def test_framing_confirmation_cannot_override_strong_crop_rejection() -> None:
 
     assert not service._assessment_needs_framing_confirmation(rejected)
     assert service._apply_framing_confirmation(rejected, confirmation) == rejected
-
-
 
 
 def test_semantic_gate_rejects_preedited_ranking_graphics() -> None:

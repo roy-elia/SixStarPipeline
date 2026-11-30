@@ -1,4 +1,4 @@
-"""Pydantic data contracts for the Alcaraz Attack pipeline.
+"""Pydantic data contracts for the Six Star pipeline.
 
 This module defines only structural handoff schemas and graph state. It does
 not contain API clients, orchestration nodes, or business workflow execution.

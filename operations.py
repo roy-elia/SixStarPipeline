@@ -24,7 +24,7 @@ from services.operations_status import (
 HTML = b"""<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width">
 <title>Pipeline Operations</title><link rel="stylesheet" href="/styles.css"></head>
-<body><header><div><p class="eyebrow">ALCARAZ ATTACK</p><h1>Pipeline operations</h1></div>
+<body><header><div><p class="eyebrow">SIX STAR</p><h1>Pipeline operations</h1></div>
 <div id="overall" class="state">Loading</div></header>
 <main>
 <section><h2>Safety and schedule</h2><div id="safety" class="metrics"></div></section>

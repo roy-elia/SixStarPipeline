@@ -255,7 +255,7 @@ def _report_last_failure() -> None:
 
 
 def main() -> int:
-    print(f"Alcaraz Attack Pipeline diagnostic — {datetime.now(timezone.utc).isoformat()}")
+    print(f"Six Star Pipeline diagnostic — {datetime.now(timezone.utc).isoformat()}")
     print(f"project: {PROJECT_DIR}")
     settings = _load_settings()
     _report_rights(settings)

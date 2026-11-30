@@ -1,4 +1,4 @@
-"""CLI runner for starting the Alcaraz Attack LangGraph workflow."""
+"""CLI runner for starting the Six Star LangGraph workflow."""
 
 from __future__ import annotations
 
@@ -111,13 +111,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--discovery-mode",
         choices=[mode.value for mode in DiscoveryMode],
         default=None,
-        help="Profile discovery or TikTok tennis search. Defaults from the route.",
+        help="Profile discovery or TikTok search. Defaults from the route.",
     )
     parser.add_argument(
         "--queries",
         nargs="+",
         default=[],
-        help="TikTok search queries. Curated tennis-moment queries are used by default.",
+        help="TikTok search queries. Curated GTA 6 gameplay queries are used by default.",
     )
     parser.add_argument(
         "--route",

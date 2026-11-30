@@ -23,9 +23,9 @@ collector:
 discovery:
   enabled: false
   queries:
-    - tennis highlights shorts
-    - alcaraz shorts
-    - tennis point of the day
+    - GTA 6 gameplay shorts
+    - GTA 6 funny moments
+    - GTA 6 police chase
   max_queries_per_week: 3
   max_results_per_query: 25
   published_within_days: 30

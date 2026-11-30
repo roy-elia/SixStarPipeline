@@ -23,7 +23,7 @@
     "@types/react": "19.3.0",
     "@types/web": "0.0.367",
     "eslint": "9.39.4",
-    "prettier": "3.8.1",
+    "prettier": "3.10.1",
     "typescript": "5.9.3"
   },
   "scripts": {

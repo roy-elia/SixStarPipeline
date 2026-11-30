@@ -560,7 +560,7 @@ Management CLIs: `manage_launch_agent.py`, `manage_remotion_runtime.py`,
 `manage_rights.py`, `manage_sources.py`,
 `manage_watermark_templates.py`, `authorize_youtube.py`, `authorize_tiktok.py`,
 `backup_private_state.py`, `retry_publish.py`,
-`initialize_canary_environment.py`, `diagnose_watermark.py`.
+`diagnose_watermark.py`.
 
 Sidecar workers: `feedback_worker.py`, `performance_worker.py`,
 `publish_queue_worker.py`, `source_health_worker.py`, `source_prospect_worker.py`,

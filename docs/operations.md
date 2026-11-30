@@ -21,7 +21,7 @@ the GTA 6 deployment; see
 for what it runs.
 
 An approval-gated LangGraph pipeline for repurposing **authorized** short-form
-tennis footage between YouTube Shorts and TikTok.
+GTA 6 gameplay footage between YouTube Shorts and TikTok.
 
 ## What it does
 

@@ -51,7 +51,7 @@ worktrees were sitting in exactly that state. On 2026-09-05 `main` was
 fast-forwarded to that branch, the workflow moved onto it, and
 `claude/review-fixes` was retired.
 
-`docs/next-steps.md`, `docs/archive/2026-08-24-session-handoff.md` and the plans under
+`docs/next-steps.md` and the plans under
 `docs/plans/` still name `claude/review-fixes`. They are dated records of
 what was true when they were written and were deliberately left alone; read
 `claude/review-fixes` as `main` in them.

@@ -18,7 +18,7 @@ Orientation, in the order you are likely to need it:
 
 ## Token and context efficiency
 
-- Fresh session: read only `state/sixstar-pipeline/HANDOFF.md` first when it exists. Do not load old chat history unless the handoff says it is necessary.
+- Fresh session: read only the local, untracked `state/sixstar-pipeline/HANDOFF.md` first when it exists. Do not load old chat history unless the handoff says it is necessary.
 - Keep replies and tool output concise.
 - Never print or read more than 200 lines of a file at once; use named ranges.
 - Use `rg -m 20` for discovery.

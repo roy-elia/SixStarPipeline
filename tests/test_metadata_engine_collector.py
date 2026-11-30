@@ -52,7 +52,7 @@ class FakeYouTube:
         path = request.url.path.rsplit("/", 1)[-1]
         params = request.url.params
         if path == "channels":
-            assert params["forHandle"] == "@example_creator_q"
+            assert params["forHandle"] == "@example_channel"
             return httpx.Response(
                 200,
                 json={
@@ -114,7 +114,7 @@ def test_tags_field_length_counts_commas_and_quoted_spaces() -> None:
 
 def test_collect_stores_videos_flags_shorts_and_logs_quota(store: Store) -> None:
     fake = FakeYouTube()
-    config = EngineConfig(channels=["@example_creator_q"])
+    config = EngineConfig(channels=["@example_channel"])
     summary = collector.collect(config, store, _client(store, fake), clock=lambda: NOW)
 
     assert summary.videos_new == 3
@@ -132,7 +132,7 @@ def test_collect_stores_videos_flags_shorts_and_logs_quota(store: Store) -> None
 
 def test_second_collect_refetches_only_young_videos(store: Store) -> None:
     fake = FakeYouTube()
-    config = EngineConfig(channels=["@example_creator_q"])
+    config = EngineConfig(channels=["@example_channel"])
     collector.collect(config, store, _client(store, fake), clock=lambda: NOW)
     fake.requests.clear()
 
@@ -149,7 +149,7 @@ def test_second_collect_refetches_only_young_videos(store: Store) -> None:
 
 def test_collect_stops_gracefully_at_budget(store: Store) -> None:
     fake = FakeYouTube()
-    config = EngineConfig(channels=["@example_creator_q"])
+    config = EngineConfig(channels=["@example_channel"])
     summary = collector.collect(config, store, _client(store, fake, budget=2), clock=lambda: NOW)
 
     assert summary.stopped_reason is not None
@@ -171,10 +171,10 @@ def test_quota_meter_counts_the_pacific_day(store: Store) -> None:
 def test_discover_proposes_candidates_and_respects_weekly_cap(store: Store) -> None:
     fake = FakeYouTube()
     store.upsert_channel(
-        channel_id="UCaaa", seed="@example_creator_q", title="Seed", uploads_playlist_id="UUaaa",
+        channel_id="UCaaa", seed="@example_channel", title="Seed", uploads_playlist_id="UUaaa",
         subscriber_count=None, now=NOW,
     )
-    config = EngineConfig(channels=["@example_creator_q"])
+    config = EngineConfig(channels=["@example_channel"])
     config.discovery.enabled = True
     config.discovery.queries = ["q1", "q2", "q3"]
     config.discovery.max_queries_per_week = 2
@@ -187,7 +187,7 @@ def test_discover_proposes_candidates_and_respects_weekly_cap(store: Store) -> N
     assert [row["channel_id"] for row in store.candidates()] == ["UCnew"]
     assert store.candidates()[0]["hits"] == 2
     # Seeds are untouched: discovery never writes to the config.
-    assert config.channels == ["@example_creator_q"]
+    assert config.channels == ["@example_channel"]
     # The cap holds for the rest of the week.
     again = discovery.discover(config, store, _client(store, fake), clock=lambda: NOW)
     assert again.queries_run == []

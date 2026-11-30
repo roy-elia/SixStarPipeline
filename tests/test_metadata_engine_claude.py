@@ -479,7 +479,7 @@ def cli_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(cli, "_pipeline_settings", lambda: settings)
     path = tmp_path / "sources.yaml"
     path.write_text(
-        "channels: ['@example_creator_q']\n"
+        "channels: ['@example_channel']\n"
         f"storage:\n  database: {tmp_path / 'db.sqlite3'}\n  playbook_dir: {tmp_path / 'pb'}\n"
     )
     return path

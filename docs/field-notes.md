@@ -761,7 +761,7 @@ synthetic injected marks.
 | Account | What is on screen | Verdict |
 |---|---|---|
 | `@example_creator_d` | MADE BY EXAMPLE_CREATOR_D | mark, ~3 s at t≈19–21 s, 2 of 4 clips |
-| `@example_creator_r` | EXAMPLE_CREATOR_Q | mark, 4 of 4 |
+| `@Example_Creator_Q` | EXAMPLE_CREATOR_Q | mark, 4 of 4 |
 | `@example_creator_f` | example_creator_f | mark, 4 of 4 |
 | `@example_creator_g` | EXAMPLE_CREATOR_G | mark, 4 of 4 |
 | `@example_creator_n` | example_creator_r | mark, persistent — the only always-on one found |
@@ -800,7 +800,7 @@ Template audit, 2026-08-31, one clip each through the production scan:
 | `example_creator_n` | yes | 2 regions | healthy |
 | `example_creator_e` | yes, bright | was 0 → fixed | template was stale; recaptured |
 | `example_creator_f` | none (caption edit) | 0 | correct |
-| `example_creator_r` | none (caption + broadcast) | 0 | correct |
+| `example_creator_q` | none (caption + broadcast) | 0 | correct |
 
 ### The 2026-10-23 TikTok sources: one mark, and templates cannot follow it
 
@@ -810,7 +810,7 @@ Audited 2026-10-24, five clips per account (the newest five of eight for
 
 | Account | What is on screen | Verdict |
 |---|---|---|
-| `example_creator_p` | centred burned-in captions | captioned edit, no template |
+| `example_creator_r` | centred burned-in captions | captioned edit, no template |
 | `example_creator_k` | lyric-style text over cuts from many sources | captioned edit, no template |
 | `example_creator_s` | landscape compilations, subtitles, an ATP Tour broadcast bug | captioned edit, no template |
 | `example_creator_d_` | heavy subtitles; its own "MADE BY EXAMPLE_CREATOR_D" tag for about 1 s, moving between clips | captioned edit, no stable mark |
@@ -1382,26 +1382,6 @@ suppress the inapplicable scope-verification action only when
 `YOUTUBE_OAUTH_PERSONAL_USE_ONLY=true`; they never report the scopes as approved.
 The same surfaces report TikTok Inbox completion or Direct Post product
 ineligibility.
-
-### Relocation — resolved
-
-Roy moved and lives on Montreal time as of 2026-08-26. The `.env` transition
-(`Asia/Nicosia` → `America/Toronto` at 2026-08-25T04:00:00Z) was real and fired
-cleanly: live settings resolve `scheduler_timezone_at(now) = America/Toronto`, the
-Mac is on America/Toronto, and both supervisors started with the transition lines
-already in `.env`, so no restart was needed. Posting window is 17:00–20:00 Eastern
-(21:00–00:00 UTC in summer). Montreal and Toronto share the IANA zone.
-
-Two footnotes:
-
-1. `.env` still reads base = Nicosia plus the transition pair — functionally
-   permanent-Toronto, cosmetic only. Folding it means setting
-   `SCHEDULER_TIMEZONE=America/Toronto` and deleting **both** transition lines; the
-   validator rejects `after == base`.
-2. When EST starts 2026-11-01 the window becomes 22:00–01:00 UTC, so the
-   scheduler's UTC-day discovery budget and cadence counters reset mid-window at
-   19:00 EST. The post cap counts from *local* midnight so visible posting stays
-   1/day; worst case is extra discovery spend in the 19:00–20:00 EST hour.
 
 ### Datacenter IPs need TikTok impersonation; YouTube yt-dlp is bot-walled — measured 2026-10-11
 

@@ -223,7 +223,6 @@ async def test_exhausting_the_attempts_reports_every_one_of_them(
     assert len(attempts) == 2
     assert [name for name, _ in events] == ["render_failed"]
     assert events[0][1]["attempts"] == 2
-    assert len(events[0][1]["repair_policy_fingerprint"]) == 64
     assert update["current_stage"] == PipelineStage.FAILED.value
 
 
@@ -233,10 +232,8 @@ def _unrepairable() -> RenderedAsset:
         render_id="render-watermark",
         output_path=None,
         error_message=(
-            "SourceMarkUnrepairable: clean-plate could not repair the 1 detected "
-            "source watermark region(s), and it could not be framed out either: "
-            "clean-plate verification refused it - subject: 20 frame(s) changed "
-            "pixels on the moving subject; worst 1665 px at frame 1206"
+            "SourceMarkUnrepairable: detected a source watermark that no clean "
+            "window avoids and that cannot be framed out"
         ),
         source_mark_unrepairable=True,
     )
@@ -248,10 +245,8 @@ async def test_an_unremovable_watermark_is_not_retried(
 ) -> None:
     """The retry exists for contention, and this is not that.
 
-    The mark either comes out of this footage or it does not; a second attempt
-    re-downloads, re-scans and re-repairs to reach the identical answer. With a
-    clean-plate pass in the chain that is another ~12 minutes of every core,
-    inside a cycle the scheduler kills at 30.
+    The mark is either avoidable in this footage or it is not; a second attempt
+    re-downloads and re-scans to reach the identical answer.
     """
 
     attempts = _install(

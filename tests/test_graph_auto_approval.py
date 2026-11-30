@@ -74,13 +74,6 @@ def test_a_mark_the_edit_moved_away_from_needs_no_review(
     assert grant is not None and resolution in grant
 
 
-def test_a_repaired_mark_still_goes_to_a_human(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Synthesised pixels are exactly what a reviewer is for."""
-
-    _enable(monkeypatch)
-    assert pipeline_graph._auto_approval_grant(_state("repaired")) is None
-
-
 def test_a_render_with_no_mark_is_not_swallowed(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -101,7 +94,7 @@ def test_nothing_is_auto_approved_while_the_setting_is_off(
     settings = Settings(mock_mode=True, audit_enabled=False, _env_file=None)
     assert settings.auto_approve_avoided_source_marks is False
     monkeypatch.setattr(pipeline_graph, "get_settings", lambda: settings)
-    for resolution in ("shifted", "trimmed", "cropped", "repaired", None):
+    for resolution in ("shifted", "trimmed", "cropped", None):
         assert pipeline_graph._auto_approval_grant(_state(resolution)) is None
 
 
@@ -145,7 +138,7 @@ def test_the_node_skips_the_interrupt_and_records_why(
     assert events[0][1]["source_mark_resolution"] == "trimmed"
 
 
-def test_a_repaired_render_still_reaches_the_interrupt(
+def test_a_render_with_no_mark_still_reaches_the_interrupt(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     _enable(monkeypatch)
@@ -159,5 +152,5 @@ def test_a_repaired_render_still_reaches_the_interrupt(
 
     monkeypatch.setattr(pipeline_graph, "interrupt", _interrupt)
     with pytest.raises(RuntimeError, match="stop here"):
-        pipeline_graph.human_approval_node(_state("repaired"))
+        pipeline_graph.human_approval_node(_state(None))
     assert reached == [True]

@@ -36,7 +36,6 @@ from services.publisher import (
 )
 from services.youtube_performance import REQUIRED_YOUTUBE_PERFORMANCE_SCOPES
 from services.rights_ledger import RightsLedger
-from services.gpu_tunnel import GpuTunnelError, GpuTunnelService
 from services.media_analysis import ocr_engine_unavailable_reason
 from services.publisher_host import (
     PublisherHostError,
@@ -161,15 +160,6 @@ class PreflightService:
         if not self.settings.use_mock_renderer:
             self._validate_local_renderer()
             checks.append("local media and Remotion executables available")
-            if self.settings.gpu_tunnel_enabled:
-                tunnel = GpuTunnelService(self.settings)
-                try:
-                    await tunnel.ensure_running()
-                except GpuTunnelError as exc:
-                    raise ValueError(str(exc)) from None
-                finally:
-                    await tunnel.aclose()
-                checks.append("private GPU SSH tunnel available")
             if (
                 self.settings.source_vision_enabled
                 and self.settings.source_vision_provider == "ollama"

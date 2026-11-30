@@ -8,6 +8,8 @@ tags: []
 ---
 # Warm recovery kit
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Keep the recovery kit off the pipeline Mac and test it quarterly. It consists of:
 
 - the newest verified `.aapbackup` archive;

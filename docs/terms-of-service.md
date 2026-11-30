@@ -1,16 +1,16 @@
 ---
 owner: roy-elia
 status: needs-review
-review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and renamed to Six Star Pipeline; wording otherwise unchanged and not yet reviewed by the owner.
 last_updated: 2026-11-24
 source_of_truth: local
 tags: []
 ---
-# Alcaraz Attack Pipeline Terms of Service
+# Six Star Pipeline Terms of Service
 
 Effective date: September 11, 2026
 
-Alcaraz Attack Pipeline is a private content-management and publishing tool used
+Six Star Pipeline is a private content-management and publishing tool used
 to prepare and publish authorized short-form video content to connected social
 media accounts.
 

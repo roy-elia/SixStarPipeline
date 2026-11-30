@@ -8,10 +8,12 @@ tags: []
 ---
 # Source scout measurer
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 `scout_measure.py` measures public TikTok profiles so source candidates can be ranked with numbers. It is metadata-only and report-only.
 
 ```bash
-.venv/bin/python scout_measure.py --accounts example_creator_k example_creator_p --floors 5000 15000 50000
+.venv/bin/python scout_measure.py --accounts example_creator_k example_creator_r --floors 5000 15000 50000
 .venv/bin/python scout_measure.py --accounts-file handles.txt   # one handle per line, # comments allowed
 ```
 

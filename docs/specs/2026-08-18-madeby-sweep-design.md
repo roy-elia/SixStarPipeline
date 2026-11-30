@@ -8,6 +8,8 @@ tags: []
 ---
 # Sign-off tag: bar-sweep rebuild
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Rebuild the `AlcarazMadeBy` sign-off so it reads like the mark on `@example_creator_d`,
 the channel's strongest-performing discovery source, and carries the Alcaraz
 Attack fire ramp instead of the current chrome.

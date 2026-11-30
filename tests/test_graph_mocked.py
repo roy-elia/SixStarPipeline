@@ -31,7 +31,6 @@ from models import (
     TikTokPostConsent,
     TikTokPrivacyLevel,
     VideoEditClip,
-    WatermarkRepairQA,
     YouTubeChannelIdentity,
     YouTubePostDisclosure,
     YouTubePlaylist,
@@ -3278,7 +3277,7 @@ async def test_optimizer_drops_promotional_tokens_from_local_model_output(
             "title": "Lucia police chase jump bit.ly/xyz",
             "caption": (
                 "Alcaraz reads the return early. Follow @rivalhandle on "
-                "www.rival.tv and mail promo@example-rival.net for more."
+                "www.example-rival.tv and mail promo@example-rival.net for more."
             ),
         }
     )
@@ -3448,11 +3447,11 @@ async def test_render_records_source_mark_cleanup_for_the_approval_gate(
     tmp_path,
     creative_brief: CreativeBrief,
 ) -> None:
-    class InpaintingVideoRenderService:
+    class AvoidingVideoRenderService:
         def __init__(self, *args: object, **kwargs: object) -> None:
             return None
 
-        async def __aenter__(self) -> "InpaintingVideoRenderService":
+        async def __aenter__(self) -> "AvoidingVideoRenderService":
             return self
 
         async def __aexit__(self, *_exc_info: object) -> None:
@@ -3471,15 +3470,15 @@ async def test_render_records_source_mark_cleanup_for_the_approval_gate(
                 output_path="runs/render-disclosure/video.mp4",
                 content_sha256="e" * 64,
                 processing_notes=[
-                    "Applied rights-gated ProPainter inpainting to 1 bounded "
-                    "source region(s)."
+                    "Moved the edit 2.00s later onto footage the source mark "
+                    "never covered."
                 ],
             )
 
     monkeypatch.setattr(
         pipeline_graph,
         "VideoRenderService",
-        InpaintingVideoRenderService,
+        AvoidingVideoRenderService,
     )
     monkeypatch.setattr(
         pipeline_graph,
@@ -3504,7 +3503,7 @@ async def test_render_records_source_mark_cleanup_for_the_approval_gate(
     update = await pipeline_graph.render_node(state)
 
     processing_notes = update["render_output"]["processing_notes"]
-    assert "ProPainter inpainting" in processing_notes[0]
+    assert "never covered" in processing_notes[0]
     # Disclosure reports what the renderer actually did, nothing more. Appending
     # a cleanup note because the account is merely allowlisted claimed an edit
     # on renders where the detector never ran, which reads to a reviewer as a cut.
@@ -3522,7 +3521,7 @@ async def test_render_records_source_mark_cleanup_for_the_approval_gate(
         )
     )
     assert "Processing applied:" in summary
-    assert "ProPainter inpainting" in summary
+    assert "never covered" in summary
     assert "cleaned the configured center-bottom source mark" not in summary
 
 
@@ -3916,7 +3915,7 @@ def test_approval_digest_covers_per_run_youtube_disclosure() -> None:
 
 
 @pytest.mark.asyncio
-async def test_youtube_publication_options_disclose_repaired_pixels(
+async def test_youtube_publication_options_disclose_no_replacement_pixels(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path,
 ) -> None:
@@ -3966,10 +3965,10 @@ async def test_youtube_publication_options_disclose_repaired_pixels(
         active_brief=brief,
         render_output=RenderedAsset(
             provider=RenderProvider.REMOTION,
-            render_id="render-repaired",
+            render_id="render-trimmed",
             output_path="/tmp/render.mp4",
             content_sha256="a" * 64,
-            source_mark_resolution="repaired",
+            source_mark_resolution="trimmed",
         ),
         optimized_metadata={
             Platform.YOUTUBE_SHORTS: OptimizedMetadata(
@@ -3982,8 +3981,8 @@ async def test_youtube_publication_options_disclose_repaired_pixels(
 
     update = await pipeline_graph.publication_options_node(state)
 
-    assert update["youtube_post_disclosure"]["contains_synthetic_media"] is True
-    assert "replacement pixels" in update["youtube_post_disclosure"]["reason"]
+    assert update["youtube_post_disclosure"]["contains_synthetic_media"] is False
+    assert "no generated video" in update["youtube_post_disclosure"]["reason"]
 
 
 @pytest.mark.asyncio
@@ -4219,8 +4218,8 @@ def test_short_processing_disclosures_are_shown_in_full(
             output_path="runs/render-normal.mp4",
             content_sha256="c" * 64,
             processing_notes=[
-                "Applied rights-gated ProPainter inpainting to 1 bounded source region(s).",
-                "ProPainter licence basis: reviewed-test-license.",
+                "Re-encoded the HEVC source to H.264 so the renderer could decode every frame.",
+                "Framed the source mark out by cropping to 1080x1330.",
             ],
         ),
     )
@@ -4228,60 +4227,8 @@ def test_short_processing_disclosures_are_shown_in_full(
     block = pipeline_graph._processing_notes_summary(state)
 
     assert "further note(s)" not in block
-    assert "- Applied rights-gated ProPainter inpainting to 1 bounded source region(s)." in block
-    assert "- ProPainter licence basis: reviewed-test-license." in block
-
-
-def test_independent_repair_qa_is_shown_in_the_telegram_summary(
-    creative_brief: CreativeBrief,
-) -> None:
-    qa = WatermarkRepairQA(
-        profile="strict",
-        regions_checked=1,
-        frames_checked=1800,
-        frames_repaired=301,
-        frames_without_donor=0,
-        max_subject_pixels=0,
-        subject_pixels_limit=0,
-        worst_guessed_share=0.0,
-        guessed_share_limit=0.0,
-        min_donor_depth=10,
-        donor_depth_minimum=10,
-        checks_passed=["subject", "containment", "coverage", "timing"],
-        evidence_sha256="d" * 64,
-    )
-    state = PipelineState(
-        source_platform=Platform.YOUTUBE_SHORTS,
-        destination_platform=Platform.TIKTOK,
-        target_accounts=["example_creator_i"],
-        active_brief=creative_brief,
-        render_output=RenderedAsset(
-            provider=RenderProvider.REMOTION,
-            render_id="render-qa",
-            output_path="runs/render-qa.mp4",
-            content_sha256="c" * 64,
-            source_mark_resolution="repaired",
-            watermark_repair_qa=qa,
-        ),
-    )
-
-    summary = pipeline_graph._brief_summary(state)
-
-    assert "Independent watermark-repair QA:" in summary
-    assert "Moving-subject contact: 0px (limit 0px)" in summary
-    assert "Invented fill: 0.000% (limit 0.000%)" in summary
-    assert qa.evidence_sha256 in summary
-    assert pipeline_graph._approval_payload_sha256(state) != (
-        pipeline_graph._approval_payload_sha256(
-            state.model_copy(
-                update={
-                    "render_output": state.render_output.model_copy(
-                        update={"watermark_repair_qa": None}
-                    )
-                }
-            )
-        )
-    )
+    assert "- Re-encoded the HEVC source to H.264 so the renderer could decode every frame." in block
+    assert "- Framed the source mark out by cropping to 1080x1330." in block
 
 
 def _attribution_settings(tmp_path, **updates) -> Settings:
@@ -4565,7 +4512,6 @@ async def test_publish_revalidation_blocks_a_newly_attributed_grant(
 
     with pytest.raises(PermissionError, match="requires source attribution"):
         await pipeline_graph.publish_node(_approved_tiktok_state(creative_brief))
-
 
 
 def _record_other_publisher(path: Path) -> None:
@@ -5129,7 +5075,7 @@ async def test_scout_discovery_failure_audit_names_class_and_message(
     """scout_failed must carry a diagnostic payload, not {}.
 
     13 of 25 runs died at discovery with an empty payload
-    (docs/archive/2026-08-24-session-handoff.md section 5), so the audit trail could
+    (a 2026-08-24 session handoff), so the audit trail could
     not say whether the scraper broke or the pool was merely barren. The
     message may embed provider URLs, so it is redacted before it is stored.
     """

@@ -3,6 +3,7 @@
 ## Files
 
     AlcarazAttack_watermark_ALPHA.mov      ProRes 4444 + alpha, 1215x2160, 60fps, 286 frames (4.77s)
+                                           (47 MB master, kept outside the repository)
     AlcarazAttack_watermark_preview.mp4    920x280 preview of the band, CRF 14
     AlcarazAttack_watermark.comp           the Fusion composition, portable copy
     awm4/                                  the 286 source PNGs (RGBA) — keep as master

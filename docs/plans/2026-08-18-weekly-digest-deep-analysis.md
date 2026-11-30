@@ -8,6 +8,8 @@ tags: []
 ---
 # Weekly Digest Deep Analysis Implementation Plan
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Turn the weekly digest from a report of what happened into one that says what to change, backed by measured rules, delivered as a short Telegram message plus a self-contained HTML report attached as a document.

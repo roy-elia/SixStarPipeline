@@ -1,12 +1,9 @@
-"""Choose a clean stretch of source rather than repairing a marked one.
+"""Choose a clean stretch of source rather than using a marked one.
 
-Repair over live footage cannot be made clean. The inpainting mask is a
-bounding rectangle, so whatever shares the box with the mark - a broadcast
-scoreboard, in the measured case - is erased alongside it and replaced by
-invented pixels. Trimming past a mark has no such cost: those frames never
-carried it, so there is nothing to reconstruct and nothing to smear.
+The pipeline never erases or paints over another creator's mark. Moving or
+trimming the edit past a mark changes no pixel: those frames never carried it.
 
-This module answers the one question that decides between the two: given the
+This module answers the one question that decides it: given the
 marks the detector actually found, is there a nearby stretch the same edit
 would fit into cleanly? It is deliberately free of I/O and of renderer types so
 the rule can be exercised directly.
@@ -131,15 +128,11 @@ def clean_window_trim(
 
     ``clean_window_offset`` preserves the edit's length and moves it whole. When
     the mark sits far enough inside the scanned range that no whole-edit shift
-    clears it, the choice left is between a shorter clean edit and repairing
-    over live footage. Measured on @example_creator_c/7000000000000000015, repair was the
-    worse of the two by a wide margin: the mark sat over a moving player for
-    five seconds and removing it erased his legs, while the same source held an
-    unmarked 14.4s run that needed no reconstruction at all.
+    clears it, a shorter clean edit is the next choice.
 
     Never lengthens the edit, and never returns a run shorter than
     ``minimum_seconds`` - a clip too short to post is not an improvement on a
-    marked one, and the caller still has repair and crop to try. Ties go to the
+    marked one, and the caller still has the crop to try. Ties go to the
     run nearest the strategist's original start, for the same reason the shift
     is tried nearest-first: the chosen moment is an editorial decision and the
     mark is the only reason to overrule it.

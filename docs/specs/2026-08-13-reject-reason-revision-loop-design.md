@@ -8,6 +8,8 @@ tags: []
 ---
 # Reject-with-reason revision loop
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Date: 2026-08-13
 Status: implemented, both phases
 

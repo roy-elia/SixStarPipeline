@@ -1,1 +1,1 @@
-"""AI agent nodes for the Alcaraz Attack pipeline."""
+"""AI agent nodes for the Six Star pipeline."""

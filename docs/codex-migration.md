@@ -8,6 +8,8 @@ tags: []
 ---
 # Moving this project to Codex
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 What was tied to Claude Code, what carries over untouched, what has to be rebuilt,
 and what protection is lost in the move.
 
@@ -127,8 +129,8 @@ These are not in the repo anywhere else.
 | Live branch | `main` — the trunk, the GitHub default, and what the main checkout is on. It was an empty initial commit until 2026-09-05, when the trunk moved onto it from `claude/review-fixes`. Older docs still name the old branch. |
 | Runtime Python | `~/AlcarazAttackPipeline/.venv/bin/python` (3.11.0) |
 | Shell Python | pyenv 3.10.14 — **7 tests fail under it**, see `AGENTS.md` §5 |
-| Inpainting Python | `.venv-vsr` — this is the one with cv2 and torch |
-| Ad-hoc cv2/numpy | `~/.pyenv/shims/python3` (3.10, cv2 4.10, numpy 2.2) |
+| Upscale Python | `.venv-vsr` — this is the one with cv2 and torch |
+| Ad-hoc cv2/numpy | `$HOME/.pyenv/shims/python3` (3.10, cv2 4.10, numpy 2.2) |
 | FFmpeg for the watermark prefilter | `/opt/homebrew/bin/ffmpeg` — `npx remotion ffmpeg` cannot do it |
 | OCR | macOS Vision via `services/macos_vision_ocr.swift` (Tesseract is explicit fallback only) |
 | Local models | Ollama: `qwen2.5:7b`, `qwen2.5vl:3b` — both hard preflight requirements |

@@ -8,6 +8,8 @@ tags: []
 ---
 # Google OAuth scope verification
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Current as of 2026-09-12. The OAuth audience is in Production and the existing
 token is healthy. Google refused the completed scope-verification submission
 because the truthful pre-submission answer is “Personal use only.” That is not a

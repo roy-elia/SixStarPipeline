@@ -8,6 +8,8 @@ tags: []
 ---
 # YouTube Analytics and Reporting compliance audit
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Submit this only through Google's official YouTube API Services audit process.
 The operator must confirm every account, legal, and contact field; repository
 automation must not submit it.

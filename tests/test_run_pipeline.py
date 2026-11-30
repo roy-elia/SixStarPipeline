@@ -415,7 +415,7 @@ def test_terminal_failure_classifies_watermark_removal() -> None:
         {
             "current_stage": "failed",
             "render_output": {
-                "error_message": "clean-plate could not repair the watermark",
+                "error_message": "the watermark could not be avoided",
                 "source_mark_unrepairable": True,
             },
         },
@@ -424,7 +424,7 @@ def test_terminal_failure_classifies_watermark_removal() -> None:
 
     assert failure == {
         "category": "watermark_removal",
-        "summary": "clean-plate could not repair the watermark",
+        "summary": "the watermark could not be avoided",
     }
 
 

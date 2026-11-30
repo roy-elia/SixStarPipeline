@@ -1319,9 +1319,6 @@ def _set_child_artifact_environment(runs_dir: Path) -> None:
             "YOUTUBE_PERFORMANCE_LEDGER_PATH": str(
                 runs_dir / "youtube_performance.sqlite"
             ),
-            "SOURCE_WATERMARK_QUARANTINE_PATH": str(
-                runs_dir / "watermark-quarantine.sqlite"
-            ),
         }
     )
 

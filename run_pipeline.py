@@ -1,4 +1,4 @@
-"""CLI runner for starting the Alcaraz Attack LangGraph workflow."""
+"""CLI runner for starting the Six Star LangGraph workflow."""
 
 from __future__ import annotations
 
@@ -68,10 +68,10 @@ DEFAULT_TIKTOK_SEARCH_QUERIES = [
 # on YouTube. Handle drift is per platform - example_creator_b is dead on TikTok and is
 # the live YouTube channel - so the mapping only applies to YouTube discovery.
 YOUTUBE_PROFILE_ALIASES = {
-    "alcaraz aep": "example_creator_b",
+    "example creator b": "example_creator_b",
     "example_creator_a": "example_creator_b",
     "example_creator_i": "example_creator_b",
-    "sinner aep": "example_creator_d",
+    "example creator d": "example_creator_d",
     "example_creator_j": "example_creator_d",
 }
 
@@ -111,13 +111,13 @@ def parse_args(argv: Sequence[str] | None = None) -> argparse.Namespace:
         "--discovery-mode",
         choices=[mode.value for mode in DiscoveryMode],
         default=None,
-        help="Profile discovery or TikTok tennis search. Defaults from the route.",
+        help="Profile discovery or TikTok search. Defaults from the route.",
     )
     parser.add_argument(
         "--queries",
         nargs="+",
         default=[],
-        help="TikTok search queries. Curated tennis-moment queries are used by default.",
+        help="TikTok search queries. Curated GTA 6 gameplay queries are used by default.",
     )
     parser.add_argument(
         "--route",

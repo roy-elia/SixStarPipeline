@@ -21,8 +21,6 @@ from services.reviewer_feedback import (
 )
 from services.run_budget import BudgetExceeded, DailyCeilings, RunBudget
 from services.telegram import TelegramReviewSession
-from services.watermark_policy import watermark_repair_policy_fingerprint
-from services.watermark_quarantine import WatermarkQuarantineStore
 
 
 def _live_settings(tmp_path, *, max_attempts: int = 1) -> Settings:
@@ -717,9 +715,6 @@ def test_worker_environment_addresses_the_parent_run_scoped_stores(
     assert child["TELEGRAM_NOTIFICATION_STATE_PATH"] == str(
         runs_dir / "telegram_notifications.sqlite"
     )
-    assert child["SOURCE_WATERMARK_QUARANTINE_PATH"] == str(
-        runs_dir / "watermark-quarantine.sqlite"
-    )
 
 
 def test_a_draft_reads_as_a_draft_on_the_review_card() -> None:
@@ -770,94 +765,3 @@ def test_only_a_drafted_publication_result_counts_as_a_draft() -> None:
     assert approval_worker._delivered_only_to_drafts({}) is False
 
 
-def test_settled_review_removes_only_qa_pngs_beside_the_render(tmp_path) -> None:
-    render = tmp_path / "render.mp4"
-    render.write_bytes(b"video")
-    preview = tmp_path / "render.watermark-qa-01.png"
-    preview.write_bytes(b"qa")
-    same_directory_unrelated = tmp_path / "keep.png"
-    same_directory_unrelated.write_bytes(b"keep")
-    outside = tmp_path / "elsewhere"
-    outside.mkdir()
-    unrelated = outside / "keep.png"
-    unrelated.write_bytes(b"keep")
-
-    approval_worker._remove_watermark_qa_previews(
-        str(render),
-        {
-            "watermark_qa_preview_paths": [
-                str(preview),
-                str(same_directory_unrelated),
-                str(unrelated),
-                str(tmp_path / "not-a-preview.txt"),
-            ]
-        },
-    )
-
-    assert not preview.exists()
-    assert same_directory_unrelated.read_bytes() == b"keep"
-    assert unrelated.read_bytes() == b"keep"
-
-
-def test_clean_repair_approval_clears_the_reviewer_report_streak(tmp_path) -> None:
-    settings = Settings(
-        source_watermark_quarantine_path=tmp_path / "watermark.sqlite",
-        _env_file=None,
-    )
-    fingerprint = watermark_repair_policy_fingerprint(settings)
-    store = WatermarkQuarantineStore(settings)
-    store.record_reviewer_report(
-        "licensed_source",
-        policy_fingerprint=fingerprint,
-    )
-
-    quarantined = approval_worker._record_watermark_cleanup_review(
-        settings,
-        {
-            "origin_account": "licensed_source",
-            "source_mark_resolution": "repaired",
-        },
-        TelegramReviewOutcome(approved=True),
-    )
-
-    health = store.get("licensed_source", policy_fingerprint=fingerprint)
-    assert quarantined is False
-    assert health is not None
-    assert health.consecutive_reviewer_reports == 0
-    assert health.attempts == 0
-
-
-def test_reviewer_watermark_report_updates_only_repaired_outputs(tmp_path) -> None:
-    settings = Settings(
-        source_watermark_quarantine_path=tmp_path / "watermark.sqlite",
-        source_watermark_quarantine_reviewer_threshold=1,
-        _env_file=None,
-    )
-    review = TelegramReviewOutcome(
-        approved=False,
-        categories=[FeedbackCategory.SOURCE_WATERMARK],
-    )
-
-    quarantined = approval_worker._record_watermark_cleanup_review(
-        settings,
-        {
-            "origin_account": "licensed_source",
-            "source_mark_resolution": "repaired",
-        },
-        review,
-    )
-    ignored = approval_worker._record_watermark_cleanup_review(
-        settings,
-        {
-            "origin_account": "cropped_source",
-            "source_mark_resolution": "cropped",
-        },
-        review,
-    )
-
-    fingerprint = watermark_repair_policy_fingerprint(settings)
-    store = WatermarkQuarantineStore(settings)
-    assert quarantined is True
-    assert ignored is False
-    assert store.get("licensed_source", policy_fingerprint=fingerprint) is not None
-    assert store.get("cropped_source", policy_fingerprint=fingerprint) is None

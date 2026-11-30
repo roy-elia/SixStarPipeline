@@ -1,16 +1,16 @@
 ---
 owner: roy-elia
 status: needs-review
-review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and still describes the Alcaraz tennis project; do not rely on it for Six Star until the owner reviews it.
+review_note: Copied from AlcarazAttackPipeline on 2026-11-23 and renamed to Six Star Pipeline; wording otherwise unchanged and not yet reviewed by the owner.
 last_updated: 2026-11-24
 source_of_truth: local
 tags: []
 ---
-# Alcaraz Attack Pipeline Privacy Policy
+# Six Star Pipeline Privacy Policy
 
 Effective date: September 11, 2026
 
-Alcaraz Attack Pipeline is a private content-management and publishing tool run
+Six Star Pipeline is a private content-management and publishing tool run
 by a single operator on their own machine. This policy explains the information
 it handles — both for the connected publishing account and for the third-party
 material the pipeline reads.
@@ -31,7 +31,7 @@ information or use connected account data for targeted advertising.
 **Third-party creators.** The pipeline reads publicly listed videos from source
 accounts the operator has named. It records the creator's public account handle,
 the source platform, and public metadata about the account's recent videos —
-candidate counts, tennis-relevant candidate counts, and the highest view count
+candidate counts, GTA 6-relevant candidate counts, and the highest view count
 seen — plus health and relevance labels, timestamps, and failure reason codes. It
 does not collect private profile data, contact details, follower lists, or
 anything not visible on the public listing.
@@ -76,10 +76,8 @@ backend and no shared database.
 
 Information is shared with TikTok or YouTube only as needed to authenticate the
 account and perform requested publishing operations, and with Telegram to deliver
-the approval message to the operator's own chat. Optional components — a rented
-GPU host for watermark removal — receive only bounded image crops and masks;
-source audio, full videos, platform tokens, and publishing credentials never
-leave the operator's machine.
+the approval message to the operator's own chat. Source audio, full videos,
+platform tokens, and publishing credentials never leave the operator's machine.
 
 Encrypted backups of this state can be created with AES-256-GCM; the encryption
 key is held by the operator.

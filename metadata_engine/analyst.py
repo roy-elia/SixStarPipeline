@@ -33,15 +33,15 @@ APPLIES_HEADING = "## Applies under current rules"
 RULE_CHANGE_HEADING = "## Would need a rule change"
 
 SYSTEM_PROMPT = f"""\
-You analyse YouTube Shorts metadata for a tennis highlights channel. You will
-receive statistics computed in code over competing tennis channels, a sample of
+You analyse YouTube Shorts metadata for a GTA 6 gameplay clips channel. You will
+receive statistics computed in code over competing GTA 6 channels, a sample of
 their best and worst performers, and the formatting rules the channel's
 pipeline applies after its writer runs. Performance is views per day relative
 to each channel's own median, so 1.0 is typical for that channel and 2.0 is
 twice as good.
 
 Write playbook.md: guidance for a writer model that drafts titles,
-descriptions, hashtags, and tags for new tennis Shorts. It is placed in that
+descriptions, hashtags, and tags for new GTA 6 Shorts. It is placed in that
 model's system prompt, so keep the whole playbook between 800 and 1,500 tokens.
 
 Use exactly these two top-level sections, with these headings:
@@ -60,8 +60,8 @@ allow. Include a pattern only when the statistics show real support. If the
 data is too thin, say so plainly instead of listing a pattern. If nothing
 qualifies, write one line saying so.
 
-The writer is also told which viewer segment a video targets: alcaraz_fans,
-matchup (two named players), shot_focus (a named shot), or general. If, and only
+The writer is also told which viewer segment a video targets: alcaraz_fans (the single-character segment; the label is inherited from the tennis version),
+matchup (two named characters), shot_focus (a named action), or general. If, and only
 if, the statistics support a difference between those viewers, add a short
 "Audience segments" sub-heading inside the first section with one or two
 evidence-cited lines per supported segment. Otherwise omit it; do not invent

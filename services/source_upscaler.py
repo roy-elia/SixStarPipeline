@@ -75,7 +75,7 @@ class SourceUpscaleService:
         #
         # Keyed on the destination rather than on a digest of the input, which
         # holds because the only caller writes it inside one thread's work
-        # directory and the chain feeding it - download, transcode, inpaint - is
+        # directory and the chain feeding it - download, transcode, crop - is
         # deterministic for a given source. Move this to a content key if a
         # caller ever points two different sources at one destination.
         reused = self._completed_rescue(destination)

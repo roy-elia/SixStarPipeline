@@ -8,6 +8,8 @@ tags: []
 ---
 # TikTok Direct Post App Review Payload
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 ## Current review status
 
 **BLOCKED - do not represent the current build as audit-compliant.**

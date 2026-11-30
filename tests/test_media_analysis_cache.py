@@ -207,11 +207,11 @@ def test_rejection_skip_list_reopens_a_source_after_a_hard_gate_change(
 @pytest.mark.parametrize(
     ("field", "changed"),
     [
-        ("clean_plate_workers", 2),
-        ("clean_plate_timeout_seconds", 901.0),
+        ("source_mark_max_crop_share", 0.1),
+        ("source_mark_trim_min_seconds", 25.0),
     ],
 )
-def test_watermark_retirement_reopens_after_repair_policy_change(
+def test_watermark_retirement_reopens_after_handling_policy_change(
     tmp_path,
     field: str,
     changed: object,
@@ -226,13 +226,13 @@ def test_watermark_retirement_reopens_after_repair_policy_change(
     assert retuned.is_rejected(_source()) is False
 
 
-def test_repair_policy_change_keeps_unrelated_rejections_retired(tmp_path) -> None:
+def test_handling_policy_change_keeps_unrelated_rejections_retired(tmp_path) -> None:
     SourceRejectionCache(_settings(tmp_path)).record(
         _source(),
         reason="source bitrate is too low to preserve detail",
     )
 
-    retuned = SourceRejectionCache(_settings(tmp_path, clean_plate_workers=2))
+    retuned = SourceRejectionCache(_settings(tmp_path, source_mark_max_crop_share=0.1))
 
     assert retuned.is_rejected(_source()) is True
 

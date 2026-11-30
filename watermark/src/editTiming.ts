@@ -109,12 +109,10 @@ export type ChannelMarkAnchor = "top" | "bottom";
  * clear never completes. A window of exactly the authored length gives 1; the
  * same seconds at 60fps give 0.5. Derived, so the mark stays intact on either.
  *
- * Floored, because the mark can now be handed a window LONGER than itself. On
- * the cover path the window is whatever the source's mark occupied, and that
- * is not our animation's length — stretching to fill a window half again as
- * long would have the sign-off crawl. Past the floor it simply finishes early
- * and the plate underneath carries the remaining frames, which is what the
- * plate is there for.
+ * Floored, because the mark can be handed a window LONGER than itself, and
+ * that is not our animation's length — stretching to fill a window half again
+ * as long would have the sign-off crawl. Past the floor it simply finishes
+ * early.
  */
 export const CHANNEL_MARK_SLOWEST_RATE = 0.75;
 

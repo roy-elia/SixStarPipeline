@@ -116,8 +116,7 @@ test("the whole animation is fitted into however long the mark runs", () => {
 });
 
 test("a window longer than the mark does not slow it past the floor", () => {
-  // The cover path hands it whatever window the source's mark occupied. Twice
-  // the length would otherwise halve the speed.
+  // A window twice the mark's length would otherwise halve the speed.
   assert.equal(
     channelMarkFrameScale(CHANNEL_MARK_SOURCE_FRAMES * 2),
     CHANNEL_MARK_SLOWEST_RATE,

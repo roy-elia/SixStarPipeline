@@ -42,8 +42,6 @@ from models import (
     VideoEditRole,
 )
 from services.downloader import SourceDownloadService
-from services.gpu_inpainting import RemoteGpuInpaintingClient
-from services.gpu_tunnel import GpuTunnelService
 from services.failure_policy import render_failure_policy
 from services.media_integrity import (
     probe_media_file,
@@ -51,7 +49,6 @@ from services.media_integrity import (
     validate_rendered_media,
 )
 from services.reviewer_feedback import (
-    REPAIRING_INPAINTING_BACKENDS,
     feedback_requires_clean_source_substitution,
     feedback_prefers_clean_footage,
     load_feedback_watermark_intervals,
@@ -60,27 +57,9 @@ from services.rights_ledger import RightsGrant, RightsLedger
 from services.source_upscaler import SourceUpscaleService
 from services.watermark_avoidance import clean_window_offset, clean_window_trim
 from services.subprocess_security import communicate_with_cleanup, spawn_process
-from services.video_inpainting import (
-    FootprintSpan,
-    InpaintingRegion,
-    CleanPlateLocalAdapter,
-    ProPainterAdapter,
-    VsrLocalAdapter,
-)
 from services.watermark_scan_cache import WatermarkScanCache, WatermarkScanCacheKey
-from services.watermark_policy import (
-    watermark_cleanup_canary_ready,
-    watermark_repair_policy_fingerprint,
-    watermark_scan_policy_fingerprint,
-)
-from services.watermark_quarantine import WatermarkQuarantineStore
-from services.watermark_quality import (
-    effective_source_mark_cover_share,
-    effective_source_mark_crop_share,
-    source_mark_refinement_enabled,
-    strict_watermark_quality,
-    watermark_repair_backend_allowed,
-)
+from services.watermark_policy import watermark_scan_policy_fingerprint
+from services.watermark_quality import effective_source_mark_crop_share
 
 
 class _RenderPhaseTimer:
@@ -293,9 +272,8 @@ _WATERMARK_TEMPLATE_MAX_RUN_SECONDS = 8.0
 # at the first frame below this score, which tracks the mark's actual fade
 # instead of assuming a fixed duration.  A fixed pad cannot do that job: the
 # measured mark on the reference clip is visible for 2.25s while the previous
-# 2.0s/3.25s pad repaired 6.0s, so 3.75s of clean footage was rewritten for
-# nothing - visibly, because inpainting a region with no mark in it still
-# alters the footage.
+# 2.0s/3.25s pad flagged 6.0s, so 3.75s of clean footage was treated as marked
+# for nothing.
 #
 # This threshold sits below the highest score clean footage reaches (0.36
 # measured), which is safe *only* because growth can never create a region.  It
@@ -330,6 +308,19 @@ def _watermark_detector_parameters() -> dict[str, int | float | str | bool]:
         if name.startswith("_WATERMARK_")
         and isinstance(value, (bool, float, int, str))
     }
+
+
+@dataclass(frozen=True, slots=True)
+class FootprintSpan:
+    """The mark's detected shape over one sub-interval of a region's window.
+
+    ``rows`` uses the same grid as the owning region's ``footprint``: one row
+    per region row, one byte per region column, each 0 or 1.
+    """
+
+    start: float
+    end: float
+    rows: tuple[bytes, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -485,31 +476,6 @@ def _watermark_mask_filter(
         "format=yuv444p,"
         f"geq=lum='if({neutral}+{saturated},255,0)':cb=128:cr=128,format=gray"
     )
-
-
-def _discard_watermark_qa_previews(
-    preview_paths: Sequence[str],
-    *,
-    beside: Path,
-) -> None:
-    """Best-effort removal without letting an adapter widen the delete scope."""
-
-    allowed_parent = beside.expanduser().resolve(strict=False).parent
-    for raw_path in preview_paths:
-        candidate = Path(raw_path).expanduser()
-        try:
-            if candidate.is_symlink():
-                continue
-            resolved = candidate.resolve(strict=True)
-            if (
-                resolved.parent != allowed_parent
-                or resolved.suffix.casefold() != ".png"
-                or ".watermark-qa-" not in resolved.name
-            ):
-                continue
-            resolved.unlink()
-        except OSError:
-            continue
 
 
 def normalize_watermark_template_handle(account: str) -> str | None:
@@ -999,65 +965,6 @@ def frame_masks_to_spans(
     return tuple(spans)
 
 
-@dataclass(frozen=True, slots=True)
-class _SourceMarkCover:
-    """Where a removed mark sat, and for how long, in the 1080x1920 fit."""
-
-    x: int
-    y: int
-    width: int
-    height: int
-    start: float
-    end: float
-
-
-def source_mark_cover(
-    regions: "Sequence[_WatermarkCleanupRegion]",
-    *,
-    fit_width: int,
-    fit_height: int,
-    max_share: float,
-) -> _SourceMarkCover | None:
-    """The rectangle our own mark must fill to stand in for the source's.
-
-    The union of every detected box, over the union of their windows. A mark
-    that travels is covered everywhere it went, which is the same envelope the
-    repair already paints - so the cover can never be smaller than the damage it
-    is there to hide, which is the only property that makes an imperfect repair
-    safe to ship.
-
-    ``max_share`` is of the frame's *area*, not one dimension. What makes a
-    plate intrusive is how much picture it takes in both directions at once, and
-    a bound per dimension would wave through a band across the whole frame.
-    """
-
-    if not regions or fit_width <= 0 or fit_height <= 0 or max_share <= 0:
-        return None
-
-    left = max(min(region.x_position for region in regions), 0)
-    top = max(min(region.y_position for region in regions), 0)
-    right = min(max(region.x_position + region.width for region in regions), fit_width)
-    bottom = min(
-        max(region.y_position + region.height for region in regions), fit_height
-    )
-
-    width = right - left
-    height = bottom - top
-    if width <= 0 or height <= 0:
-        return None
-    if width * height > max_share * fit_width * fit_height:
-        return None
-
-    return _SourceMarkCover(
-        x=left,
-        y=top,
-        width=width,
-        height=height,
-        start=min(region.start for region in regions),
-        end=max(region.end for region in regions),
-    )
-
-
 def frame_crop_clearing(
     regions: "Sequence[_WatermarkCleanupRegion]",
     *,
@@ -1067,11 +974,9 @@ def frame_crop_clearing(
 ) -> tuple[int, int, int, int] | None:
     """A crop that leaves every detected mark outside the frame, or None.
 
-    Ranked between the two things already here: below moving the edit window,
-    which costs nothing at all, and above repairing, which invents pixels and
-    erases whatever shares the mask. A mark sitting in a sliver at one edge can
-    simply be framed out - those pixels never reach the delivered video, so
-    there is no fill to judge and nothing left for a verifier to miss.
+    Ranked below moving the edit window, which costs nothing at all. A mark
+    sitting in a sliver at one edge can be framed out - those pixels never
+    reach the delivered video. Nothing is invented or painted over.
 
     This is not the cut that was already rejected. Cutting the mark's *span*
     removes footage the viewer came for; this removes a strip of frame the
@@ -1079,8 +984,8 @@ def frame_crop_clearing(
     the broadcast scoreboard.
 
     ``max_share`` bounds how much of a dimension may go, because cropping far
-    enough is always possible and past some point a visible repair is the better
-    edit. Returns ``(x, y, width, height)`` in source pixels.
+    enough is always possible and past some point the render should fail
+    closed instead. Returns ``(x, y, width, height)`` in source pixels.
     """
 
     if not regions or source_width <= 0 or source_height <= 0:
@@ -1683,7 +1588,6 @@ class VideoRenderService:
         self,
         settings: Settings | None = None,
         client: httpx.AsyncClient | None = None,
-        inpainting_adapter: ProPainterAdapter | None = None,
         source_loader: (
             Callable[[SourceVideoAsset, Path], Awaitable[None]] | None
         ) = None,
@@ -1694,31 +1598,6 @@ class VideoRenderService:
         self._source_loader = source_loader
         # Set per render_video call; empty for every render nobody has reviewed.
         self._reviewer_watermark_intervals: tuple[tuple[float, float], ...] = ()
-        self._gpu_tunnel = (
-            GpuTunnelService(self.settings)
-            if self.settings.gpu_tunnel_enabled
-            else None
-        )
-        remote_inpainting_client = (
-            RemoteGpuInpaintingClient(
-                self.settings,
-                self._client,
-                tunnel=self._gpu_tunnel,
-            )
-            if self.settings.video_inpainting_backend == "propainter_remote"
-            else None
-        )
-        if inpainting_adapter is not None:
-            self._inpainting_adapter = inpainting_adapter
-        elif self.settings.video_inpainting_backend == "vsr_local":
-            self._inpainting_adapter = VsrLocalAdapter(self.settings)
-        elif self.settings.video_inpainting_backend == "clean_plate_local":
-            self._inpainting_adapter = CleanPlateLocalAdapter(self.settings)
-        else:
-            self._inpainting_adapter = ProPainterAdapter(
-                self.settings,
-                remote_client=remote_inpainting_client,
-            )
 
     async def __aenter__(self) -> "VideoRenderService":
         return self
@@ -1729,8 +1608,6 @@ class VideoRenderService:
     async def aclose(self) -> None:
         """Close the owned HTTP client."""
 
-        if self._gpu_tunnel is not None:
-            await self._gpu_tunnel.aclose()
         if self._owns_client:
             await self._client.aclose()
 
@@ -1798,7 +1675,6 @@ class VideoRenderService:
         work_dir.chmod(0o700)
         output_path = work_dir / f"{render_id}.mp4"
         source_path = work_dir / "source.mp4"
-        inpainted_source_path = work_dir / "source.inpainted.mp4"
         cropped_source_path = work_dir / "source.cropped.mp4"
         transcoded_source_path = work_dir / "source.h264.mp4"
         upscaled_source_path = work_dir / "source.upscaled.mp4"
@@ -1806,9 +1682,6 @@ class VideoRenderService:
         render_clips = tuple(brief.clips)
         render_duration_seconds = sum(clip.duration_seconds for clip in render_clips)
         processing_notes: list[str] = []
-        watermark_repair_qa = None
-        watermark_qa_preview_paths: list[str] = []
-        source_mark_repair_attempted = False
         failure_kind = "source_access"
 
         try:
@@ -1848,13 +1721,11 @@ class VideoRenderService:
                     "the renderer could decode every frame."
                 )
 
-            source_mark_cover_region: "_SourceMarkCover | None" = None
             # Which rung of the ladder dealt with the mark. None stays None when
             # no mark was found, and that distinction is load-bearing: the
             # auto-approval downstream keys on "a mark was found and avoided
             # without inventing anything", never on "nothing was found".
             mark_resolution: str | None = None
-            channel_mark_covers = False
             phase_timer.begin("watermark")
             if self._should_clean_source_watermark(brief):
                 # The heaviest step in the whole chain and the first one: an
@@ -1876,11 +1747,8 @@ class VideoRenderService:
                 if narrowed_scan_note is not None:
                     processing_notes.append(narrowed_scan_note)
 
-                # Prefer moving the edit off the mark to painting over it. The
-                # mask is a bounding rectangle, so a repair erases whatever
-                # shares the box - a scoreboard, measurably - and fills it with
-                # invented pixels. A shifted window carries no such cost: those
-                # frames never had the mark on them.
+                # Move the edit off the mark. A shifted window changes no
+                # pixel: those frames never had the mark on them.
                 if source_regions:
                     shift = self._clean_window_shift(
                         render_clips,
@@ -1903,18 +1771,13 @@ class VideoRenderService:
                         processing_notes.append(
                             f"Moved the edit {abs(shift):.2f}s "
                             f"{'later' if shift > 0 else 'earlier'} onto footage the "
-                            "source mark never covered, instead of repairing it."
+                            "source mark never covered."
                         )
                     else:
                         # No shift of the whole edit clears the mark, which
                         # happens whenever the mark sits far enough inside the
-                        # scanned range. The choice left is a shorter clean edit
-                        # or a repair over live footage, and the repair is the
-                        # worse of the two when the mark is on a moving subject:
-                        # measured on @example_creator_c, it erased a player's legs while
-                        # the same source held an unmarked 14.4s run needing no
-                        # reconstruction at all. Still only a preference - the
-                        # repair and the crop are both still below this.
+                        # scanned range. A shorter clean edit is the next
+                        # option; framing out and failing closed are below it.
                         trimmed = self._clean_window_trim(
                             render_clips,
                             source_regions,
@@ -1936,158 +1799,17 @@ class VideoRenderService:
                             processing_notes.append(
                                 f"Trimmed the edit from {was:.1f}s to "
                                 f"{end - start:.1f}s onto footage the source mark "
-                                "never covered, instead of repairing it."
+                                "never covered."
                             )
 
-                # What our own mark would have to fill to stand in for the
-                # source's. Computed before any tier clears the regions, because
-                # every tier below consumes them.
+                # Framing a mark out is the only remaining option, and only
+                # under an explicit rights grant for this exact route. The
+                # pipeline never paints over, inpaints or covers another
+                # creator's mark.
                 removal_grant = self._source_watermark_removal_grant(
                     brief,
                     destination_platform=destination_platform,
                 )
-                source_mark_cover_region = (
-                    source_mark_cover(
-                        source_regions,
-                        fit_width=_FIT_WIDTH,
-                        fit_height=_FIT_HEIGHT,
-                        max_share=effective_source_mark_cover_share(self.settings),
-                    )
-                    if removal_grant is not None
-                    else None
-                )
-
-                inpainting_regions = self._source_inpainting_regions(
-                    source_regions,
-                    source_width=source_media.width,
-                    source_height=source_media.height,
-                )
-                if inpainting_regions and source_mark_refinement_enabled(self.settings):
-                    # These marks are wipe animations and the 4fps detection
-                    # scan cannot follow the bar. Refining costs a second pass
-                    # over the box alone, which is why it is affordable at all.
-                    inpainting_regions = await self._refine_region_footprints(
-                        render_source_path, inpainting_regions
-                    )
-                inpainting_grant = (
-                    removal_grant
-                    if self.settings.video_inpainting_backend
-                    in REPAIRING_INPAINTING_BACKENDS
-                    and watermark_repair_backend_allowed(self.settings)
-                    else None
-                )
-                inpainting_backend_label = {
-                    "vsr_local": "VSR",
-                    "clean_plate_local": "clean-plate",
-                }.get(self.settings.video_inpainting_backend, "ProPainter")
-                repair_failure: str | None = None
-                if (
-                    source_regions
-                    and strict_watermark_quality(self.settings)
-                    and not watermark_repair_backend_allowed(self.settings)
-                ):
-                    repair_failure = (
-                        "strict watermark quality permits only the clean-plate "
-                        "repair backend"
-                    )
-
-                # Repairing outranks cropping. A crop is a permanent change to
-                # the framing of every frame, including all the ones the mark was
-                # never on; a repair costs only the rectangle the mark was
-                # already using, and whatever it cannot clean, our own mark goes
-                # on to cover. That cover is also what lets the repair be judged
-                # on whether the mark is gone rather than on whether the fill
-                # underneath would survive being looked at.
-                if source_regions and inpainting_regions and inpainting_grant is not None:
-                    # Taken for the repair for the same reason the upscale
-                    # rescue below takes it, and it now matters more: a
-                    # clean-plate pass is ~12 minutes of every core on the same
-                    # box the other route renders on. Unlocked, it does not
-                    # overrun its own budget - it overruns the other route's,
-                    # and the render that dies is the one doing no expensive
-                    # work. Around the repair only, so the scan, the transcode
-                    # and the crop stay parallel.
-                    source_mark_repair_attempted = True
-                    async with self._remotion_lock():
-                        outcome = await self._inpainting_adapter.process_asset(
-                            source_path,
-                            inpainted_source_path,
-                            inpainting_regions,
-                            fps=source_media.fps,
-                            duration_seconds=source_media.duration_seconds,
-                            frame_width=source_media.width,
-                            frame_height=source_media.height,
-                            work_dir=work_dir,
-                            authorization_reference=inpainting_grant.grant_id,
-                            damage_tolerated=source_mark_cover_region is not None,
-                        )
-                    missing_strict_qa = (
-                        outcome.applied
-                        and strict_watermark_quality(self.settings)
-                        and (
-                            outcome.repair_qa is None
-                            or outcome.repair_qa.profile != "strict"
-                        )
-                    )
-                    if missing_strict_qa:
-                        repair_failure = (
-                            "strict watermark quality requires complete independent "
-                            "repair QA evidence"
-                        )
-                    elif outcome.applied and outcome.output_path is not None:
-                        mark_resolution = "repaired"
-                        watermark_repair_qa = outcome.repair_qa
-                        watermark_qa_preview_paths = [
-                            str(path) for path in outcome.qa_preview_paths
-                        ]
-                        render_source_path = outcome.output_path
-                        source_media = await probe_media_file(
-                            render_source_path,
-                            self.settings,
-                        )
-                        source_regions = ()
-                        if outcome.requires_opaque_cover:
-                            # The repair only passed its subject test because
-                            # this plate was promised. Painting a transparent
-                            # mark here instead would ship the damage the test
-                            # agreed to ignore.
-                            channel_mark_covers = True
-                            processing_notes.append(
-                                "Repaired the source mark and put the channel "
-                                "mark on an opaque plate over it, because the "
-                                "repair disturbed the subject only underneath "
-                                "that plate."
-                            )
-                        elif outcome.introduced_darkness is None:
-                            processing_notes.append(
-                                "Repaired the source mark cleanly and put the "
-                                "channel mark in its place."
-                            )
-                        else:
-                            channel_mark_covers = True
-                            processing_notes.append(
-                                "Repaired the source mark with "
-                                f"{outcome.introduced_darkness:.1%} of the region "
-                                "left darker than the source, and covered the "
-                                "remainder with the channel mark."
-                            )
-                        processing_notes.append(
-                            f"Applied rights-gated {inpainting_backend_label} inpainting to "
-                            f"{len(inpainting_regions)} bounded source region(s)."
-                        )
-                        processing_notes.append(
-                            f"{inpainting_backend_label} licence basis: "
-                            f"{self._inpainting_licence_reference()}."
-                        )
-                    else:
-                        # No longer fatal on its own. Losing a strip of frame
-                        # beats losing the candidate, so the crop gets its turn.
-                        repair_failure = outcome.fallback_reason
-
-                # Last resort: if every mark sits in a sliver at one edge, frame
-                # it out. Those pixels never reach the delivered video, so there
-                # is no invented fill to judge - but the strip goes from every
-                # frame, including all the ones that never carried a mark.
                 if source_regions and removal_grant is not None:
                     crop = await self._frame_out_source_mark(
                         render_source_path,
@@ -2103,49 +1825,24 @@ class VideoRenderService:
                         )
                         source_regions = ()
                         mark_resolution = "cropped"
-                        # Those pixels are outside the frame now, so there is
-                        # nothing left for our mark to stand in for.
-                        source_mark_cover_region = None
-                        crop_reason = (
-                            "after the repair did not land"
-                            if repair_failure is not None
-                            else "without needing a repair"
-                        )
                         processing_notes.append(
                             f"Framed the source mark out by cropping to "
-                            f"{crop[2]}x{crop[3]}, {crop_reason}."
+                            f"{crop[2]}x{crop[3]}."
                         )
 
                 if source_regions:
-                    # A creator mark was found and no tier removed it. Cutting
-                    # the mark's span away or blurring over it are both visible
-                    # edits to footage the viewer came for, so the render fails
-                    # and lets the next candidate through instead.
+                    # A creator mark was found and the edit could not be moved
+                    # off it. The render fails closed and lets the next
+                    # candidate through instead.
                     if removal_grant is None:
-                        if self._watermark_cleanup_is_quarantined(
-                            brief.source.origin_account
-                        ):
-                            raise SourceMarkUnrepairable(
-                                "detected a source watermark, but automatic cleanup "
-                                "is temporarily quarantined for this account and "
-                                "repair policy after repeated failures"
-                            )
                         raise SourceMarkUnrepairable(
-                            "detected a source watermark but no active exact-source "
-                            "rights grant explicitly permits watermark removal for "
-                            "this route and, when enabled, has current per-account "
-                            "canary coverage"
-                        )
-                    if not inpainting_regions:
-                        raise SourceMarkUnrepairable(
-                            "detected a source watermark that could not be mapped to "
-                            "a repairable source region"
+                            "detected a source watermark that no clean window "
+                            "avoids, and no active exact-source rights grant "
+                            "permits framing it out for this route"
                         )
                     raise SourceMarkUnrepairable(
-                        f"{inpainting_backend_label} could not repair the "
-                        f"{len(inpainting_regions)} detected source watermark "
-                        f"region(s), and it could not be framed out either: "
-                        f"{repair_failure}"
+                        "detected a source watermark that no clean window "
+                        "avoids and that cannot be framed out"
                     )
                 render_duration_seconds = sum(
                     clip.duration_seconds for clip in render_clips
@@ -2153,7 +1850,7 @@ class VideoRenderService:
 
             phase_timer.begin("upscale")
             # Last link in the source chain, so it composes with the transcode
-            # and the inpainting rather than being overwritten by them. A source
+            # and the crop rather than being overwritten by them. A source
             # narrower than the canvas would otherwise be enlarged by the
             # contain fit; lifting it here means the fit only ever downscales.
             upscaler = SourceUpscaleService(settings=self.settings)
@@ -2214,8 +1911,6 @@ class VideoRenderService:
                     clips=render_clips,
                     mark_start_in_frames=mark_start,
                     mark_anchor=mark_anchor,
-                    cover=source_mark_cover_region,
-                    cover_is_opaque=channel_mark_covers,
                     show_channel_branding=self._show_channel_sign_off(
                         destination_platform
                     ),
@@ -2225,7 +1920,7 @@ class VideoRenderService:
             }
             # Size the first and normally only delivery encode for Telegram.
             # Remotion owns the H.264 encode already; constraining it here avoids
-            # encoding the same repaired pixels a third time after render.
+            # encoding the same pixels a third time after render.
             video_bitrate = min(
                 self.settings.remotion_video_bitrate_cap_bps,
                 self._delivery_video_bitrate(render_duration_seconds),
@@ -2257,10 +1952,6 @@ class VideoRenderService:
             async with self._remotion_lock():
                 result = await self._invoke_remotion(job, job_path)
         except Exception as exc:  # noqa: BLE001 - surfaced as a RenderedAsset error
-            _discard_watermark_qa_previews(
-                watermark_qa_preview_paths,
-                beside=output_path,
-            )
             if isinstance(exc, SourceMarkUnrepairable):
                 failure_kind = "watermark_removal"
             error_message = f"{type(exc).__name__}: {exc}"[:1_000]
@@ -2280,22 +1971,16 @@ class VideoRenderService:
                 failure_code=failure_policy.code,
                 processing_notes=processing_notes,
                 source_mark_unrepairable=isinstance(exc, SourceMarkUnrepairable),
-                source_mark_repair_attempted=source_mark_repair_attempted,
                 phase_timings=phase_timer.snapshot(),
             )
         finally:
             self._cleanup(
                 source_path,
-                inpainted_source_path,
                 transcoded_source_path,
                 job_path,
             )
 
         if result.get("status") != "success" or not output_path.exists():
-            _discard_watermark_qa_previews(
-                watermark_qa_preview_paths,
-                beside=output_path,
-            )
             error_message = str(
                 result.get("message") or "Remotion render did not produce an output file"
             )[:1_000]
@@ -2310,7 +1995,6 @@ class VideoRenderService:
                 failure_kind="render",
                 failure_code=failure_policy.code,
                 processing_notes=processing_notes,
-                source_mark_repair_attempted=source_mark_repair_attempted,
                 phase_timings=phase_timer.snapshot(),
             )
 
@@ -2337,10 +2021,6 @@ class VideoRenderService:
             )
         except Exception as exc:  # noqa: BLE001 - returned as a typed render failure
             output_path.unlink(missing_ok=True)
-            _discard_watermark_qa_previews(
-                watermark_qa_preview_paths,
-                beside=output_path,
-            )
             unrepairable = isinstance(exc, SourceMarkUnrepairable)
             # Every class keeps its text: validate_rendered_media alone raises
             # ValueError with eight different meanings (duration, resolution,
@@ -2369,7 +2049,6 @@ class VideoRenderService:
                 failure_code=failure_policy.code,
                 processing_notes=processing_notes,
                 source_mark_unrepairable=unrepairable,
-                source_mark_repair_attempted=source_mark_repair_attempted,
                 phase_timings=phase_timer.snapshot(),
             )
 
@@ -2379,9 +2058,6 @@ class VideoRenderService:
             provider=RenderProvider.REMOTION,
             render_id=render_id,
             source_mark_resolution=mark_resolution,
-            watermark_repair_qa=watermark_repair_qa,
-            watermark_qa_preview_paths=watermark_qa_preview_paths,
-            source_mark_repair_attempted=source_mark_repair_attempted,
             output_path=str(output_path),
             content_sha256=sha256_file(output_path),
             duration_seconds=round(media_info.duration_seconds, 3),
@@ -2401,11 +2077,10 @@ class VideoRenderService:
     ) -> tuple[str, ...]:
         """Confirm no creator mark survived into the rendered short.
 
-        This is a check, not a repair. The mark is painted out of the source
-        before rendering, so anything still visible here means the repair did
-        not hold, and the only honest response is to fail the render. Cutting
-        the mark's span out of the finished short would drop footage the viewer
-        came for, and blurring it would leave a visible smear over the frame.
+        This is a check, not an edit. The edit is moved off the mark (or the
+        mark is framed out) before rendering, so anything still visible here
+        means avoidance did not hold, and the only honest response is to fail
+        the render. The pipeline never erases, blurs or paints over the mark.
         """
 
         source_account = brief.source.origin_account.casefold().lstrip("@")
@@ -2433,11 +2108,11 @@ class VideoRenderService:
         spans = ", ".join(f"{region.start:.2f}-{region.end:.2f}s" for region in regions)
         raise SourceMarkUnrepairable(
             f"@{source_account} watermark still visible in the rendered short at "
-            f"{spans} after source repair"
+            f"{spans} after source-mark avoidance"
         )
 
     def _should_clean_source_watermark(self, brief: CreativeBrief) -> bool:
-        """Require evidence before applying destructive source-mark cleanup.
+        """Require evidence before scanning a source for a creator mark.
 
         A reviewer who watched this cut and named the seconds is evidence in its
         own right, and stronger than any stored heuristic, so it short-circuits
@@ -2446,19 +2121,19 @@ class VideoRenderService:
         An installed template is the strongest evidence available, so it is
         accepted on its own. The scan then only ever fires on that one creator's
         stored shape, and it returns nothing at all when no template is
-        installed - so "scan this account" cannot become "edit this footage".
+        installed - so "scan this account" cannot become "reject this footage".
 
         A vision verdict cannot stand in for that. The distinction that matters
         here is creator mark versus broadcaster mark: an ATP, WTA, Wimbledon or
         Roland Garros logo, a sponsor board and a tournament scoreboard all
         belong in the footage, and only a reposting creator's own wordmark has
-        to come out. The local vision model does not draw that line - measured,
+        to be avoided. The local vision model does not draw that line - measured,
         it reports a foreign watermark for frames carrying nothing but sponsor
-        boards - so gating the scan on it skipped correct removals while adding
+        boards - so gating the scan on it skipped correct detections while adding
         no protection the shape match does not already provide.
 
         Without a template the historical rule still applies, because
-        reviewer-confirmed intervals can drive cleanup on their own.
+        reviewer-confirmed intervals can drive the scan on their own.
         """
 
         if self._reviewer_watermark_intervals:
@@ -2706,8 +2381,8 @@ class VideoRenderService:
         Bounded by two things, and both matter. The scanned window, because
         footage nobody looked at is unknown rather than clean and may carry the
         same mark. And the analysis-approved window, because footage outside it
-        failed the media and vision gates - a shift onto it would trade a
-        repaired mark for a clip that should never have been eligible.
+        failed the media and vision gates - a shift onto it would trade an
+        avoided mark for a clip that should never have been eligible.
         """
 
         scan_start, scan_end = self._source_scan_window(
@@ -3308,24 +2983,6 @@ class VideoRenderService:
             )
         return tuple(regions)
 
-    def _source_inpainting_grant(
-        self,
-        brief: CreativeBrief,
-        *,
-        destination_platform: Platform | None,
-    ) -> RightsGrant | None:
-        """Require the exact source route to have active derivative-edit rights."""
-
-        if (
-            self.settings.video_inpainting_backend
-            not in REPAIRING_INPAINTING_BACKENDS
-        ):
-            return None
-        return self._source_watermark_removal_grant(
-            brief,
-            destination_platform=destination_platform,
-        )
-
     def _source_watermark_removal_grant(
         self,
         brief: CreativeBrief,
@@ -3334,9 +2991,9 @@ class VideoRenderService:
     ) -> RightsGrant | None:
         """Require explicit watermark-removal permission for the exact route.
 
-        Cropping, covering, and painting the mark out all remove the source
-        creator's identifying credit. Ordinary derivative-edit permission does
-        not imply that the agreement permits any of those operations.
+        Cropping the mark out of frame removes the source creator's
+        identifying credit, and ordinary derivative-edit permission does not
+        imply that the agreement permits it.
         """
 
         if destination_platform is None or not self.settings.source_rights_confirmed:
@@ -3354,36 +3011,16 @@ class VideoRenderService:
             destination_territory=self.settings.destination_territory,
             watermark_removal_required=True,
         )
-        if grant is None or not watermark_cleanup_canary_ready(
-            self.settings,
-            source_account,
-        ):
-            return None
-        if self._watermark_cleanup_is_quarantined(source_account):
-            return None
         return grant
 
-    def _watermark_cleanup_is_quarantined(self, source_account: str) -> bool:
-        normalized = source_account.casefold().lstrip("@")
-        return WatermarkQuarantineStore(self.settings).is_quarantined(
-            normalized,
-            policy_fingerprint=watermark_repair_policy_fingerprint(self.settings),
-        )
-
-    def _inpainting_licence_reference(self) -> str:
-        """Return the non-secret licence basis recorded with an applied repair."""
-
-        reference = getattr(self._inpainting_adapter, "license_reference", None)
-        return reference or "unrecorded"
-
     @staticmethod
-    def _source_inpainting_regions(
-        regions: tuple[_WatermarkCleanupRegion, ...],
+    def _source_pixel_regions(
+        regions: Sequence[_WatermarkCleanupRegion],
         *,
         source_width: int,
         source_height: int,
-    ) -> tuple[InpaintingRegion, ...]:
-        """Map detector coordinates from the 1080x1920 contain fit to source pixels."""
+    ) -> tuple[_WatermarkCleanupRegion, ...]:
+        """Map detector boxes from the 1080x1920 contain fit to source pixels."""
 
         if source_width <= 0 or source_height <= 0:
             return ()
@@ -3391,75 +3028,34 @@ class VideoRenderService:
             VERTICAL_WIDTH / source_width,
             VERTICAL_HEIGHT / source_height,
         )
-        displayed_width = source_width * scale
-        displayed_height = source_height * scale
-        pad_x = (VERTICAL_WIDTH - displayed_width) / 2
-        pad_y = (VERTICAL_HEIGHT - displayed_height) / 2
+        pad_x = (VERTICAL_WIDTH - source_width * scale) / 2
+        pad_y = (VERTICAL_HEIGHT - source_height * scale) / 2
 
-        mapped: list[InpaintingRegion] = []
+        mapped: list[_WatermarkCleanupRegion] = []
         for region in regions:
-            x_start = max(
-                0,
-                math.floor((region.x_position - pad_x) / scale),
-            )
-            y_start = max(
-                0,
-                math.floor((region.y_position - pad_y) / scale),
-            )
+            x_start = max(0, math.floor((region.x_position - pad_x) / scale))
+            y_start = max(0, math.floor((region.y_position - pad_y) / scale))
             x_end = min(
                 source_width,
-                math.ceil(
-                    (region.x_position + region.width - pad_x)
-                    / scale
-                ),
+                math.ceil((region.x_position + region.width - pad_x) / scale),
             )
             y_end = min(
                 source_height,
-                math.ceil(
-                    (region.y_position + region.height - pad_y)
-                    / scale
-                ),
+                math.ceil((region.y_position + region.height - pad_y) / scale),
             )
             if x_end <= x_start or y_end <= y_start:
                 continue
-            footprint = VideoRenderService._resample_footprint(
-                region,
-                region.footprint,
-                x_start=x_start,
-                y_start=y_start,
-                width=x_end - x_start,
-                height=y_end - y_start,
-                scale=scale,
-                pad_x=pad_x,
-                pad_y=pad_y,
-            )
             mapped.append(
-                InpaintingRegion(
-                    start_time=region.start,
-                    end_time=region.end,
-                    x=x_start,
-                    y=y_start,
+                _WatermarkCleanupRegion(
+                    start=region.start,
+                    end=region.end,
+                    x_position=x_start,
+                    y_position=y_start,
                     width=x_end - x_start,
                     height=y_end - y_start,
-                    footprint=footprint,
-                    footprint_timeline=(
-                        None
-                        if footprint is None
-                        else VideoRenderService._resample_footprint_timeline(
-                            region,
-                            x_start=x_start,
-                            y_start=y_start,
-                            width=x_end - x_start,
-                            height=y_end - y_start,
-                            scale=scale,
-                            pad_x=pad_x,
-                            pad_y=pad_y,
-                        )
-                    ),
                 )
             )
         return tuple(mapped)
-
 
     @staticmethod
     def _watermark_regions_from_mask_bytes(
@@ -3879,87 +3475,6 @@ class VideoRenderService:
         )
 
     @staticmethod
-    def _resample_footprint(
-        region: _WatermarkCleanupRegion,
-        source: tuple[bytes, ...] | None,
-        *,
-        x_start: int,
-        y_start: int,
-        width: int,
-        height: int,
-        scale: float,
-        pad_x: float,
-        pad_y: float,
-    ) -> tuple[bytes, ...] | None:
-        """Carry a fit-space shape into source pixels by nearest neighbour.
-
-        Detection works on the normalised vertical fit; the repair works on the
-        source's own pixels. Anything that cannot be mapped cleanly returns
-        None, which repairs the whole rectangle exactly as before.
-        """
-
-        if source is None or width <= 0 or height <= 0 or scale <= 0:
-            return None
-        rows: list[bytearray] = []
-        for source_y in range(y_start, y_start + height):
-            fit_row = int((source_y + 0.5) * scale + pad_y) - region.y_position
-            row = bytearray(width)
-            if 0 <= fit_row < region.height:
-                source_row = source[fit_row]
-                for index, source_x in enumerate(range(x_start, x_start + width)):
-                    fit_col = int((source_x + 0.5) * scale + pad_x) - region.x_position
-                    if 0 <= fit_col < region.width and source_row[fit_col]:
-                        row[index] = 1
-            rows.append(row)
-        if not any(any(row) for row in rows):
-            return None
-        return tuple(bytes(row) for row in rows)
-
-    @staticmethod
-    def _resample_footprint_timeline(
-        region: _WatermarkCleanupRegion,
-        *,
-        x_start: int,
-        y_start: int,
-        width: int,
-        height: int,
-        scale: float,
-        pad_x: float,
-        pad_y: float,
-    ) -> tuple[FootprintSpan, ...] | None:
-        """Carry each slice of a timeline into source pixels.
-
-        A slice that resamples to nothing keeps its place with an empty shape
-        rather than being dropped: it says the mark is not on screen then, and
-        the timeline has to stay gapless for that to be an instruction rather
-        than a hole.
-        """
-
-        if region.footprint_timeline is None:
-            return None
-        spans = tuple(
-            replace(
-                span,
-                rows=VideoRenderService._resample_footprint(
-                    region,
-                    span.rows,
-                    x_start=x_start,
-                    y_start=y_start,
-                    width=width,
-                    height=height,
-                    scale=scale,
-                    pad_x=pad_x,
-                    pad_y=pad_y,
-                )
-                or tuple(bytes(width) for _ in range(height)),
-            )
-            for span in region.footprint_timeline
-        )
-        if not any(any(any(row) for row in span.rows) for span in spans):
-            return None
-        return spans
-
-    @staticmethod
     def _shift_watermark_regions(
         regions: tuple[_WatermarkCleanupRegion, ...],
         *,
@@ -4064,127 +3579,20 @@ class VideoRenderService:
         is already 9:16. Mixing them is silent and it does not fail safe: a
         1080x1540 source pads 190px, so fit coordinates make a 209px bottom
         margin look like 19px, and the crop that comes back leaves the mark on
-        screen. The repair's own mapping is reused so the two cannot drift.
+        screen.
         """
 
-        mapped = VideoRenderService._source_inpainting_regions(
+        mapped = VideoRenderService._source_pixel_regions(
             regions, source_width=source_width, source_height=source_height
         )
         if not mapped:
             return None
         return frame_crop_clearing(
-            tuple(
-                _WatermarkCleanupRegion(
-                    start=region.start_time,
-                    end=region.end_time,
-                    x_position=region.x,
-                    y_position=region.y,
-                    width=region.width,
-                    height=region.height,
-                )
-                for region in mapped
-            ),
+            mapped,
             source_width=source_width,
             source_height=source_height,
             max_share=effective_source_mark_crop_share(self.settings),
         )
-
-    async def _refine_region_footprints(
-        self,
-        source_path: Path,
-        regions: Sequence[InpaintingRegion],
-    ) -> tuple[InpaintingRegion, ...]:
-        """Re-measure each region's shape at the source's own frame rate.
-
-        Detection runs at 4fps over whole frames, which is the right trade for
-        finding a mark and the wrong one for following a wipe bar across the
-        band. This second pass decodes only the box already located, at full
-        rate, so every rendered frame gets the shape that frame actually had.
-
-        A region that cannot be re-measured keeps the timeline detection gave
-        it: a failed probe must never widen what gets repaired.
-        """
-
-        refined: list[InpaintingRegion] = []
-        for region in regions:
-            payload = await self._stream_region_mask(source_path, region)
-            spans = frame_masks_to_spans(
-                payload,
-                width=region.width,
-                height=region.height,
-                start=region.start_time,
-                end=region.end_time,
-            )
-            bound = region.footprint
-            if not spans or bound is None:
-                refined.append(region)
-                continue
-            # Union with the stored shape, not intersection. Intersecting was
-            # right while the fill invented pixels - masking more meant damaging
-            # more, and unbounded measured 23% more painted than the scan-rate
-            # footprint. It also dropped the wipe bar, which sweeps outside the
-            # stored shape and so survived every repair. With a clean plate the
-            # fill is real footage aligned per frame, so covering the bar costs
-            # nothing and leaving it uncovered is the most visible artefact on
-            # screen.
-            combined = tuple(
-                replace(
-                    span,
-                    rows=tuple(
-                        bytes(
-                            value | bound[index][column]
-                            for column, value in enumerate(row)
-                        )
-                        for index, row in enumerate(span.rows)
-                    ),
-                )
-                for span in spans
-            )
-            if not any(any(any(row) for row in span.rows) for span in combined):
-                refined.append(region)
-                continue
-            # The union has to admit whatever the frames lit, or it understates
-            # what is repaired and the fallback shape is smaller than the spans.
-            grown = [bytearray(row) for row in bound]
-            for span in combined:
-                for index, row in enumerate(span.rows):
-                    for column, value in enumerate(row):
-                        if value:
-                            grown[index][column] = 1
-            refined.append(
-                replace(
-                    region,
-                    footprint=tuple(bytes(row) for row in grown),
-                    footprint_timeline=combined,
-                )
-            )
-        return tuple(refined)
-
-    async def _stream_region_mask(
-        self,
-        source_path: Path,
-        region: InpaintingRegion,
-    ) -> bytes:
-        """One thresholded byte per pixel of a region's box, every frame."""
-
-        command = [
-            self.settings.ffmpeg_bin,
-            "-hide_banner", "-loglevel", "error",
-            "-ss", f"{region.start_time:.3f}",
-            "-t", f"{region.end_time - region.start_time:.3f}",
-            "-i", str(source_path),
-            "-vf",
-            f"crop={region.width}:{region.height}:{region.x}:{region.y},"
-            f"format=gray,geq=lum='gt(lum(X,Y),{_WATERMARK_MASK_LUMA_MIN})*255'",
-            "-an", "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1",
-        ]
-        process = await spawn_process(command)
-        stdout, _stderr = await communicate_with_cleanup(
-            process,
-            timeout_seconds=self.settings.source_analysis_timeout_seconds,
-            timeout_message="per-frame watermark refinement timed out",
-        )
-        return stdout if process.returncode == 0 else b""
 
     async def _crop_source_clear_of_marks(
         self,
@@ -4458,8 +3866,6 @@ class VideoRenderService:
         clips: tuple[VideoEditClip, ...] | None = None,
         mark_start_in_frames: int = 0,
         mark_anchor: str = "bottom",
-        cover: "_SourceMarkCover | None" = None,
-        cover_is_opaque: bool = False,
         show_channel_branding: bool = True,
         show_subscribe_cue: bool | None = None,
     ) -> dict[str, Any]:
@@ -4505,24 +3911,6 @@ class VideoRenderService:
             "channelHandle": self.settings.youtube_channel_handle,
             "markStartInFrames": mark_start_in_frames,
             "markAnchor": mark_anchor,
-            # Where the source's own mark was, so ours can take its place
-            # instead of the letterbox bar. ``opaque`` asks for a plate beneath
-            # it, which is what makes an imperfect repair shippable rather than
-            # fatal. None means nothing was removed and the mark sits where it
-            # always has.
-            "channelMarkCover": (
-                {
-                    "x": cover.x,
-                    "y": cover.y,
-                    "width": cover.width,
-                    "height": cover.height,
-                    "startInSeconds": cover.start,
-                    "endInSeconds": cover.end,
-                    "opaque": cover_is_opaque,
-                }
-                if cover is not None
-                else None
-            ),
             "clips": [
                 {
                     "startInSeconds": clip.start_time,

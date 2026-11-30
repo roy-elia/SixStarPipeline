@@ -1,4 +1,4 @@
-"""Pydantic data contracts for the Alcaraz Attack pipeline.
+"""Pydantic data contracts for the Six Star pipeline.
 
 This module defines only structural handoff schemas and graph state. It does
 not contain API clients, orchestration nodes, or business workflow execution.
@@ -830,69 +830,6 @@ class CreativeBrief(StrictSchema):
         return value
 
 
-class WatermarkRepairQA(StrictSchema):
-    """Secret-free evidence from the independent repair-quality verifier."""
-
-    backend: Literal["clean_plate_local"] = "clean_plate_local"
-    profile: Literal["balanced", "strict"]
-    verification_schema: Literal[1, 2] = 1
-    regions_checked: int = Field(..., ge=1)
-    frames_checked: int = Field(..., ge=1)
-    frames_repaired: int = Field(..., ge=1)
-    frames_without_donor: int = Field(..., ge=0)
-    max_subject_pixels: int = Field(..., ge=0)
-    subject_pixels_limit: int = Field(..., ge=0)
-    worst_guessed_share: float = Field(..., ge=0.0, le=1.0)
-    guessed_share_limit: float = Field(..., ge=0.0, le=1.0)
-    min_donor_depth: int = Field(..., ge=0)
-    donor_depth_minimum: int = Field(..., ge=1)
-    checks_passed: list[
-        Literal[
-            "subject",
-            "residual",
-            "containment",
-            "coverage",
-            "timing",
-            "seam",
-            "flicker",
-        ]
-    ] = Field(..., min_length=4, max_length=7)
-    max_seam_excess: float = Field(default=0.0, ge=0.0, le=255.0)
-    seam_excess_limit: float = Field(default=0.0, ge=0.0, le=255.0)
-    max_flicker_excess: float = Field(default=0.0, ge=0.0, le=255.0)
-    flicker_excess_limit: float = Field(default=0.0, ge=0.0, le=255.0)
-    shot_boundaries_respected: bool = True
-    preview_sha256: list[str] = Field(default_factory=list, max_length=8)
-    evidence_sha256: str = Field(..., pattern=r"^[a-f0-9]{64}$")
-
-    @model_validator(mode="after")
-    def require_a_passing_quality_record(self) -> "WatermarkRepairQA":
-        required = {"subject", "containment", "coverage", "timing"}
-        if self.verification_schema >= 2:
-            required.update({"seam", "flicker"})
-            if self.profile == "strict":
-                required.add("residual")
-        if not required.issubset(self.checks_passed):
-            raise ValueError("watermark repair QA requires every preservation check")
-        if self.frames_without_donor:
-            raise ValueError("watermark repair QA cannot contain missing donors")
-        if self.max_subject_pixels > self.subject_pixels_limit:
-            raise ValueError("watermark repair QA exceeds its subject-contact limit")
-        if self.worst_guessed_share > self.guessed_share_limit:
-            raise ValueError("watermark repair QA exceeds its invented-fill limit")
-        if self.min_donor_depth < self.donor_depth_minimum:
-            raise ValueError("watermark repair QA is below its donor-depth minimum")
-        if self.max_seam_excess > self.seam_excess_limit:
-            raise ValueError("watermark repair QA exceeds its seam limit")
-        if self.max_flicker_excess > self.flicker_excess_limit:
-            raise ValueError("watermark repair QA exceeds its flicker limit")
-        if not self.shot_boundaries_respected:
-            raise ValueError("watermark repair QA crossed a shot boundary")
-        if any(not re.fullmatch(r"[a-f0-9]{64}", digest) for digest in self.preview_sha256):
-            raise ValueError("watermark repair QA preview digests must be SHA-256")
-        return self
-
-
 class RenderedAsset(StrictSchema):
     """Editor handoff describing a render provider job and result."""
 
@@ -963,7 +900,7 @@ class RenderedAsset(StrictSchema):
         default_factory=list,
         max_length=20,
         description=(
-            "Non-secret renderer decisions such as licensed inpainting application "
+            "Non-secret renderer decisions such as a clean-window shift "
             "or deterministic fallback selection."
         ),
     )
@@ -972,47 +909,19 @@ class RenderedAsset(StrictSchema):
         max_length=12,
         description="Bounded wall-clock seconds for renderer phases.",
     )
-    watermark_repair_qa: WatermarkRepairQA | None = Field(
+    source_mark_resolution: Literal["shifted", "trimmed", "cropped"] | None = Field(
         default=None,
         description=(
-            "Independent preservation and donor-provenance evidence for a source "
-            "watermark repair. The final output hash remains the binding for the "
-            "exact bytes shown in Telegram."
-        ),
-    )
-    watermark_qa_preview_paths: list[str] = Field(
-        default_factory=list,
-        max_length=8,
-        description=(
-            "Owner-only before/after/difference contact sheets sent beside the "
-            "Telegram review. Their bytes are bound by watermark_repair_qa."
-        ),
-    )
-    source_mark_repair_attempted: bool = Field(
-        default=False,
-        description=(
-            "Whether a rights-gated inpainting backend actually ran. Used to keep "
-            "repair-health telemetry separate from rights and canary refusals."
-        ),
-    )
-    source_mark_resolution: (
-        Literal["shifted", "trimmed", "repaired", "cropped"] | None
-    ) = Field(
-        default=None,
-        description=(
-            "How a detected source watermark was dealt with, or None when none was "
-            "detected. None and 'repaired' are the two that must never be confused "
-            "with the rest: None means nothing was looked at or nothing was found, "
-            "and 'repaired' means pixels were synthesised. 'shifted', 'trimmed' and "
-            "'cropped' all mean the edit moved away from the mark, so no pixel was "
-            "invented and there is nothing for a reviewer to judge."
+            "How a detected source watermark was avoided, or None when none was "
+            "detected. 'shifted', 'trimmed' and 'cropped' all mean the edit moved "
+            "away from the mark, so no pixel was invented or painted over."
         ),
     )
     source_mark_unrepairable: bool = Field(
         default=False,
         description=(
             "The render failed because a detected source watermark could not be "
-            "removed, rather than because the machine was busy. The distinction is "
+            "avoided, rather than because the machine was busy. The distinction is "
             "what makes a retry worth attempting or not: render failures are "
             "overwhelmingly timeouts under contention and retrying those is sound, "
             "but this one re-runs the same detector over the same footage and "
@@ -1388,9 +1297,9 @@ class PipelineState(StrictSchema):
         ge=0,
         le=2,
         description=(
-            "Re-renders already spent repairing a watermark a reviewer reported. "
-            "Bounded so a reviewer who keeps seeing a mark the repair cannot "
-            "remove is told that, rather than looped indefinitely."
+            "Re-renders already spent avoiding a watermark a reviewer reported. "
+            "Bounded so a reviewer who keeps seeing a mark the edit cannot "
+            "avoid is told that, rather than looped indefinitely."
         ),
     )
     target_accounts: list[str] = Field(

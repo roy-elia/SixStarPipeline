@@ -8,6 +8,8 @@ tags: []
 ---
 # Plan: run the VM service as a dedicated no-login user
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Status: plan only, not implemented (2026-10-16).
 
 ## Why

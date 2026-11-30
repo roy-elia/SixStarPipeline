@@ -2,8 +2,7 @@
 
 Two generations of shape-agnostic "is this an overlay?" detection found the real
 creator mark and also fired on clean broadcast footage, which is strictly worse:
-inpainting is destructive, so a false positive permanently smears footage that was
-fine. The detector now matches a stored binary mask of one specific creator's
+a false positive rejects or reframes footage that was fine. The detector now matches a stored binary mask of one specific creator's
 wordmark, so broadcast furniture cannot match by construction.
 
 Every template in this module is synthesised in the test. No real creator mark is
@@ -264,7 +263,7 @@ def test_template_captured_at_another_resolution_is_rejected() -> None:
 
 
 def test_template_handle_normalisation_refuses_path_traversal() -> None:
-    assert normalize_watermark_template_handle("@EXAMPLE_CREATOR_C") == "example_creator_c"
+    assert normalize_watermark_template_handle("@example_creator_c") == "example_creator_c"
     for hostile in ("../etc/passwd", "a/b", "", "..", "@", "a b", "\\x00"):
         assert normalize_watermark_template_handle(hostile) is None
 
@@ -690,7 +689,7 @@ def test_an_installed_template_loads_with_its_captured_geometry(tmp_path) -> Non
     _install(root, "example_creator_c", bytes(_wordmark(x=140, y=80)))
 
     templates = _service(tmp_path, template_dir=root)._load_watermark_templates(
-        "@EXAMPLE_CREATOR_C"
+        "@example_creator_c"
     )
 
     assert len(templates) == 1
@@ -1307,10 +1306,9 @@ def _timeline_frames() -> list[bytearray]:
 def test_the_footprint_shrinks_on_the_frames_the_mark_has_left() -> None:
     """The defect this exists for.
 
-    The union of a mark's whole window applied to every frame of it inpaints
-    the mark's entire former extent long after it has gone, and inpainting a
-    region with nothing in it still visibly alters the footage. Each slice
-    therefore carries what the mark covered during that slice.
+    The union of a mark's whole window applied to every frame of it claims the
+    mark's entire former extent long after it has gone. Each slice therefore
+    carries what the mark covered during that slice.
     """
 
     regions = _regions(_timeline_frames())
@@ -1376,9 +1374,8 @@ def test_the_union_is_exactly_what_the_slices_cover() -> None:
 def test_the_timeline_tiles_its_window_without_gaps() -> None:
     """A gap would leave frames with no instruction at all.
 
-    The slices are the only thing telling VSR what to repair once the crop has
-    been cleared, so a moment falling between two of them would be a hole
-    rather than a decision.
+    The slices are the only record of where the mark sits at each moment, so a
+    moment falling between two of them would be a hole rather than a decision.
     """
 
     region = _regions(_timeline_frames())[0]
@@ -1926,114 +1923,6 @@ def test_a_truncated_final_frame_is_discarded_rather_than_guessed() -> None:
     )
 
     assert len(spans) == 1
-
-
-def test_cover_spans_every_region_and_its_whole_window() -> None:
-    from services.renderer import _WatermarkCleanupRegion, source_mark_cover
-
-    regions = (
-        _WatermarkCleanupRegion(
-            start=1.0, end=4.0, y_position=1700,
-            x_position=820, width=200, height=100,
-        ),
-        _WatermarkCleanupRegion(
-            start=3.0, end=6.0, y_position=1720,
-            x_position=860, width=200, height=100,
-        ),
-    )
-
-    cover = source_mark_cover(
-        regions, fit_width=1080, fit_height=1920, max_share=0.2
-    )
-
-    assert (cover.x, cover.y) == (820, 1700)
-    assert cover.x + cover.width == 1060
-    assert cover.y + cover.height == 1820
-    assert (cover.start, cover.end) == (1.0, 6.0)
-
-
-def test_a_cover_larger_than_the_bound_is_refused() -> None:
-    """A plate over that much picture is a worse edit than the crop it avoids."""
-
-    from services.renderer import _WatermarkCleanupRegion, source_mark_cover
-
-    regions = (
-        _WatermarkCleanupRegion(
-            start=0.0, end=5.0, y_position=200,
-            x_position=100, width=880, height=1400,
-        ),
-    )
-
-    assert source_mark_cover(
-        regions, fit_width=1080, fit_height=1920, max_share=0.12
-    ) is None
-
-
-def test_no_regions_means_no_cover() -> None:
-    from services.renderer import source_mark_cover
-
-    assert source_mark_cover(
-        (), fit_width=1080, fit_height=1920, max_share=0.12
-    ) is None
-
-
-def test_covering_can_be_switched_off_entirely() -> None:
-    from services.renderer import _WatermarkCleanupRegion, source_mark_cover
-
-    regions = (
-        _WatermarkCleanupRegion(
-            start=0.0, end=5.0, y_position=1700,
-            x_position=820, width=200, height=100,
-        ),
-    )
-
-    assert source_mark_cover(
-        regions, fit_width=1080, fit_height=1920, max_share=0.0
-    ) is None
-
-
-@pytest.mark.asyncio
-async def test_refinement_keeps_what_the_frame_lit_outside_the_stored_shape(
-    tmp_path, monkeypatch
-) -> None:
-    """The wipe bar sweeps outside the template, so intersecting loses it.
-
-    Bounding each frame by the stored shape was right while the fill invented
-    pixels: masking more meant damaging more. With a clean plate the fill is
-    real footage, so covering the bar costs nothing and leaving it uncovered is
-    the most visible artefact on screen - it survived every repair until now.
-
-    The lit column sits far enough from the stored shape that the envelope
-    around one cannot reach the other, or this would pass whatever the rule is.
-    """
-
-    from services.video_inpainting import InpaintingRegion
-
-    width, height = 40, 2
-    stored = tuple(bytes([1, 1] + [0] * (width - 2)) for _ in range(height))
-    lit = [0] * width
-    lit[30] = 1
-    region = InpaintingRegion(
-        start_time=1.0, end_time=1.1, x=0, y=0,
-        width=width, height=height, footprint=stored,
-    )
-
-    async def fake_stream(_self, _path, _region):
-        row = bytes(255 if v else 0 for v in lit)
-        return row * height
-
-    monkeypatch.setattr(
-        renderer_module.VideoRenderService, "_stream_region_mask", fake_stream
-    )
-    service = _service(tmp_path)
-
-    refined = (await service._refine_region_footprints(tmp_path / "x.mp4", (region,)))[0]
-    await service.aclose()
-
-    covered = refined.footprint_timeline[0].rows[0]
-    assert covered[30], "the column the frame lit outside the stored shape must survive"
-    assert covered[0], "and the stored shape's own columns must still be covered"
-    assert refined.footprint[0][30], "the union has to grow to admit it"
 
 
 # --- residue rows split into runs ------------------------------------------

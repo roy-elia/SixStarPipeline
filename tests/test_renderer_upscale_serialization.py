@@ -140,30 +140,6 @@ def test_the_remotion_invocation_is_still_serialized() -> None:
         )
 
 
-def test_the_source_repair_runs_inside_the_render_lock() -> None:
-    """The same argument as the upscale, and by now a larger pass than it.
-
-    A clean-plate repair is roughly 12 minutes of every core on this box,
-    measured end to end on a five-second mark at 60fps. Unlocked it does not
-    overrun its own budget - the adapter has its own timeout - it overruns the
-    other route's Remotion clock, and the render that dies is the one doing no
-    expensive work.
-    """
-
-    function = _render_video()
-    repair_lines = _call_lines(function, "process_asset")
-    assert repair_lines, "no inpainting process_asset call found inside render_video"
-
-    lock_ranges = _lock_line_ranges(function)
-    assert lock_ranges, "render_video takes no _remotion_lock at all"
-
-    for line in repair_lines:
-        assert any(line in span for span in lock_ranges), (
-            f"the source repair at services/renderer.py:{line} runs outside "
-            "_remotion_lock, so it can starve another route's render"
-        )
-
-
 def _plain_call_lines(function: ast.AST, name: str) -> list[int]:
     """Calls to a module-level function, which `_call_lines` cannot see.
 

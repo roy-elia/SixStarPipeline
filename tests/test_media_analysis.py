@@ -378,7 +378,7 @@ def test_repeated_account_watermark_feedback_covers_unseen_source() -> None:
     service._feedback_watermarked_accounts = frozenset({"example_creator_d"})
     source = SourceVideoAsset(
         platform=Platform.YOUTUBE_SHORTS,
-        origin_account="@example_creator_d",
+        origin_account="@Example_Creator_D",
         video_url="https://youtube.com/shorts/unseen-source",
         source_id="unseen-source",
         view_count=10,
@@ -460,7 +460,6 @@ async def test_native_ocr_uses_tesseract_only_when_configured(
     assert "KYRGIOS DJOKOVIC BRISBANE" in output
     assert len(commands) == 2
     assert all(command[0] == "/opt/homebrew/bin/tesseract" for command in commands)
-
 
 
 def _ocr_service(engine: str) -> SourceMediaAnalysisService:
@@ -825,50 +824,6 @@ async def test_detailed_analysis_preserves_watermark_rejection_for_recovery(
     assert result.rejected[0].reason == FOREIGN_WATERMARK_REJECTION_REASON
     assert result.rejected[0].match_profile == expected_profile
     assert downloader.full_discards == 1
-
-
-@pytest.mark.asyncio
-async def test_configured_inpainting_accepts_approved_watermarked_source(
-    monkeypatch: pytest.MonkeyPatch,
-    tmp_path,
-) -> None:
-    downloader = _PreviewDownloader(tmp_path)
-    settings = _preview_settings(tmp_path).model_copy(
-        update={
-            "source_preview_enabled": False,
-            "reviewer_feedback_path": tmp_path / "reviewer_feedback.sqlite",
-            "source_rights_confirmed": True,
-            "source_watermark_cleanup_accounts": {"example_creator_d"},
-            "video_inpainting_backend": "vsr_local",
-            "vsr_license_reference": "reviewed-test-license",
-        }
-    )
-    service = SourceMediaAnalysisService(settings=settings, downloader=downloader)
-    source = _long_source().model_copy(update={"origin_account": "example_creator_d"})
-    analysis = _window_analysis(active_point=True).model_copy(
-        update={
-            "visual_assessment": _visual_assessment(
-                foreign_watermark_visible=True,
-            )
-        }
-    )
-
-    async def fake_analyze(*_args: object, **_kwargs: object) -> SourceMediaAnalysis:
-        return analysis
-
-    monkeypatch.setattr(service, "analyze_file", fake_analyze)
-
-    result = await service.analyze_candidates_detailed([source])
-    await service.aclose()
-
-    assert len(result.accepted) == 1
-    accepted_assessment = result.accepted[0].media_analysis
-    assert accepted_assessment is not None
-    assert accepted_assessment.visual_assessment is not None
-    assert accepted_assessment.visual_assessment.foreign_watermark_visible is True
-    assert any("rights-gated watermark repair" in log for log in result.logs)
-    assert downloader.full_approvals == 1
-    assert downloader.full_discards == 0
 
 
 @pytest.mark.asyncio
@@ -1248,7 +1203,6 @@ async def test_genuine_analysis_failure_stays_out_of_the_skip_list(
     assert len(result.rejected) == 1
     assert result.rejected[0].reason.startswith("local analysis failed (RuntimeError")
     assert SourceRejectionCache(settings).is_rejected(_long_source()) is False
-
 
 
 @pytest.mark.asyncio
@@ -3325,7 +3279,7 @@ def test_native_ocr_creator_mark_detection_ignores_broadcast_branding() -> None:
 
 def test_native_ocr_detects_source_account_handle() -> None:
     assert SourceMediaAnalysisService._ocr_text_has_creator_mark(
-        "@example_creator_b",
+        "@Example_Creator_B",
         origin_account="example_creator_b",
     )
 
@@ -3345,7 +3299,7 @@ def test_native_ocr_allows_reviewed_official_origin_branding() -> None:
 
 def test_native_ocr_tolerates_one_character_creator_handle_error() -> None:
     assert SourceMediaAnalysisService._ocr_text_has_creator_mark(
-        "BNP PARIBAS\nSNRA P\nLACOSTE",
+        "BNP PARIBAS\nEXAMPLE CREATQR D\nLACOSTE",
         origin_account="example_creator_d",
     )
     assert not SourceMediaAnalysisService._ocr_text_has_creator_mark(
@@ -3475,8 +3429,6 @@ def test_framing_confirmation_cannot_override_strong_crop_rejection() -> None:
 
     assert not service._assessment_needs_framing_confirmation(rejected)
     assert service._apply_framing_confirmation(rejected, confirmation) == rejected
-
-
 
 
 def test_semantic_gate_rejects_preedited_ranking_graphics() -> None:

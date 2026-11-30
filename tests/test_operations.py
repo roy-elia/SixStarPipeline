@@ -22,7 +22,6 @@ from services.source_registry import SourceRegistry
 from services.telegram_review_registry import TelegramReviewRegistry
 from services.uptime_heartbeat import SupervisorHeartbeat
 from services.youtube_oauth_health import YouTubeOAuthHealthStore
-from services.watermark_quarantine import WatermarkQuarantineStore
 
 
 def _settings(tmp_path: Path) -> Settings:
@@ -764,171 +763,6 @@ def test_public_youtube_reports_nonproduction_environment_blocker(tmp_path: Path
     assert "ENVIRONMENT=production" in blockers[0]["action"]
 
 
-def test_status_alerts_when_enabled_watermark_canary_has_not_passed(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    policy_fingerprint = "c" * 64
-    settings = _settings(tmp_path).model_copy(
-        update={
-            "source_watermark_canary_enabled": True,
-            "source_watermark_canary_dir": tmp_path / "watermark-canary",
-        }
-    )
-    runs_dir = tmp_path / "runs"
-    runs_dir.mkdir()
-    monkeypatch.setattr(
-        operations_status,
-        "inspect_status",
-        lambda label: {
-            "installed": True,
-            "loaded": True,
-            "healthy": True,
-            "state": "running",
-        },
-    )
-
-    missing = OperationsStatusService(settings, runs_dir=runs_dir).snapshot()
-
-    assert missing["watermark_canary"] == {
-        "enabled": True,
-        "status": "missing",
-        "checked_at": None,
-        "elapsed_seconds": None,
-        "source_mark_resolution": None,
-        "policy_current": False,
-        "fixture_count": None,
-        "full_path_count": None,
-        "detection_count": None,
-        "negative_count": None,
-    }
-    assert "watermark_canary_not_ready" in missing["alerts"]
-
-    monkeypatch.setattr(
-        operations_status,
-        "load_watermark_canary_result",
-        lambda settings: {
-            "status": "passed",
-            "checked_at": "2026-09-06T12:00:00+00:00",
-            "elapsed_seconds": 212.5,
-            "source_mark_resolution": "repaired",
-            "policy_fingerprint": policy_fingerprint,
-            "fixture_count": 3,
-            "full_path_count": 1,
-            "detection_count": 1,
-            "negative_count": 1,
-            "source_sha256": "private-hash",
-            "reason": "private detail",
-        },
-    )
-    monkeypatch.setattr(
-        operations_status,
-        "watermark_repair_policy_fingerprint",
-        lambda settings: policy_fingerprint,
-    )
-    passed = OperationsStatusService(settings, runs_dir=runs_dir).snapshot()
-
-    assert passed["watermark_canary"] == {
-        "enabled": True,
-        "status": "passed",
-        "checked_at": "2026-09-06T12:00:00+00:00",
-        "elapsed_seconds": 212.5,
-        "source_mark_resolution": "repaired",
-        "policy_current": True,
-        "fixture_count": 3,
-        "full_path_count": 1,
-        "detection_count": 1,
-        "negative_count": 1,
-    }
-    assert "watermark_canary_not_ready" not in passed["alerts"]
-    assert "private-hash" not in json.dumps(passed)
-    assert "private detail" not in json.dumps(passed)
-
-
-def test_render_alert_uses_only_events_from_the_current_canary_policy(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    policy_fingerprint = "c" * 64
-    settings = _settings(tmp_path).model_copy(
-        update={
-            "source_watermark_canary_enabled": True,
-            "source_watermark_canary_dir": tmp_path / "watermark-canary",
-        }
-    )
-    runs_dir = tmp_path / "runs"
-    runs_dir.mkdir()
-    audit = AuditService(settings, runs_dir=runs_dir)
-    for index in range(3):
-        audit.record_event(
-            f"old-{index}",
-            "render_failed",
-            stage="failed",
-            payload={"error_message": "old renderer failure"},
-        )
-    monkeypatch.setattr(
-        operations_status,
-        "inspect_status",
-        lambda label: {
-            "installed": True,
-            "loaded": True,
-            "healthy": True,
-            "state": "running",
-        },
-    )
-    monkeypatch.setattr(
-        operations_status,
-        "watermark_repair_policy_fingerprint",
-        lambda settings: policy_fingerprint,
-    )
-    epoch = datetime.now(timezone.utc) + timedelta(seconds=1)
-    monkeypatch.setattr(
-        operations_status,
-        "load_watermark_canary_result",
-        lambda settings: {
-            "status": "passed",
-            "checked_at": epoch.isoformat(),
-            "policy_fingerprint": policy_fingerprint,
-        },
-    )
-
-    historical = OperationsStatusService(settings, runs_dir=runs_dir).snapshot(
-        now=epoch + timedelta(seconds=1)
-    )
-
-    assert historical["render"]["attempts"] == 3
-    assert historical["render"]["active_attempts"] == 0
-    assert historical["render"]["historical_attempts"] == 3
-    assert "renders_failing" not in historical["alerts"]
-
-    for index in range(2):
-        event_dir = audit.runs_dir / f"current-{index}"
-        event_dir.mkdir(mode=0o700)
-        (event_dir / "events.jsonl").write_text(
-            json.dumps(
-                {
-                    "timestamp": (epoch + timedelta(seconds=2 + index)).isoformat(),
-                    "thread_id": f"current-{index}",
-                    "event_type": "render_failed",
-                    "stage": "failed",
-                    "payload": {
-                        "error_message": "current renderer failure",
-                        "repair_policy_fingerprint": policy_fingerprint,
-                    },
-                }
-            )
-            + "\n",
-            encoding="utf-8",
-        )
-    current = OperationsStatusService(settings, runs_dir=runs_dir).snapshot(
-        now=epoch + timedelta(seconds=10)
-    )
-    assert current["render"]["active_attempts"] == 2
-    assert current["render"]["active_failed"] == 2
-    assert current["render"]["historical_attempts"] == 3
-    assert "renders_failing" in current["alerts"]
-
-
 def test_draft_route_reports_inbox_completion_instead_of_audit(
     tmp_path: Path,
 ) -> None:
@@ -1184,7 +1018,7 @@ def test_render_status_names_the_latest_watermark_failure(
         "render_failed",
         stage="failed",
         payload={
-            "error_message": "clean-plate could not repair the source watermark",
+            "error_message": "the source watermark could not be avoided",
             "source_mark_unrepairable": True,
         },
     )
@@ -1280,39 +1114,6 @@ def test_render_status_preserves_reported_failure_kind(
     assert snapshot["render"]["failure_categories"]["source_access"] == 1
     assert snapshot["render"]["failure_categories"]["render"] == 0
     assert snapshot["render"]["latest_failure"]["category"] == "source_access"
-
-
-def test_status_surfaces_account_watermark_cleanup_quarantine(
-    tmp_path: Path,
-    monkeypatch,
-) -> None:
-    settings = _settings(tmp_path)
-    runs_dir = tmp_path / "runs"
-    runs_dir.mkdir()
-    monkeypatch.setattr(
-        operations_status,
-        "inspect_status",
-        lambda _label: {
-            "installed": True,
-            "loaded": True,
-            "healthy": True,
-            "state": "running",
-        },
-    )
-    service = OperationsStatusService(settings, runs_dir=runs_dir)
-    _canary, _epoch, fingerprint = service._watermark_canary_status()
-    store = WatermarkQuarantineStore(settings, runs_dir=runs_dir)
-    for number in range(settings.source_watermark_quarantine_failure_threshold):
-        store.record_mechanical_failure(
-            "licensed_source",
-            policy_fingerprint=fingerprint,
-            reason=f"failed QA {number}",
-        )
-
-    snapshot = service.snapshot()
-
-    assert snapshot["watermark_cleanup"]["quarantined"] == 1
-    assert "watermark_cleanup_quarantined" in snapshot["alerts"]
 
 
 def test_status_reports_claude_api_spend(tmp_path: Path) -> None:

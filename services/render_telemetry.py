@@ -83,7 +83,7 @@ def assess_renderability(
     account = source.origin_account.strip().casefold().lstrip("@")
     if account in settings.source_watermark_cleanup_accounts:
         score -= 12
-        reasons.append("account requires the source-watermark scan and repair ladder")
+        reasons.append("account requires the source-watermark scan and avoidance ladder")
 
     bounded = max(0, min(100, int(round(score))))
     risk: Literal["low", "medium", "high"]

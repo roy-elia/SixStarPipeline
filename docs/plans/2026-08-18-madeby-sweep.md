@@ -8,6 +8,8 @@ tags: []
 ---
 # Sign-off Bar-Sweep Implementation Plan
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Rebuild the `AlcarazMadeBy` sign-off so its motion, letter size and duration match the `@example_creator_d` reference, carrying the Alcaraz Attack fire ramp on a single all-caps `@ALCARAZATTACK` — no `MADE BY` overline.

@@ -8,6 +8,8 @@ tags: []
 ---
 # Source scout measurer
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 `scout_measure.py` measures public TikTok profiles so source candidates can be ranked with numbers. It is metadata-only and report-only.
 
 ```bash

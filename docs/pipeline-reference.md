@@ -8,6 +8,8 @@ tags: []
 ---
 # Alcaraz Attack Pipeline — complete reference
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Everything the project is, how it works, what it runs on, what is broken, what is
 next, and how to pick it up cold.
 
@@ -481,7 +483,7 @@ synthetic injected marks:
 | `@Example_Creator_Q` | EXAMPLE_CREATOR_Q | 4 of 4 |
 | `@example_creator_f` | example_creator_f | 4 of 4 |
 | `@example_creator_g` | EXAMPLE_CREATOR_G | 4 of 4 |
-| `@example_creator_n` | example_creator_r | persistent — the only always-on mark found |
+| `@example_creator_n` | EXAMPLE_CREATOR_N | persistent — the only always-on mark found |
 | `@example_creator_a` | none | broadcast furniture only |
 | `@example_creator_b` | none | narrative captions, not a mark |
 | `@example_creator_h` | none | centred caption text |

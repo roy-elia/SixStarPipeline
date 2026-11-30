@@ -8,6 +8,8 @@ tags: []
 ---
 # Reject-with-reason revision loop, phase 1 — Implementation Plan
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Make rejecting a video on Telegram carry a reason that the pipeline acts on, returning a corrected video for review, for the three deterministic reasons: bad metadata, too long, and visible watermark.

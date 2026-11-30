@@ -8,6 +8,8 @@ tags: []
 ---
 # Weekly digest: deep analysis and a readable report
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Status: approved 2026-08-18, not yet implemented.
 
 ## Problem

@@ -8,6 +8,8 @@ tags: []
 ---
 # Going live safely
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 The pipeline supports two routes:
 
 - `youtube_to_tiktok`: profile discovery from named YouTube channels.

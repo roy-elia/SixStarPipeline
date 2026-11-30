@@ -8,6 +8,8 @@ tags: []
 ---
 # Field notes
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Measurements and findings that are expensive to re-derive, and wrong conclusions
 that were reached first. Check here before investigating anything in these areas.
 
@@ -764,7 +766,7 @@ synthetic injected marks.
 | `@Example_Creator_Q` | EXAMPLE_CREATOR_Q | mark, 4 of 4 |
 | `@example_creator_f` | example_creator_f | mark, 4 of 4 |
 | `@example_creator_g` | EXAMPLE_CREATOR_G | mark, 4 of 4 |
-| `@example_creator_n` | example_creator_r | mark, persistent — the only always-on one found |
+| `@example_creator_n` | EXAMPLE_CREATOR_N | mark, persistent — the only always-on one found |
 | `@example_creator_a` | NATIONAL BANK, ATP TOUR, tournament scorebug | broadcast only, nothing to remove |
 | `@example_creator_b` | narrative captions + BNP Paribas + emoji stickers | nothing to remove |
 | `@example_creator_h` | centred caption text | nothing to remove |

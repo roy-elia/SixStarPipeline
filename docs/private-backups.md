@@ -8,6 +8,8 @@ tags: []
 ---
 # Private State Backups
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 The repository excludes runtime state and credentials from Git. Use
 `backup_private_state.py` to create an authenticated, encrypted snapshot of:
 

@@ -8,6 +8,8 @@ tags: []
 ---
 # Moving this project to Codex
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 What was tied to Claude Code, what carries over untouched, what has to be rebuilt,
 and what protection is lost in the move.
 

@@ -8,6 +8,8 @@ tags: []
 ---
 # Growth Optimization Plan
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 ## Phase 1: rights-safe supply expansion
 
 The configured YouTube search set now covers:

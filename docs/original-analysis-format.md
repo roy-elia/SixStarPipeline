@@ -8,6 +8,8 @@ tags: []
 ---
 # Original creator-analysis format
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 The next format should reduce dependence on third-party match footage rather
 than make reuse edits more aggressive. Build it as a separate route so the
 existing rights and publishing gates stay unchanged.

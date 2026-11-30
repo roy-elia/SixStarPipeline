@@ -8,6 +8,8 @@ tags: []
 ---
 # Next steps
 
+> Note: examples in this document come from the tennis version (AlcarazAttackPipeline) that Six Star was adapted from.
+
 Current as of 2026-09-11. This file is the short operational queue. Keep measured
 history and expensive investigations in `field-notes.md`; keep the architecture
 map in `pipeline-reference.md`.

@@ -651,7 +651,7 @@ def test_capture_with_scales_installs_the_capture_and_one_variant_per_size(tmp_p
     assert names == [
         f"synth_account{SUFFIX}",
         f"synth_account@s085{SUFFIX}",
-        f"synth_account@example_creator_o{SUFFIX}",
+        f"synth_account@s115{SUFFIX}",
     ]
     populations = {
         name: build_watermark_template(
@@ -661,4 +661,4 @@ def test_capture_with_scales_installs_the_capture_and_one_variant_per_size(tmp_p
         for name in names
     }
     assert populations[f"synth_account@s085{SUFFIX}"] < populations[f"synth_account{SUFFIX}"]
-    assert populations[f"synth_account{SUFFIX}"] < populations[f"synth_account@example_creator_o{SUFFIX}"]
+    assert populations[f"synth_account{SUFFIX}"] < populations[f"synth_account@s115{SUFFIX}"]

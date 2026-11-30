@@ -850,7 +850,7 @@ IoU 0.6, so a 15 % size change is enough to miss. Position is not the problem:
 anchors are seeded from residue blobs.
 
 `manage_watermark_templates.py capture --scales 0.85,1.15` installs the capture
-plus one resampled variant per size (`<handle>@s085`, `@example_creator_o`). Variants cost
+plus one resampled variant per size (`<handle>@s085`, `@s115`). Variants cost
 matching time only, no extra ffmpeg pass. This is capability, not calibration, and it did not pass for `example_creator_p` (see the section above):
 prove the variants on held-out clips and the account's clean negative control,
 under the strict canary, before the account is added to cleanup.

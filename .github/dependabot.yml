@@ -31,3 +31,9 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: deps
+    # Remotion's packages must share one version, so bump them in one PR.
+    groups:
+      remotion:
+        patterns:
+          - "remotion"
+          - "@remotion/*"

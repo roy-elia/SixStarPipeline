@@ -1,6 +1,6 @@
 # Test-only dependencies. Runtime venvs install requirements.txt alone so the
 # token-holding process carries no test tooling; install both files for development:
 #   pip install --requirement requirements.txt --requirement requirements-dev.txt
-pytest==9.1.1
+pytest==9.2.0
 pytest-asyncio==1.4.0
 ruff==0.17.6

@@ -2,5 +2,5 @@
 # token-holding process carries no test tooling; install both files for development:
 #   pip install --requirement requirements.txt --requirement requirements-dev.txt
 pytest==9.1.1
-pytest-asyncio==1.4.0
+pytest-asyncio==1.5.0
 ruff==0.17.6

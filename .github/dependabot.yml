@@ -31,6 +31,11 @@ updates:
     open-pull-requests-limit: 5
     commit-message:
       prefix: deps
+    # typescript-eslint (via @remotion/eslint-config-flat) supports TypeScript
+    # below 6.1 only, so a major bump fails lint. Remove once it supports 7.
+    ignore:
+      - dependency-name: typescript
+        update-types: ["version-update:semver-major"]
     # Remotion's packages must share one version, so bump them in one PR.
     groups:
       remotion:

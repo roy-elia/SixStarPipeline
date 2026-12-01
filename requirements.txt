@@ -18,5 +18,5 @@ python-dotenv==1.2.4
 cryptography==49.0.0
 ffmpeg-python==0.2.0
 future==1.0.0
-yt-dlp==2026.8.19
+yt-dlp==2026.11.23
 yt-dlp-ejs==0.8.0
